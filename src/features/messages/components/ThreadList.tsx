@@ -16,7 +16,11 @@ export function ThreadList({ activeId, className }: { activeId?: string; classNa
   return (
     <ul aria-label="Samtaler" className={cn('flex flex-col', className)}>
       {summaries.map((summary) => (
-        <li key={summary.thread.id} className="border-b border-line last:border-b-0">
+        // Hairlines start after the avatar, so the rows read as one soft list.
+        <li
+          key={summary.thread.id}
+          className="relative after:absolute after:right-0 after:bottom-0 after:left-19 after:border-b after:border-line last:after:hidden"
+        >
           <ThreadRow
             summary={summary}
             active={summary.thread.id === activeId}
@@ -63,11 +67,22 @@ function ThreadRow({
       to={`/meldinger/${thread.id}`}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex min-h-18 items-center gap-3 px-4 py-3 transition-[background-color] duration-150',
+        'flex min-h-20 items-center gap-3 px-4 py-3 transition-[background-color] duration-150',
         active ? 'bg-primary-soft' : 'hover:bg-surface-hover active:bg-surface-hover',
       )}
     >
-      {teacher ? <Avatar name={name} color={teacher.color} size="lg" /> : null}
+      {teacher ? (
+        <span className="relative shrink-0">
+          <Avatar name={name} color={teacher.color} size="lg" />
+          {/* Unread: a small emerald dot on the avatar, plus bold text and the count. */}
+          {unread ? (
+            <span
+              aria-hidden
+              className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-surface bg-primary"
+            />
+          ) : null}
+        </span>
+      ) : null}
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span
@@ -83,14 +98,14 @@ function ThreadRow({
               dateTime={lastMessage.sentAt}
               className={cn(
                 'shrink-0 text-caption tabular-nums',
-                unread ? 'font-semibold text-ink' : 'text-ink-2',
+                unread ? (active ? 'font-semibold text-primary-soft-ink' : 'font-semibold text-primary') : 'text-ink-2',
               )}
             >
               {formatTimestamp(lastMessage.sentAt, now)}
             </time>
           ) : null}
         </div>
-        {role ? <p className="truncate text-caption text-ink-2">{role}</p> : null}
+        {role ? <p className={cn('truncate text-caption', active ? 'text-primary-soft-ink' : 'text-ink-2')}>{role}</p> : null}
         <div className="mt-0.5 flex items-center gap-2">
           <p
             className={cn(
@@ -107,7 +122,7 @@ function ThreadRow({
             {typing ? 'Skriver …' : preview(summary)}
           </p>
           {unread ? (
-            <span className="relative grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-accent px-1.5 text-caption font-bold text-accent-ink tabular-nums">
+            <span className="relative grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-caption font-bold text-primary-ink tabular-nums">
               {unreadCount}
               <span className="sr-only">
                 {unreadCount === 1 ? ' ulest melding' : ' uleste meldinger'}

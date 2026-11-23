@@ -11,6 +11,13 @@ export interface PathMapProps {
   orientation: Orientation;
   /** Id of the detail panel the nodes control. */
   detailId: string;
+  /**
+   * Whose usual way is highlighted while nothing is selected (e.g. "fagbrev"), so the map
+   * is never a grey maze on arrival. Selecting a step replaces it.
+   */
+  defaultTarget?: PathNodeId | null;
+  /** The student's own step, marked "Du er her". */
+  current?: PathNodeId | null;
 }
 
 /** Gap between stages in px; must match the grid classes below (gap-y-10 / gap-x-12). */
@@ -33,14 +40,22 @@ function cellStyle(stage: number, lane: number, orientation: Orientation): CSSPr
  * node highlights the usual way there: the steps get numbers and the connectors draw in,
  * one after the other, in walking order.
  */
-export function PathMap({ selected, onSelect, orientation, detailId }: PathMapProps) {
+export function PathMap({
+  selected,
+  onSelect,
+  orientation,
+  detailId,
+  defaultTarget = null,
+  current = null,
+}: PathMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef(new Map<PathNodeId, HTMLButtonElement>());
   const [boxes, setBoxes] = useState<Map<PathNodeId, Box> | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const reduce = useReducedMotion();
 
-  const path = pathTo(PATH_NODES, selected);
+  const target = selected ?? defaultTarget;
+  const path = pathTo(PATH_NODES, target);
   const pathEdges = edgesOnPath(PATH_EDGES, path);
   const onPath = new Set(path);
 
@@ -85,17 +100,24 @@ export function PathMap({ selected, onSelect, orientation, detailId }: PathMapPr
         {PATH_EDGES.map((edge) => {
           const path = d(edge.from, edge.to);
           return path ? (
-            <path key={edgeKey(edge)} d={path} className="stroke-line-strong" strokeWidth={2} strokeLinecap="round" />
+            <path
+              key={edgeKey(edge)}
+              d={path}
+              className="stroke-line-strong"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeDasharray="0.5 7"
+            />
           ) : null;
         })}
         {pathEdges.map((edge, index) => {
           const path = d(edge.from, edge.to);
           return path ? (
             <motion.path
-              key={`${selected}:${edgeKey(edge)}`}
+              key={`${target}:${edgeKey(edge)}`}
               d={path}
               className="stroke-primary"
-              strokeWidth={3}
+              strokeWidth={4}
               strokeLinecap="round"
               initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 0 : 1 }}
               animate={{ pathLength: 1, opacity: 1 }}
@@ -127,20 +149,20 @@ export function PathMap({ selected, onSelect, orientation, detailId }: PathMapPr
             aria-current={isSelected ? 'step' : undefined}
             onClick={() => onSelect(node.id)}
             className={cn(
-              'relative flex min-h-16 flex-col items-center justify-center rounded-lg border px-2 py-2 text-center',
+              'relative flex min-h-16 flex-col items-center justify-center rounded-lg border-2 px-2 py-2 text-center',
               'transition-[scale,background-color,border-color,color] duration-200 ease-out active:scale-[0.97]',
               isSelected
-                ? 'border-primary bg-primary text-primary-ink'
+                ? 'border-primary bg-primary text-primary-ink shadow-1'
                 : isOnPath
                   ? 'border-primary bg-primary-soft text-primary-soft-ink hover:bg-primary-soft-hover'
-                  : 'border-line-strong bg-surface text-ink hover:bg-surface-hover',
+                  : 'border-transparent bg-surface-2 text-ink hover:border-line-strong',
             )}
           >
             {isOnPath ? (
               <span
                 aria-hidden
                 className={cn(
-                  'absolute -top-2.5 -left-2.5 grid size-6 place-items-center rounded-full border-2 border-bg text-caption font-semibold tabular-nums',
+                  'absolute -top-3 -left-3 grid size-6 place-items-center rounded-full border-2 border-surface text-caption font-semibold tabular-nums',
                   isSelected ? 'bg-accent text-accent-ink' : 'bg-primary text-primary-ink',
                 )}
               >
@@ -156,7 +178,18 @@ export function PathMap({ selected, onSelect, orientation, detailId }: PathMapPr
             >
               {node.hint}
             </span>
-            {isOnPath && !isSelected ? <span className="sr-only">, steg {step + 1} på veien hit</span> : null}
+            {isOnPath && !isSelected ? (
+              <span className="sr-only">
+                , steg {step + 1} på {selected ? 'veien hit' : 'den vanlige veien'}
+              </span>
+            ) : null}
+            {node.id === current ? (
+              <span
+                className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full border-2 border-surface bg-accent px-2 text-caption font-semibold whitespace-nowrap text-accent-ink"
+              >
+                <span className="sr-only">, </span>Du er her
+              </span>
+            ) : null}
           </button>
         );
       })}

@@ -39,7 +39,7 @@ function StateLayout({
       <div
         aria-hidden
         className={cn(
-          'mb-4 grid size-12 place-items-center rounded-lg [&_svg]:size-6',
+          'mb-4 grid size-14 place-items-center rounded-full [&_svg]:size-6',
           iconClassName,
         )}
       >

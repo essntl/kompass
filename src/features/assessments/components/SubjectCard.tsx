@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { useId } from 'react';
 import { Link } from 'react-router';
-import { Card, cn, subjectColor } from '@/components/ui';
+import { Card, SubjectIcon } from '@/components/ui';
 import { formatDayShort } from '@/lib/date';
 import { formatAverage } from '../logic/averages';
 import type { SubjectSummary } from '../logic/groups';
@@ -18,16 +18,15 @@ export interface SubjectCardProps {
 /** One subject: its average so far, the grade history and every assessment in it. */
 export function SubjectCard({ summary, now }: SubjectCardProps) {
   const { subject, assessments, history, average } = summary;
-  const color = subjectColor(subject.color);
   const headingId = useId();
 
   return (
     <Card as="section" aria-labelledby={headingId} className="flex h-full flex-col gap-4">
       <div className="flex items-start gap-3">
+        <SubjectIcon name={subject.name} color={subject.color} />
         <div className="min-w-0 flex-1">
-          <h3 id={headingId} className="flex items-start gap-2 text-heading font-semibold text-ink">
-            <span aria-hidden className={cn('mt-2 size-3 shrink-0 rounded-full', color.solid)} />
-            <span className="min-w-0">{subject.name}</span>
+          <h3 id={headingId} className="text-heading font-semibold text-ink">
+            {subject.name}
           </h3>
           <p className="mt-0.5 text-small text-ink-2">
             {assessments.length === 1 ? '1 vurdering' : `${assessments.length} vurderinger`}
@@ -58,7 +57,7 @@ export function SubjectCard({ summary, now }: SubjectCardProps) {
             <li key={a.id}>
               <Link
                 to={`/vurderinger/${a.id}`}
-                className="flex min-h-12 items-center gap-3 rounded-sm px-2 py-2 transition-colors duration-150 hover:bg-surface-hover focus-visible:-outline-offset-2 active:bg-surface-2"
+                className="flex min-h-12 items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-surface-hover focus-visible:-outline-offset-2 active:bg-surface-2"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-small font-semibold text-ink">{a.title}</span>

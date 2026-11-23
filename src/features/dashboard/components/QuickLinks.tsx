@@ -1,5 +1,5 @@
 import type { QuickLink } from '@shared/types';
-import { Link2, Pencil, Plus } from 'lucide-react';
+import { ArrowUpRight, Link2, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Card, EmptyState, Section } from '@/components/ui';
 import { useSettingsStore } from '@/stores/settings';
@@ -44,7 +44,7 @@ export function QuickLinks() {
           />
         </Card>
       ) : (
-        <ul className="grid grid-cols-2 gap-2">
+        <ul className="grid grid-cols-2 gap-3">
           {links.map((link) => (
             <li key={link.id} className="min-w-0">
               <QuickLinkTile link={link} />
@@ -58,6 +58,7 @@ export function QuickLinks() {
   );
 }
 
+/** A tappable tile: icon on top, name and site below, and a small arrow that says "opens elsewhere". */
 function QuickLinkTile({ link }: { link: QuickLink }) {
   const Icon = quickLinkIcon(link.icon);
   return (
@@ -67,18 +68,20 @@ function QuickLinkTile({ link }: { link: QuickLink }) {
       href={link.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex min-h-16 items-center gap-3 p-3"
-      padding="none"
+      className="flex h-full min-h-28 flex-col gap-3"
     >
-      <span
-        aria-hidden
-        className="grid size-10 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-soft-ink"
-      >
-        <Icon className="size-5" />
+      <span className="flex items-start justify-between gap-2">
+        <span
+          aria-hidden
+          className="grid size-10 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-soft-ink"
+        >
+          <Icon className="size-5" />
+        </span>
+        <ArrowUpRight aria-hidden className="size-4 shrink-0 text-ink-3" />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-small font-semibold text-ink">{link.label}</span>
-        <span className="block truncate text-caption text-ink-3">{displayHost(link.url)}</span>
+      <span className="min-w-0">
+        <span className="block truncate font-semibold text-ink">{link.label}</span>
+        <span className="block truncate text-small text-ink-2">{displayHost(link.url)}</span>
         <span className="sr-only"> (åpnes i ny fane)</span>
       </span>
     </Card>

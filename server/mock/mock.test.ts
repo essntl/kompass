@@ -18,6 +18,27 @@ describe('mock info answers', () => {
     }
   });
 
+  it('has the answer shape: one short sentence, two or three points, then the pointer to the sources', () => {
+    // Sentence ends: . ! or ? before a capital letter or the end ("1. mars" does not count).
+    const sentences = (text: string) => text.match(/[.!?](?=\s+[A-ZÆØÅ]|\s*$)/g)?.length ?? 0;
+    for (const text of [...CANNED_ANSWERS.map((a) => a.text), UNKNOWN_ANSWER_TEXT]) {
+      const words = text.split(/\s+/).filter(Boolean).length;
+      expect(words, text).toBeGreaterThanOrEqual(45);
+      expect(words, text).toBeLessThanOrEqual(100);
+      const [opening, points, pointer, ...rest] = text.split('\n\n');
+      expect(rest, text).toEqual([]);
+      expect(opening, text).not.toMatch(/^- |\n/);
+      expect(sentences(opening ?? ''), opening).toBe(1);
+      expect(opening!.split(/\s+/).length, opening).toBeLessThanOrEqual(22);
+      const pointLines = (points ?? '').split('\n');
+      expect(pointLines.every((line) => line.startsWith('- ')), text).toBe(true);
+      expect(pointLines.length, text).toBeGreaterThanOrEqual(2);
+      expect(pointLines.length, text).toBeLessThanOrEqual(3);
+      expect(pointer, text).toMatch(/^Kildene under/);
+      expect(sentences(pointer ?? ''), pointer).toBe(1);
+    }
+  });
+
   it('picks the answer that fits the question', () => {
     const cases: Array<[string, string]> = [
       ['Hvordan søker jeg læreplass?', 'soke-laereplass'],

@@ -1,8 +1,10 @@
 import type { CalendarEvent, ISODate, Subject } from '@shared/types';
 import { CalendarPlus, ChevronRight, UserX } from 'lucide-react';
-import { Badge, Button, cn, EmptyState, Stagger, StaggerItem } from '@/components/ui';
-import { addDaysISO, formatDayLong, formatTimeRange, relativeDay, toISODate } from '@/lib/date';
+import { Badge, Button, cn, EmptyState, Stagger, StaggerItem, SubjectIcon } from '@/components/ui';
+import { teacherForEvent } from '@/lib/absence';
+import { addDaysISO, formatDayLong, formatTimeRange, formatWeekday, relativeDay, toDate, toISODate } from '@/lib/date';
 import { isAbsentFrom } from '@/lib/timetable';
+import { useMessagesStore } from '@/stores/messages';
 import { eventAppearance } from '../logic/appearance';
 import { upperFirst } from '../logic/labels';
 import { agendaDays, eventAriaLabel, KIND_LABEL } from '../logic/layout';
@@ -19,9 +21,12 @@ export interface ListViewProps {
 
 export const LIST_DAYS = 14;
 
+const KIND_TONE = { deadline: 'accent', absence: 'danger', custom: 'info' } as const;
+
 /** Agenda for two weeks from `from`, grouped by day. */
 export function ListView({ from, events, subjects, now, onOpenEvent, onAdd }: ListViewProps) {
   const groups = agendaDays(events, from, LIST_DAYS);
+  const teachers = useMessagesStore((s) => s.teachers);
   const today = toISODate(now);
 
   if (groups.length === 0) {
@@ -44,48 +49,82 @@ export function ListView({ from, events, subjects, now, onOpenEvent, onAdd }: Li
       {groups.map(({ day, events: dayEvents }) => {
         const relative = relativeDay(day, now);
         const isNear = relative === 'i dag' || relative === 'i morgen';
+        const isToday = day === today;
+        const date = toDate(day);
         return (
           <StaggerItem key={day} as="li">
-            <h2 className="mb-2 flex items-baseline gap-2 text-small font-semibold text-ink-2">
-              <span className={cn(day === today && 'text-ink')}>{upperFirst(formatDayLong(day))}</span>
-              {isNear ? <span className="font-normal">· {relative}</span> : null}
+            {/* Day heading: the date as a big number, the weekday and month beside it. */}
+            <h2 className="mb-2.5 flex items-center gap-3 px-1">
+              <span
+                aria-hidden
+                className={cn(
+                  'grid size-10 shrink-0 place-items-center rounded-full font-display text-heading font-semibold nums',
+                  isToday ? 'bg-primary text-primary-ink' : 'bg-surface-2 text-ink',
+                )}
+              >
+                {date.getDate()}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-body leading-tight font-semibold text-ink">
+                  {upperFirst(formatWeekday(day))}
+                  {isNear ? <span className="font-normal text-ink-2"> · {relative}</span> : null}
+                </span>{' '}
+                <span className="block text-caption text-ink-2">{formatDayLong(day).replace(/^\S+\s/, '')}</span>
+              </span>
             </h2>
-            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg bg-surface shadow-1">
               {dayEvents.map((event) => {
                 const subject = event.subjectId ? subjects.get(event.subjectId) : undefined;
                 const absent = event.kind === 'class' && isAbsentFrom(event, events);
                 const look = eventAppearance(event, subject);
                 const place = event.room ?? event.location?.label;
+                const teacher = event.kind === 'class' ? teacherForEvent(event, teachers) : undefined;
+                const meta = [place, teacher?.name].filter(Boolean).join(' · ');
                 return (
                   <li key={event.id}>
                     <button
                       type="button"
                       onClick={() => onOpenEvent(event)}
                       aria-label={eventAriaLabel(event, { subject, absent })}
-                      className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-[background-color] duration-150 hover:bg-surface-hover focus-visible:-outline-offset-2"
+                      className="flex min-h-18 w-full items-center gap-3 px-4 py-3 text-left transition-[background-color] duration-150 hover:bg-surface-hover focus-visible:-outline-offset-2"
                     >
-                      <span aria-hidden className={cn('h-10 w-1 shrink-0 rounded-full', look.bar, absent && 'opacity-40')} />
-                      <span className="w-24 shrink-0 text-small text-ink-2 nums">
-                        {event.allDay ? 'Hele dagen' : formatTimeRange(event.start, event.end)}
-                      </span>
-                      <span className={cn('min-w-0 flex-1', absent && 'opacity-70')}>
-                        <span className="flex min-w-0 items-start gap-1.5 font-semibold text-ink">
-                          <KindIcon kind={event.kind} className="mt-1 size-4 shrink-0 text-ink-2" />
-                          {/* Two lines before clipping: long subject names ("Yrkesfaglig fordypning") stay readable. */}
-                          <span className={cn('line-clamp-2 min-w-0 break-words', absent && 'line-through')}>{subject?.name ?? event.title}</span>
+                      {event.kind === 'class' ? (
+                        <SubjectIcon
+                          name={subject?.name ?? event.title}
+                          color={subject?.color ?? 7}
+                          className={cn(absent && 'opacity-50')}
+                        />
+                      ) : (
+                        <span
+                          aria-hidden
+                          className={cn('grid size-10 shrink-0 place-items-center rounded-md', look.fill, look.ink)}
+                        >
+                          <KindIcon kind={event.kind} className="size-5" />
                         </span>
-                        {place ? <span className="block truncate text-small text-ink-2">{place}</span> : null}
+                      )}
+                      <span className={cn('min-w-0 flex-1', absent && 'opacity-75')}>
+                        {/* Two lines before clipping: long subject names ("Yrkesfaglig fordypning") stay readable. */}
+                        <span
+                          className={cn(
+                            'line-clamp-2 min-w-0 font-semibold break-words text-ink',
+                            absent && 'line-through',
+                          )}
+                        >
+                          {subject?.name ?? event.title}
+                        </span>
+                        <span className="block text-small font-medium text-ink-2 nums">
+                          {event.allDay ? 'Hele dagen' : formatTimeRange(event.start, event.end)}
+                        </span>
+                        {meta ? <span className="block truncate text-small text-ink-2">{meta}</span> : null}
                       </span>
                       {absent ? (
                         <Badge tone="danger" icon={<UserX />}>
                           Fravær
                         </Badge>
                       ) : event.kind !== 'class' ? (
-                        <Badge tone={event.kind === 'deadline' ? 'accent' : event.kind === 'absence' ? 'danger' : 'info'}>
-                          {KIND_LABEL[event.kind]}
-                        </Badge>
+                        <Badge tone={KIND_TONE[event.kind]}>{KIND_LABEL[event.kind]}</Badge>
                       ) : null}
-                      <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-2" />
+                      <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-3" />
                     </button>
                   </li>
                 );

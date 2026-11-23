@@ -29,7 +29,7 @@ export interface ApprenticeshipUiState {
   saveHintShown: boolean;
 
   setFilters: (patch: Partial<ListingFilters>) => void;
-  /** Clears every narrowing filter and the search; keeps the sort order. */
+  /** Clears every narrowing filter and the search; keeps the sort order and the Alle/Lagret view. */
   resetFilters: () => void;
   updateDraft: (listingId: string, patch: Partial<ApplyDraft>) => void;
   clearDraft: (listingId: string) => void;
@@ -44,7 +44,8 @@ export const useApprenticeshipUi = create<ApprenticeshipUiState>()(
       saveHintShown: false,
 
       setFilters: (patch) => set((s) => ({ filters: { ...s.filters, ...patch } })),
-      resetFilters: () => set((s) => ({ filters: { ...DEFAULT_FILTERS, sort: s.filters.sort } })),
+      resetFilters: () =>
+        set((s) => ({ filters: { ...DEFAULT_FILTERS, sort: s.filters.sort, savedOnly: s.filters.savedOnly } })),
       updateDraft: (listingId, patch) =>
         set((s) => ({
           drafts: { ...s.drafts, [listingId]: { ...EMPTY_DRAFT, ...s.drafts[listingId], ...patch } },

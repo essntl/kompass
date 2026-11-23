@@ -32,7 +32,7 @@ export function Chip({
       aria-pressed={isToggle ? selected : undefined}
       disabled={disabled}
       className={cn(
-        'hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-sm border px-3',
+        'hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5',
         'text-small font-medium whitespace-nowrap [&_svg]:size-4',
         'transition-[scale,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]',
         'disabled:pointer-events-none disabled:opacity-45',

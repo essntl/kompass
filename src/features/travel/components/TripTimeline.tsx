@@ -47,8 +47,9 @@ function RailLine({ rail, className }: { rail: Rail; className?: string }) {
       className={cn(
         'absolute left-1/2 -translate-x-1/2',
         rail.kind === 'solid'
-          ? cn('w-1 rounded-full', modeColor(rail.mode).bg)
-          : 'w-0 border-l-2 border-dotted border-line-strong',
+          ? cn('w-1.5 rounded-full', modeColor(rail.mode).bg)
+          : // Walking and waiting: a quiet dotted line, so the rides stand out.
+            'w-0 border-l-2 border-dotted border-line-strong',
         className,
       )}
     />
@@ -75,10 +76,10 @@ function TimelineRow({ item }: { item: TimelineItem }) {
           {item.below ? <RailLine rail={item.below} className="top-3 bottom-0" /> : null}
           <span
             className={cn(
-              'relative mt-1.5 size-3 rounded-full border-2',
+              'relative rounded-full',
               item.end
-                ? 'border-ink bg-ink'
-                : cn('bg-surface', solid ? modeColor(solid.mode).border : 'border-line-strong'),
+                ? 'mt-1 size-4 border-4 border-ink bg-surface'
+                : cn('mt-1.5 size-3 border-[3px] bg-surface', solid ? modeColor(solid.mode).border : 'border-line-strong'),
             )}
           />
         </span>
@@ -101,11 +102,14 @@ function TimelineRow({ item }: { item: TimelineItem }) {
         <span aria-hidden className="relative">
           <RailLine rail={item.rail} className="inset-y-0" />
         </span>
-        <div className="min-w-0 py-2">
+        <div className="my-1.5 min-w-0 rounded-md bg-surface-2 px-3 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
             <LineBadge leg={leg} />
             {leg.headsign ? (
-              <span className="min-w-0 truncate text-body font-medium text-ink">{leg.headsign}</span>
+              <span className="min-w-0 truncate text-body font-semibold text-ink">
+                <span className="sr-only">mot </span>
+                {leg.headsign}
+              </span>
             ) : null}
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-small text-ink-2">
@@ -135,8 +139,8 @@ function TimelineRow({ item }: { item: TimelineItem }) {
         <span aria-hidden className="relative">
           <RailLine rail={item.rail} className="inset-y-0" />
         </span>
-        <p className="flex min-h-11 items-center gap-2 py-2 text-small text-ink-2">
-          <Footprints aria-hidden className="size-4 shrink-0 text-mode-foot" />
+        <p className="flex min-h-10 items-center gap-2 py-1.5 text-small text-ink-2">
+          <Footprints aria-hidden className="size-4 shrink-0" />
           <span className="tabular-nums">
             Gå {formatDistance(item.leg.distance)} · ca. {minutes} min
           </span>

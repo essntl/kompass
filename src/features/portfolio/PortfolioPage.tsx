@@ -7,12 +7,10 @@ import {
   Chip,
   ChipGroup,
   EmptyState,
-  IconButton,
   Page,
   PageHeader,
   SegmentedControl,
   toast,
-  useIsDesktop,
 } from '@/components/ui';
 import { formatDayShort } from '@/lib/date';
 import { useSettingsStore } from '@/stores/settings';
@@ -43,7 +41,6 @@ const countLabel = (n: number) => (n === 1 ? '1 oppføring' : `${n} oppføringer
 
 /** `/portefolje` – the student's work as a photo grid or a timeline. */
 export function PortfolioPage() {
-  const isDesktop = useIsDesktop();
   const entries = useSortedEntries();
   const subjects = useTimetableStore((s) => s.subjects);
   const subjectMap = useSubjectMap();
@@ -143,29 +140,17 @@ export function PortfolioPage() {
         title="Portefølje"
         subtitle={subtitle}
         actions={
-          empty || selecting ? null : isDesktop ? (
-            <div className="flex items-center gap-3">
-              <SegmentedControl
-                aria-label="Visning"
-                size="sm"
-                fullWidth={false}
-                value={view}
-                onChange={setView}
-                options={VIEW_OPTIONS}
-              />
-              <Button icon={<Plus />} onClick={() => setFormOpen(true)}>
-                Legg til oppføring
-              </Button>
-            </div>
-          ) : (
-            <>
-              <IconButton
-                label={view === 'grid' ? 'Vis som tidslinje' : 'Vis som rutenett'}
-                icon={view === 'grid' ? <List /> : <LayoutGrid />}
-                onClick={() => setView(view === 'grid' ? 'timeline' : 'grid')}
-              />
-              <IconButton label="Legg til oppføring" icon={<Plus />} variant="primary" onClick={() => setFormOpen(true)} />
-            </>
+          // The same quiet "add" as on Timeplan: soft, small, plus and a label.
+          empty || selecting ? null : (
+            <Button
+              variant="soft"
+              size="sm"
+              icon={<Plus />}
+              aria-label="Legg til oppføring"
+              onClick={() => setFormOpen(true)}
+            >
+              Legg til
+            </Button>
           )
         }
       />
@@ -188,29 +173,44 @@ export function PortfolioPage() {
               as="button"
               type="button"
               interactive
-              tone="sunken"
+              tone="primary"
               onClick={() => (draft ? setApplicationOpen(true) : beginSelection())}
             >
               <span className="flex items-center gap-3">
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-soft-ink [&_svg]:size-5">
-                <FileText />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-semibold text-ink">
-                  {draft ? 'Fortsett på søknadsteksten' : 'Lag søknadstekst'}
+                <span
+                  aria-hidden
+                  className="grid size-11 shrink-0 place-items-center rounded-md bg-hero-ink/15 text-hero-ink [&_svg]:size-5"
+                >
+                  <FileText />
                 </span>
-                <span className="text-small text-ink-2">
-                  {status === 'streaming'
-                    ? 'Utkastet skrives nå.'
-                    : draft
-                      ? `Utkast fra ${formatDayShort(draft.createdAt)}, bygd på ${countLabel(draft.entryIds.length)}.`
-                      : 'Velg det beste du har gjort, så skriver vi et utkast til en lærlingsøknad.'}
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-semibold">
+                    {draft ? 'Fortsett på søknadsteksten' : 'Lag søknadstekst'}
+                  </span>
+                  <span className="text-small opacity-90">
+                    {status === 'streaming'
+                      ? 'Utkastet skrives nå.'
+                      : draft
+                        ? `Utkast fra ${formatDayShort(draft.createdAt)}, bygd på ${countLabel(draft.entryIds.length)}.`
+                        : 'Velg det beste du har gjort, så skriver vi et utkast til en lærlingsøknad.'}
+                  </span>
                 </span>
-              </span>
-              <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-2" />
+                <ChevronRight aria-hidden className="size-5 shrink-0 opacity-85" />
               </span>
             </Card>
           )}
+
+          {/* The view switch sits with the filter, as on Timeplan: a labelled segmented control. */}
+          <div className="-mb-2 flex items-center">
+            <SegmentedControl
+              aria-label="Visning"
+              size="sm"
+              fullWidth={false}
+              value={view}
+              onChange={setView}
+              options={VIEW_OPTIONS}
+            />
+          </div>
 
           {chips.length > 0 ? (
             <ChipGroup label="Filtrer på fag" layout="scroll">

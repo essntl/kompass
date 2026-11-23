@@ -49,6 +49,9 @@ export { Tabs, TabPanel, type TabsProps, type TabItem, type TabPanelProps } from
 
 // brand
 export { BrandMark, type BrandMarkProps } from './BrandMark';
+export { CompassRose, type CompassRoseProps } from './CompassRose';
+export { SubjectIcon, type SubjectIconProps, type SubjectIconSize } from './SubjectIcon';
+export { subjectGlyph } from './subjectGlyph';
 
 // helpers and hooks
 export { subjectColor, type SubjectColorClasses } from './subjectColor';

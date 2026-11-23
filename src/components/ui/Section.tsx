@@ -15,7 +15,7 @@ export function Section({ title, action, className, children }: SectionProps) {
   return (
     <section aria-labelledby={headingId} className={cn('flex flex-col gap-3', className)}>
       <div className="flex min-h-9 items-center justify-between gap-3">
-        <h2 id={headingId} className="text-heading font-semibold text-ink">
+        <h2 id={headingId} className="font-display text-heading font-semibold tracking-tight text-ink">
           {title}
         </h2>
         {action ? <div className="flex shrink-0 items-center gap-1">{action}</div> : null}

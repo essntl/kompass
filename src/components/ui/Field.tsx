@@ -95,7 +95,7 @@ export function Field({
 
 /** Shared look for text-like controls. 48px tall, 16px text (no iOS zoom). */
 export const controlClasses = cn(
-  'w-full min-w-0 rounded-sm border border-line-strong bg-surface-2 text-body text-ink',
+  'w-full min-w-0 rounded-md border border-line-strong bg-surface-2 text-body text-ink',
   'placeholder:text-placeholder',
   'transition-[border-color,background-color] duration-150',
   'hover:border-ink-3',

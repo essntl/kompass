@@ -58,6 +58,32 @@ export function formatAssessmentCount(count: number): string {
   return `${count} ${count === 1 ? 'vurdering' : 'vurderinger'}`;
 }
 
+/** Lower-case nouns for counting by kind: [one, many]. */
+const KIND_NOUNS: Record<AssessmentKind, readonly [string, string]> = {
+  prove: ['prøve', 'prøver'],
+  innlevering: ['innlevering', 'innleveringer'],
+  muntlig: ['muntlig vurdering', 'muntlige vurderinger'],
+  praktisk: ['praktisk oppgave', 'praktiske oppgaver'],
+  fagsamtale: ['fagsamtale', 'fagsamtaler'],
+};
+
+/**
+ * "1 prøve og 1 innlevering", "2 prøver, 1 fagsamtale og 1 innlevering".
+ * Kinds in the order of `KIND_LABELS`; an empty list gives "".
+ */
+export function formatKindBreakdown(assessments: Assessment[]): string {
+  const counts = new Map<AssessmentKind, number>();
+  for (const a of assessments) counts.set(a.kind, (counts.get(a.kind) ?? 0) + 1);
+  const parts = (Object.keys(KIND_LABELS) as AssessmentKind[])
+    .filter((kind) => counts.has(kind))
+    .map((kind) => {
+      const n = counts.get(kind)!;
+      return `${n} ${KIND_NOUNS[kind][n === 1 ? 0 : 1]}`;
+    });
+  if (parts.length <= 1) return parts.join('');
+  return `${parts.slice(0, -1).join(', ')} og ${parts[parts.length - 1]}`;
+}
+
 /** Big line and one sentence for an assessment without a result. */
 export function pendingText(assessment: Assessment, now: Date): { heading: string; body: string } {
   const status = assessmentStatus(assessment, now);

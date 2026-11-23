@@ -52,11 +52,11 @@ export function EntryPicker({ entries, selected, onChange }: EntryPickerProps) {
                 title={blocked ? `Du kan legge ved opptil ${MAX_ATTACHED_ENTRIES} arbeider` : undefined}
                 onClick={() => !blocked && onChange(toggleEntry(selected, entry.id))}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-lg border p-2 pr-3 text-left',
+                  'flex w-full items-center gap-3 rounded-lg border-2 p-2 pr-3 text-left',
                   'transition-[scale,background-color,border-color] duration-150 ease-out active:scale-[0.98]',
                   isSelected
                     ? 'border-primary bg-primary-soft'
-                    : 'border-line bg-surface hover:border-line-strong hover:bg-surface-hover',
+                    : 'border-transparent bg-surface-2 hover:border-line-strong',
                   blocked && 'opacity-45 active:scale-100',
                 )}
               >
@@ -70,7 +70,7 @@ export function EntryPicker({ entries, selected, onChange }: EntryPickerProps) {
                 <span
                   aria-hidden
                   className={cn(
-                    'grid size-6 shrink-0 place-items-center rounded-full border transition-[background-color,border-color] duration-150',
+                    'grid size-6 shrink-0 place-items-center rounded-full border-2 transition-[background-color,border-color] duration-150',
                     isSelected ? 'border-primary bg-primary text-primary-ink' : 'border-line-strong bg-surface',
                   )}
                 >

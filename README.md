@@ -90,6 +90,9 @@ src/
 docs/contracts.md              The contracts the parallel workstreams were built against
 ```
 
+- **Design:** one identity, "Kurs": emerald and sun yellow, a compass motif, soft cards, an
+  icon per subject and a floating bottom navigation. Rules in `docs/contracts.md` §12,
+  tokens in `src/styles/tokens.css`.
 - **Frontend:** React 19, TypeScript, React Router, Tailwind CSS 4 and Motion for animation.
   Bottom navigation on mobile, sidebar on desktop, light and dark theme,
   `prefers-reduced-motion` respected.

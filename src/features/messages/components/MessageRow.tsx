@@ -1,5 +1,6 @@
+import type { SubjectColor } from '@shared/types';
 import { motion } from 'motion/react';
-import { cn } from '@/components/ui';
+import { Avatar, cn } from '@/components/ui';
 import { formatTime } from '@/lib/date';
 import { tween } from '@/lib/motion';
 import type { MessageItem } from '../logic/chatItems';
@@ -15,15 +16,19 @@ export function MessageRow({
   item,
   teacherId,
   teacherName,
+  teacherColor,
   onSuggestionDismissed,
 }: {
   item: MessageItem;
   teacherId: string | undefined;
   teacherName: string;
+  /** Shows the teacher's avatar beside the last bubble of each of their groups. */
+  teacherColor?: SubjectColor;
   onSuggestionDismissed: () => void;
 }) {
   const { message, firstInGroup, lastInGroup } = item;
   const own = message.from === 'student';
+  const withAvatar = !own && teacherColor !== undefined;
 
   return (
     <motion.li
@@ -42,25 +47,39 @@ export function MessageRow({
       {message.kind === 'absence' ? (
         <AbsenceNoticeBubble message={message} teacherId={teacherId} joinedAbove={!firstInGroup} />
       ) : (
-        <div
-          className={cn(
-            'max-w-[85%] px-3.5 py-2 text-body whitespace-pre-wrap break-words desktop:max-w-[70%]',
-            own
-              ? cn(
-                  'rounded-lg rounded-br-sm bg-primary text-primary-ink',
-                  !firstInGroup && 'rounded-tr-sm',
-                )
-              : cn(
-                  'rounded-lg rounded-bl-sm border border-line bg-surface text-ink',
-                  !firstInGroup && 'rounded-tl-sm',
-                ),
-          )}
-        >
-          {message.text}
+        <div className={cn('flex max-w-[85%] items-end gap-2 desktop:max-w-[70%]', withAvatar && '-ml-1')}>
+          {withAvatar ? (
+            lastInGroup ? (
+              <Avatar name={teacherName} color={teacherColor} size="sm" />
+            ) : (
+              <span aria-hidden className="w-8 shrink-0" />
+            )
+          ) : null}
+          <div
+            className={cn(
+              'min-w-0 px-4 py-2.5 text-body whitespace-pre-wrap break-words',
+              own
+                ? cn(
+                    'rounded-lg rounded-br-sm bg-primary text-primary-ink',
+                    !firstInGroup && 'rounded-tr-sm',
+                  )
+                : cn(
+                    // White on the page, a neutral tint inside the white desktop pane.
+                    'rounded-lg rounded-bl-sm bg-surface text-ink shadow-1',
+                    'group-data-[variant=pane]/chat:bg-surface-2 group-data-[variant=pane]/chat:shadow-none',
+                    !firstInGroup && 'rounded-tl-sm',
+                  ),
+            )}
+          >
+            {message.text}
+          </div>
         </div>
       )}
       {lastInGroup ? (
-        <time dateTime={message.sentAt} className="mt-1 px-1 text-caption text-ink-3">
+        <time
+          dateTime={message.sentAt}
+          className={cn('mt-1 px-1 text-caption text-ink-3', withAvatar && 'pl-10')}
+        >
           {formatTime(message.sentAt)}
         </time>
       ) : null}

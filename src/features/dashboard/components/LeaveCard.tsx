@@ -57,7 +57,7 @@ export function LeaveCard({ day, now }: LeaveCardProps) {
   return (
     <Card as="section" aria-labelledby={headingId} aria-busy={plan.status === 'loading' || plan.refreshing}>
       <div className="flex min-h-7 items-center justify-between gap-3">
-        <h2 id={headingId} className="text-heading font-semibold text-ink">
+        <h2 id={headingId} className="font-display text-heading font-semibold tracking-tight text-ink">
           Når må jeg dra?
         </h2>
         <div className="flex shrink-0 items-center gap-2">
@@ -148,15 +148,19 @@ function ReadyBody({ plan, day, now }: { plan: DailyPlan; day: TravelDay; now: D
 
   return (
     <div>
-      <p className="flex flex-wrap items-baseline gap-x-2 font-display font-semibold tracking-tight text-ink">
-        <span className="text-title">Gå hjemmefra kl.</span>
-        <time dateTime={pattern.startTime} className="text-display">
+      {/* One thing first: the time to leave, large. The words around it stay small. */}
+      <p className="text-small font-semibold text-ink-2">Gå hjemmefra kl.</p>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <time
+          dateTime={pattern.startTime}
+          className="font-display text-hero font-bold tracking-tight text-ink"
+        >
           {formatTime(leave)}
         </time>
         {showCountdown ? (
-          <span className="font-sans text-small font-medium text-ink-2 nums">
+          <Badge tone="accent" icon={<Clock />} className="nums">
             {formatCountdown(leave.getTime() - now.getTime())}
-          </span>
+          </Badge>
         ) : null}
       </p>
       <p className="mt-1 text-small text-ink-2 nums">{tripSummary(pattern)}</p>
@@ -246,9 +250,12 @@ function PlanSkeleton() {
   return (
     <div>
       <span className="sr-only">Henter reisen</span>
-      <div className="flex h-9 items-center gap-2">
-        <Skeleton className="h-6 w-40" />
-        <Skeleton className="h-8 w-20" />
+      <div className="flex h-5 items-center">
+        <Skeleton className="h-3.5 w-28" />
+      </div>
+      {/* text-hero line height: 46px */}
+      <div className="flex h-11.5 items-center">
+        <Skeleton className="h-9 w-32" />
       </div>
       {/* The summary wraps to two lines on a phone and fits on one on desktop. */}
       <div className="mt-1 flex h-10 flex-col justify-center gap-2 desktop:h-5">

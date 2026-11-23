@@ -1,23 +1,26 @@
-import type { Assessment } from '@shared/types';
+import type { Assessment, SubjectColor } from '@shared/types';
 import {
   CalendarDays,
   Check,
   MessageCircle,
-  MessageSquareQuote,
   SearchX,
   Sprout,
   Target,
+  TriangleAlert,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useId } from 'react';
 import { useParams } from 'react-router';
 import {
   Avatar,
   ButtonLink,
   Card,
+  cn,
   EmptyState,
   Page,
   PageHeader,
   Section,
+  SubjectIcon,
   useIsDesktop,
 } from '@/components/ui';
 import { formatDate, formatDayLong } from '@/lib/date';
@@ -28,7 +31,6 @@ import { useSubjectMap } from '@/stores/timetable';
 import { GradeTile } from './components/GradeTile';
 import { KIND_ICONS } from './components/kindIcons';
 import { StatusBadge } from './components/StatusBadge';
-import { SubjectTag } from './components/SubjectTag';
 import { SubmitToggle } from './components/SubmitToggle';
 import { subjectOrUnknown } from './logic/groups';
 import { GRADE_DESCRIPTIONS, KIND_LABELS, pendingText } from './logic/labels';
@@ -66,6 +68,7 @@ function AssessmentDetail({ assessment }: { assessment: Assessment }) {
   const status = assessmentStatus(assessment, now);
   const result = assessment.result;
   const backTo = result ? '/vurderinger?vis=vurdert' : '/vurderinger';
+  const nextStepsId = useId();
 
   const facts = (
     <Card padding="lg" className="flex flex-col gap-5">
@@ -109,32 +112,36 @@ function AssessmentDetail({ assessment }: { assessment: Assessment }) {
 
       <div className="grid grid-cols-1 gap-6 desktop:grid-cols-[minmax(0,1fr)_320px] desktop:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <SubjectTag subject={subject} />
-          </div>
+          <p className="-mt-3 flex items-center gap-2.5 text-body text-ink-2">
+            <SubjectIcon name={subject.name} color={subject.color} size="sm" />
+            <span className="min-w-0 truncate">
+              {subject.name} · {KIND_LABELS[assessment.kind]}
+            </span>
+          </p>
 
           {result ? (
-            <ResultCard assessment={assessment} />
+            <ResultCard assessment={assessment} teacherName={teacher?.name} teacherColor={teacher?.color} />
           ) : (
             <PendingCard assessment={assessment} now={now} />
           )}
 
-          {result?.feedback ? (
-            <Section title="Tilbakemelding">
-              <Card className="flex items-start gap-3">
-                <MessageSquareQuote aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-2" />
-                <p className="text-body text-ink">{result.feedback}</p>
-              </Card>
-            </Section>
-          ) : null}
-
           {result?.nextSteps ? (
-            <Section title="Slik kan du bli bedre">
-              <Card tone="primary-soft" className="flex items-start gap-3">
-                <Sprout aria-hidden className="mt-0.5 size-5 shrink-0" />
-                <p className="text-body">{result.nextSteps}</p>
+            <section aria-labelledby={nextStepsId}>
+              <Card tone="primary-soft" padding="lg" className="flex items-start gap-4">
+                <span
+                  aria-hidden
+                  className="grid size-10 shrink-0 place-items-center rounded-md bg-primary text-primary-ink"
+                >
+                  <Sprout className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <h2 id={nextStepsId} className="text-heading font-semibold">
+                    Slik kan du bli bedre
+                  </h2>
+                  <p className="mt-1.5 text-body">{result.nextSteps}</p>
+                </div>
               </Card>
-            </Section>
+            </section>
           ) : null}
 
           {!isDesktop ? facts : null}
@@ -172,25 +179,57 @@ function AssessmentDetail({ assessment }: { assessment: Assessment }) {
 
 // ---------------------------------------------------------------- parts
 
-function ResultCard({ assessment }: { assessment: Assessment }) {
+function ResultCard({
+  assessment,
+  teacherName,
+  teacherColor,
+}: {
+  assessment: Assessment;
+  teacherName?: string;
+  teacherColor?: SubjectColor;
+}) {
   const result = assessment.result;
   if (!result) return null;
   const grade = result.grade;
+  const assessed = (
+    <span className="flex items-center gap-1.5">
+      <Check aria-hidden className="size-4 shrink-0" />
+      <span>
+        Vurdert <time dateTime={result.assessedAt}>{formatDate(result.assessedAt)}</time>
+      </span>
+    </span>
+  );
+
   return (
-    <Card padding="lg" className="flex items-center gap-5">
-      <GradeTile grade={grade} size="lg" />
-      <div className="min-w-0">
-        <p className="text-small font-semibold text-ink-2">{grade ? 'Karakter' : 'Vurdert'}</p>
-        <p className="text-heading font-semibold text-ink">
-          {grade ? GRADE_DESCRIPTIONS[grade] : 'Uten karakter'}
-        </p>
-        <p className="mt-1 flex items-center gap-1.5 text-small text-ink-2">
-          <Check aria-hidden className="size-4 shrink-0" />
-          <span>
-            Vurdert <time dateTime={result.assessedAt}>{formatDate(result.assessedAt)}</time>
-          </span>
-        </p>
+    <Card padding="lg" className="flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <GradeTile grade={grade} size={result.feedback ? 'md' : 'lg'} />
+        <div className="min-w-0">
+          <p className="text-small text-ink-2">{grade ? 'Karakter' : 'Vurdert'}</p>
+          <p className="text-heading font-semibold text-ink">
+            {grade ? GRADE_DESCRIPTIONS[grade] : 'Uten karakter'}
+          </p>
+          {!result.feedback ? <p className="mt-0.5 text-small text-ink-2">{assessed}</p> : null}
+        </div>
       </div>
+
+      {result.feedback ? (
+        <figure className="flex flex-col gap-3 border-t border-line pt-4">
+          <h2 className="text-small font-semibold text-ink-2">Tilbakemelding</h2>
+          <blockquote className="-mt-1 text-body text-ink">{result.feedback}</blockquote>
+          <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-ink-2">
+            {teacherName && teacherColor !== undefined ? (
+              <span className="flex items-center gap-2">
+                <Avatar name={teacherName} color={teacherColor} size="sm" />
+                <span className="font-semibold text-ink">{teacherName}</span>
+              </span>
+            ) : (
+              <span className="font-semibold text-ink">Tilbakemelding fra læreren</span>
+            )}
+            {assessed}
+          </figcaption>
+        </figure>
+      ) : null}
     </Card>
   );
 }
@@ -201,14 +240,16 @@ function PendingCard({ assessment, now }: { assessment: Assessment; now: Date })
   const { heading, body } = pendingText(assessment, now);
 
   return (
-    <Card
-      padding="lg"
-      tone={status === 'overdue' ? 'default' : 'sunken'}
-      className={status === 'overdue' ? 'border-danger' : undefined}
-    >
+    <Card padding="lg">
       <div className="flex flex-col gap-1">
-        <p className="font-display text-title font-semibold tracking-tight text-ink first-letter:uppercase">
-          {heading}
+        <p
+          className={cn(
+            'flex items-start gap-2 font-display text-title font-semibold tracking-tight',
+            status === 'overdue' ? 'text-danger-soft-ink' : 'text-ink',
+          )}
+        >
+          {status === 'overdue' ? <TriangleAlert aria-hidden className="mt-1 size-6 shrink-0" /> : null}
+          <span className="first-letter:uppercase">{heading}</span>
         </p>
         <p className="text-body text-ink-2">{body}</p>
       </div>
@@ -232,13 +273,13 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
     <div className="flex items-start gap-3">
       <span
         aria-hidden
-        className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-sm bg-surface-2 text-ink-2 [&_svg]:size-4"
+        className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-sm bg-surface-2 text-ink-2 [&_svg]:size-4"
       >
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className="text-caption font-semibold tracking-wide text-ink-2 uppercase">{label}</dt>
-        <dd className="mt-0.5 text-body text-ink">{children}</dd>
+        <dt className="text-small text-ink-2">{label}</dt>
+        <dd className="text-body font-medium text-ink">{children}</dd>
       </div>
     </div>
   );

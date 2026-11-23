@@ -1,4 +1,6 @@
+import type { SubjectColor } from '@shared/types';
 import { motion } from 'motion/react';
+import { Avatar } from '@/components/ui';
 import { tween } from '@/lib/motion';
 
 /**
@@ -6,15 +8,22 @@ import { tween } from '@/lib/motion';
  * opacity only (it is a short-lived loading state, gone within four seconds), so reduced
  * motion keeps them as they are.
  */
-export function TypingIndicator({ teacherName }: { teacherName: string }) {
+export function TypingIndicator({
+  teacherName,
+  teacherColor,
+}: {
+  teacherName: string;
+  teacherColor?: SubjectColor;
+}) {
   return (
     <motion.li
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0, transition: tween.base }}
       exit={{ opacity: 0, transition: tween.fast }}
-      className="mt-3 flex"
+      className="mt-3 flex items-end gap-2"
     >
-      <div className="relative flex h-10 items-center gap-1 rounded-lg rounded-bl-sm border border-line bg-surface px-4">
+      {teacherColor !== undefined ? <Avatar name={teacherName} color={teacherColor} size="sm" className="-ml-1" /> : null}
+      <div className="relative flex h-10 items-center gap-1 rounded-lg rounded-bl-sm bg-surface px-4 shadow-1 group-data-[variant=pane]/chat:bg-surface-2 group-data-[variant=pane]/chat:shadow-none">
         <span className="sr-only">{teacherName} skriver</span>
         {[0, 1, 2].map((i) => (
           <motion.span

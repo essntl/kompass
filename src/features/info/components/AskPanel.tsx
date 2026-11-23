@@ -1,7 +1,7 @@
-import { Info, MessageSquarePlus } from 'lucide-react';
+import { Info, MessageSquarePlus, Sparkles } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
-import { Button, Card, Chip, ChipGroup, Section } from '@/components/ui';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Button, Card, Chip, ChipGroup } from '@/components/ui';
 import { STARTER_QUESTIONS } from '../data/topics';
 import { answerToSpeech } from '../logic/answerText';
 import { isBusy, type Turn } from '../logic/conversation';
@@ -47,6 +47,7 @@ export function AskPanel({ revealThread = false }: AskPanelProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastQuestionRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const headingId = useId();
 
   // Announce status changes only (never every token), and nothing for what was already
   // on screen when the page opened.
@@ -83,19 +84,30 @@ export function AskPanel({ revealThread = false }: AskPanelProps) {
   }
 
   return (
-    <Section
-      title="Spør veilederen"
-      action={
-        turns.length ? (
-          <Button variant="ghost" size="sm" icon={<MessageSquarePlus />} onClick={newConversation}>
-            Ny samtale
-          </Button>
-        ) : null
-      }
-    >
-      <Card padding="lg" className="flex flex-col gap-5">
+    <section aria-labelledby={headingId}>
+      <Card padding="lg" className="flex flex-col gap-5 overflow-hidden">
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden
+            className="grid size-11 shrink-0 place-items-center rounded-md bg-primary text-primary-ink"
+          >
+            <Sparkles className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            {/* One title for the whole card, before and during a conversation. */}
+            <h2 id={headingId} className="font-display text-heading font-semibold tracking-tight text-ink">
+              Hva lurer du på?
+            </h2>
+            {turns.length ? null : (
+              <p className="mt-0.5 text-small text-ink-2">
+                Læretid, fagbrev eller rettighetene dine. Du får svar med kilder du kan sjekke.
+              </p>
+            )}
+          </div>
+        </div>
+
         {turns.length ? (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-8">
             {turns.map((turn) => (
               <ConversationTurn
                 key={turn.id}
@@ -106,14 +118,9 @@ export function AskPanel({ revealThread = false }: AskPanelProps) {
               />
             ))}
           </div>
-        ) : (
-          <p className="text-body text-ink-2">
-            Lurer du på noe om læretid, fagbrev eller rettighetene dine? Skriv spørsmålet ditt, eller
-            velg et av forslagene.
-          </p>
-        )}
+        ) : null}
 
-        <div className={turns.length ? 'border-t border-line pt-5' : undefined}>
+        <div className={turns.length ? 'flex flex-col gap-2 border-t border-line pt-5' : undefined}>
           <QuestionComposer
             label={turns.length ? 'Oppfølgingsspørsmål' : 'Spørsmålet ditt'}
             busy={busy}
@@ -121,10 +128,21 @@ export function AskPanel({ revealThread = false }: AskPanelProps) {
             onStop={stopAnswer}
             inputRef={inputRef}
           />
+          {turns.length ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<MessageSquarePlus />}
+              onClick={newConversation}
+              className="-ml-2 self-start"
+            >
+              Ny samtale
+            </Button>
+          ) : null}
         </div>
 
         {turns.length === 0 ? (
-          <ChipGroup label="Forslag til spørsmål">
+          <ChipGroup label="Forslag til spørsmål" layout="scroll">
             {STARTER_QUESTIONS.map((question) => (
               <Chip key={question} onClick={() => askStarter(question)}>
                 {question}
@@ -142,6 +160,6 @@ export function AskPanel({ revealThread = false }: AskPanelProps) {
       <p aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </p>
-    </Section>
+    </section>
   );
 }

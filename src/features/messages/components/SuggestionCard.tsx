@@ -1,4 +1,4 @@
-import { CalendarPlus, Check, CircleCheck } from 'lucide-react';
+import { CalendarPlus, Check, CircleCheck, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -136,34 +136,33 @@ function PendingCard({
       exit={{ opacity: 0, transition: tween.fast }}
       role="group"
       aria-labelledby={titleId}
-      className="w-full max-w-[85%] rounded-lg border border-line bg-surface p-3.5 desktop:max-w-sm"
+      // An offer, not a message: a tinted card with its own label and two clear choices.
+      className="w-full max-w-[85%] rounded-lg bg-primary-soft p-4 text-primary-soft-ink desktop:max-w-sm"
     >
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-ink"
-        >
-          <CalendarPlus className="size-4" />
+      <div className="flex items-center gap-2">
+        <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-surface text-primary">
+          <Sparkles className="size-4" />
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p id={titleId} className="text-small font-semibold text-ink">
-              Legg til fravær i kalenderen?
-            </p>
-            {mock ? <DemoBadge /> : null}
-          </div>
-          <p className="mt-1 text-small text-ink">
-            {summary.when} · {summary.scope}
-          </p>
-          <p className="text-small text-ink-2">
-            Årsak: {summary.reason}. {recipients}
-          </p>
-        </div>
+        <span className="text-caption font-semibold">Forslag fra Kompass</span>
+        {mock ? <DemoBadge className="ml-auto" /> : null}
       </div>
-      <div className="mt-3 flex justify-end gap-2">
+      <p id={titleId} className="mt-3 text-body font-semibold text-ink">
+        Legg til fravær i kalenderen?
+      </p>
+      <p className="mt-1 flex items-start gap-1.5 text-small text-ink">
+        <CalendarPlus aria-hidden className="mt-0.5 size-4 shrink-0 text-primary-soft-ink" />
+        <span>
+          {summary.when} · {summary.scope}
+        </span>
+      </p>
+      <p className="mt-1 text-small text-ink-2">
+        Årsak: {summary.reason}. {recipients}
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <Button
-          variant="ghost"
+          variant="secondary"
           size="sm"
+          fullWidth
           onClick={() => {
             dismissSuggestion(messageId);
             onDismissed?.();
@@ -171,7 +170,7 @@ function PendingCard({
         >
           Ikke nå
         </Button>
-        <Button size="sm" icon={<Check />} onClick={() => acceptSuggestion(messageId)}>
+        <Button size="sm" fullWidth icon={<Check />} onClick={() => acceptSuggestion(messageId)}>
           Legg til
         </Button>
       </div>

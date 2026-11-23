@@ -1,7 +1,6 @@
 import type { Assessment, Subject } from '@shared/types';
-import { daysUntil } from '@/lib/date';
 import { averageGrade, gradeHistory, type GradePoint } from './averages';
-import { weekLabel } from './labels';
+import { formatKindBreakdown, weekLabel } from './labels';
 import { assessmentStatus, dueAt, isPast } from './status';
 
 /** Earliest first by when it is held or due. */
@@ -60,15 +59,20 @@ export function groupByWeek(sorted: Assessment[], now: Date): WeekGroup[] {
   return groups;
 }
 
-/** Horizon for "kommer de neste to ukene" in the summary. */
-export const SUMMARY_HORIZON_DAYS = 14;
+/**
+ * The summary covers the same weeks as the first two headings of the "Kommende" list, so
+ * the numbers at the top can always be found again in the list below.
+ */
+export const SUMMARY_WEEKS: readonly string[] = ['Denne uken', 'Neste uke'];
 
 export interface AssessmentSummary {
   /** The next thing the student has to do or sit (handed-in hand-ins are skipped). */
   next: Assessment | undefined;
-  /** How many of those fall within `SUMMARY_HORIZON_DAYS`. */
-  comingSoon: number;
-  /** Plain mean of every graded assessment, or null. */
+  /** This week and next week: still to do. */
+  soonTodo: Assessment[];
+  /** This week and next week: hand-ins already marked as handed in. */
+  soonDone: Assessment[];
+  /** Plain mean of every graded assessment, or null. Shown on the "Fag" tab. */
   average: number | null;
   gradedCount: number;
   overdueCount: number;
@@ -77,13 +81,40 @@ export interface AssessmentSummary {
 export function summarise(assessments: Assessment[], now: Date): AssessmentSummary {
   const { upcoming, overdue } = groupAssessments(assessments, now);
   const todo = upcoming.filter((a) => assessmentStatus(a, now) === 'upcoming');
+  // Exactly the rows listed under "Denne uken" and "Neste uke".
+  const soon = upcoming.filter((a) => SUMMARY_WEEKS.includes(weekLabel(a.date, now)));
   return {
     next: todo[0],
-    comingSoon: todo.filter((a) => daysUntil(a.date, now) <= SUMMARY_HORIZON_DAYS).length,
+    soonTodo: soon.filter((a) => assessmentStatus(a, now) === 'upcoming'),
+    soonDone: soon.filter((a) => assessmentStatus(a, now) !== 'upcoming'),
     average: averageGrade(assessments),
     gradedCount: gradeHistory(assessments).length,
     overdueCount: overdue.length,
   };
+}
+
+export interface SummaryPart {
+  text: string;
+  /** "Ikke levert" is the one part that needs attention. */
+  tone: 'neutral' | 'done' | 'warning';
+}
+
+/**
+ * The quiet line under the hero: "1 prøve igjen · 1 levert · 1 ikke levert". The first
+ * two count this week and next week (the first two headings of the list); "ikke levert"
+ * counts every overdue hand-in (the "Ikke levert" heading). Parts that are zero are left
+ * out; when nothing is left this week and next, it says so.
+ */
+export function summaryParts(summary: AssessmentSummary): SummaryPart[] {
+  const parts: SummaryPart[] = [];
+  if (summary.soonTodo.length > 0) {
+    parts.push({ text: `${formatKindBreakdown(summary.soonTodo)} igjen`, tone: 'neutral' });
+  } else {
+    parts.push({ text: 'Ingenting igjen denne og neste uke', tone: 'neutral' });
+  }
+  if (summary.soonDone.length > 0) parts.push({ text: `${summary.soonDone.length} levert`, tone: 'done' });
+  if (summary.overdueCount > 0) parts.push({ text: `${summary.overdueCount} ikke levert`, tone: 'warning' });
+  return parts;
 }
 
 export interface SubjectSummary {

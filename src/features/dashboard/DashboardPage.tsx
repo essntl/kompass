@@ -103,8 +103,8 @@ export function DashboardPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6">
-            <div className="flex min-w-0 flex-col gap-3">
+          <div className="grid grid-cols-1 gap-7">
+            <div className="flex min-w-0 flex-col gap-4">
               {nextClass}
               {leave}
             </div>

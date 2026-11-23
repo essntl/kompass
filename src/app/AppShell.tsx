@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useIsDesktop } from '@/components/ui';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { cn } from '@/lib/cn';
 import { BottomNav } from './BottomNav';
+import { useHideBottomNav } from './shellHandle';
 import { Sidebar } from './Sidebar';
 
 /**
@@ -33,8 +34,16 @@ export function AppShell() {
     if (focusIsStale) mainRef.current?.focus({ preventScroll: true });
   }, [pathname]);
 
+  // A route can hide the bottom nav (see `ShellHandle`); the nav's space then goes back
+  // to the page, so `--shell-bottom` (page padding, sticky bars) drops to zero.
+  const hideBottomNav = useHideBottomNav();
+  const showBottomNav = !isDesktop && !hideBottomNav;
+
   return (
-    <div className="min-h-dvh bg-bg text-ink">
+    <div
+      className="min-h-dvh bg-bg text-ink"
+      style={hideBottomNav ? ({ '--shell-bottom': '0px' } as CSSProperties) : undefined}
+    >
       <a href="#innhold" className={cn('skip-link', buttonClasses({ variant: 'primary' }))}>
         Hopp til innholdet
       </a>
@@ -50,7 +59,7 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      {isDesktop ? null : <BottomNav />}
+      {showBottomNav ? <BottomNav /> : null}
 
       <ScrollRestoration />
     </div>

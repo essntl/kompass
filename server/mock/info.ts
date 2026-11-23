@@ -22,12 +22,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     keywords: ['søke', 'søknad', 'søker', 'frist', 'søknadsfrist', 'vigo', 'formidling'],
     strong: ['læreplass', 'lærlingplass', 'lærebedrift'],
     text:
-      'Du søker læreplass på vigo.no. Fristen for lærlinger er vanligvis 1. mars det året du går Vg2.\n\n' +
-      'Slik går du fram:\n' +
-      '- Logg inn på vigo.no med MinID eller BankID og søk om formidling til læreplass.\n' +
-      '- Ta kontakt med bedrifter og opplæringskontor selv også. Send en kort søknad og CV.\n' +
-      '- Vær tilgjengelig på telefon. Det er bedriften som velger hvem som får plassen, ofte etter et intervju.\n\n' +
-      'Fylkeskommunen prøver å hjelpe deg til en plass, men du er ikke garantert læreplass, så det lønner seg å være tidlig ute.',
+      'Du søker læreplass på vigo.no, vanligvis innen 1. mars det året du går Vg2.\n\n' +
+      '- Logg inn med MinID eller BankID og søk om formidling til læreplass.\n' +
+      '- Det er bedriften som velger lærling, så kontakt bedrifter og opplæringskontor selv også, med en kort søknad og CV.\n' +
+      '- Svar når bedrifter ringer, for mange kaller inn til intervju.\n\n' +
+      'Kildene under viser hvordan søknaden og formidlingen fungerer.',
     sources: [
       { id: 'vilbli-soke-laereplass', why: 'Forklarer søknaden på vigo.no, fristen og hvordan formidlingen skjer.' },
       { id: 'utdanning-finn-laerebedrift', why: 'Viser hvordan du finner bedrifter du kan kontakte selv.' },
@@ -47,10 +46,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
       'mangler læreplass',
     ],
     text:
-      'Hvis du har søkt læreplass, men ikke får det, har du rett til et annet opplæringstilbud. Ofte er det Vg3 i skole, der du tar det siste året på skolen, gjerne med praksis i en bedrift.\n\n' +
-      'For å ha den retten må du ha registrert søknaden om læreplass i Vigo innen fristen, som vanligvis er 1. mars. Det er fylkeskommunen som har ansvaret for opplæringen din.\n\n' +
-      '- Fortsett å kontakte bedrifter selv. Mange får læreplass også etter fristen.\n' +
-      '- Ta kontakt med fagopplæringskontoret i fylket ditt. De kan fortelle hva som gjelder for faget ditt og hjelpe deg videre.',
+      'Får du ikke læreplass, har du rett til et annet opplæringstilbud, ofte Vg3 i skole med praksis i en bedrift.\n\n' +
+      '- Retten gjelder hvis du søkte læreplass i Vigo innen fristen, som vanligvis er 1. mars.\n' +
+      '- Fortsett å kontakte bedrifter selv, for mange får læreplass også etter fristen.\n' +
+      '- Snakk med fagopplæringskontoret i fylket ditt om hva som gjelder for faget ditt.\n\n' +
+      'Kildene under forklarer hva du har krav på.',
     sources: [
       { id: 'utdanning-ikke-laereplass', why: 'Forklarer hva du har krav på hvis du ikke får læreplass.' },
       { id: 'vilbli-soke-laereplass', why: 'Forklarer søknaden i Vigo og fristen du må holde.' },
@@ -62,9 +62,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     // "Uten påbygging" is the point of Y-veien, so it outweighs the påbygging answer.
     strong: ['y-veien', 'y-vei', 'yveien', 'uten påbygg', 'uten påbygging'],
     text:
-      'Y-veien lar deg søke enkelte studier på universitet og høgskole med yrkesfag fra videregående, uten å ta påbygging eller forkurs først.\n\n' +
-      'Du må ha relevant yrkeskompetanse, som regel et fagbrev som passer til studiet. Studiene er oftest innen ingeniørfag, realfag og maritime fag.\n\n' +
-      'Hvilke studier som har Y-veien, og hvilke fagbrev som gir opptak, er ulikt fra sted til sted. Sjekk studiet du er interessert i, eller spør rådgiveren din.',
+      'Y-veien lar deg søke noen studier på universitet og høgskole med yrkesfag, uten påbygging eller forkurs først.\n\n' +
+      '- Du må ha relevant yrkeskompetanse, som regel et fagbrev som passer til studiet.\n' +
+      '- Studiene er oftest innen ingeniørfag, realfag og maritime fag.\n' +
+      '- Hvilke studier og fagbrev som gjelder, er ulikt fra sted til sted, så spør gjerne rådgiveren din.\n\n' +
+      'Kildene under har detaljene om hvem som kan søke.',
     sources: [
       { id: 'utdanning-y-veien', why: 'Forklarer hva Y-veien er og hvem som kan søke.' },
       { id: 'vilbli-pabygg', why: 'Viser den andre veien til studier: påbygging til studiekompetanse.' },
@@ -74,11 +76,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     id: 'intervju',
     keywords: ['intervju', 'cv', 'søknadstekst', 'presentere', 'ringe', 'kontakte', 'jobbsøk'],
     text:
-      'Mange bedrifter kaller inn til intervju før de velger lærling. Det viktigste er å vise at du er interessert og til å stole på.\n\n' +
-      '- Les litt om bedriften på forhånd, og tenk gjennom hvorfor du vil ha læreplass akkurat der.\n' +
-      '- Ha klare to eller tre eksempler på ting du har laget eller lært. Porteføljen din er fin å vise fram.\n' +
-      '- Forbered et par spørsmål du kan stille, for eksempel om arbeidsoppgaver og oppfølging.\n\n' +
-      'Når du tar kontakt med en bedrift, sier du hvem du er, hvilket fag du vil bli lærling i, og at du gjerne kommer innom.',
+      'På et intervju er det viktigste å vise at du er interessert og til å stole på.\n\n' +
+      '- Les litt om bedriften, og tenk gjennom hvorfor du vil være lærling akkurat der.\n' +
+      '- Ha klar to eller tre ting du har laget, for porteføljen din er fin å vise fram.\n' +
+      '- Forbered et par spørsmål, for eksempel om arbeidsoppgavene.\n\n' +
+      'Kildene under har flere tips, også om hva du sier når du ringer en bedrift.',
     sources: [
       { id: 'vilbli-soke-laereplass', why: 'Forklarer at bedriften velger lærling selv, ofte etter intervju.' },
       { id: 'utdanning-finn-laerebedrift', why: 'Gir råd om hva du bør si når du kontakter en bedrift.' },
@@ -90,9 +92,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     keywords: ['samarbeidsorgan', 'opplæringsring', 'medlemsbedrift'],
     strong: ['opplæringskontor', 'opplæringskontoret', 'opplæringskontorer'],
     text:
-      'Et opplæringskontor er et samarbeid mellom flere lærebedrifter. Det offisielle navnet er samarbeidsorgan for lærebedrifter.\n\n' +
-      'Kontoret hjelper bedriftene med å finne lærlinger og følger opp både deg og bedriften gjennom læretiden. Det fungerer som et bindeledd mellom bedriftene og fylkeskommunen.\n\n' +
-      'Er bedriften du vil til, medlem av et opplæringskontor, er det ofte lurt å kontakte kontoret først. Lærekontrakten skriver du vanligvis med lærebedriften.',
+      'Et opplæringskontor er et samarbeid mellom flere lærebedrifter som hjelper dem å finne og følge opp lærlinger.\n\n' +
+      '- Kontoret følger opp både deg og bedriften gjennom læretiden.\n' +
+      '- Er bedriften du vil til medlem av et opplæringskontor, er det lurt å kontakte kontoret først.\n' +
+      '- Lærekontrakten skriver du vanligvis med lærebedriften.\n\n' +
+      'Kildene under viser hvordan du ser om en bedrift er medlem.',
     sources: [
       { id: 'vilbli-opplaeringskontor', why: 'Forklarer hva lærebedrifter og opplæringskontor gjør.' },
       { id: 'utdanning-finn-laerebedrift', why: 'Viser hvordan du ser om en bedrift er medlem av et opplæringskontor.' },
@@ -103,9 +107,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     keywords: ['fagarbeider', 'bestå', 'stryke', 'stryker'],
     strong: ['fagbrev', 'svennebrev', 'fagprøve', 'fagprøven', 'svenneprøve', 'svenneprøven'],
     text:
-      'Fagbrev får du når du har bestått fagprøven på slutten av læretiden. I håndverksfag heter det svennebrev og svenneprøve.\n\n' +
-      'Prøven har fire deler: du planlegger arbeidet, gjennomfører det, vurderer det selv og dokumenterer det. Lærebedriften melder deg opp når læretiden nærmer seg slutten.\n\n' +
-      'Som hovedregel må du ha bestått fagene fra Vg1 og Vg2 først. Består du ikke prøven, kan du ta den på nytt.',
+      'Fagbrev får du når du består fagprøven på slutten av læretiden, i håndverksfag kalt svenneprøve og svennebrev.\n\n' +
+      '- Prøven har fire deler: du planlegger, gjennomfører, vurderer og dokumenterer arbeidet.\n' +
+      '- Lærebedriften melder deg opp når læretiden nærmer seg slutten.\n' +
+      '- Består du ikke, kan du ta prøven på nytt.\n\n' +
+      'Kildene under forklarer hvordan prøven er bygd opp.',
     sources: [
       { id: 'vilbli-fagprove', why: 'Forklarer hvordan fag- og svenneprøven er bygd opp.' },
       { id: 'vilbli-opplaering-i-bedrift', why: 'Viser hvordan årene på skole og i bedrift fører fram til fagbrev.' },
@@ -117,9 +123,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     keywords: ['vg2', 'vg3', 'videre', 'studere', 'høyskole', 'universitet', 'fagskole', 'bytte', 'omvalg', 'utdanningsløp'],
     strong: ['påbygg', 'påbygging', 'studiekompetanse'],
     text:
-      'Det vanlige løpet på yrkesfag er to år på skole (Vg1 og Vg2) og deretter to år som lærling i bedrift. Da ender du med fagbrev eller svennebrev.\n\n' +
-      'Vil du studere videre, kan du ta påbygging til generell studiekompetanse. Det kan du gjøre etter Vg2, eller etter at du har fått fagbrev.\n\n' +
-      'Noen fag har andre løp, for eksempel et tredje år på skole. Rådgiveren på skolen kan hjelpe deg med å se hva som gjelder for ditt programområde.',
+      'Det vanlige løpet på yrkesfag er to år på skole og to år som lærling, og det ender med fagbrev.\n\n' +
+      '- Vil du studere, kan du ta påbygging til studiekompetanse etter Vg2 eller etter fagbrevet.\n' +
+      '- Noen fag har andre løp, for eksempel et tredje år på skole.\n' +
+      '- Rådgiveren kan hjelpe deg å se hva som gjelder for deg.\n\n' +
+      'Kildene under har detaljene om de ulike veiene.',
     sources: [
       { id: 'vilbli-opplaering-i-bedrift', why: 'Forklarer løpet med to år på skole og to år i bedrift.' },
       { id: 'vilbli-pabygg', why: 'Viser hvordan du får studiekompetanse med påbygging.' },
@@ -131,9 +139,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     keywords: ['borte', 'syk', 'prosent', 'grense', 'egenmelding', 'legeerklæring', 'udokumentert', 'dokumentert', 'skulk'],
     strong: ['fravær', 'fraværet', 'fraværsgrense', 'fraværsgrensen', 'fraværsregler'],
     text:
-      'Hovedregelen er at du ikke får karakter i et fag hvis du har mer enn ti prosent fravær i faget. Grensen gjelder for hvert fag for seg, ikke for alt fraværet ditt samlet.\n\n' +
-      'Noe fravær teller ikke med når du kan dokumentere det, for eksempel fravær som skyldes helse. Rektor kan i helt spesielle tilfeller godta inntil 15 prosent.\n\n' +
-      'Skolen skal varsle deg hvis du står i fare for å miste en karakter. Snakk med kontaktlæreren din tidlig hvis fraværet begynner å bli høyt.',
+      'Har du mer enn ti prosent fravær i et fag, får du som hovedregel ikke karakter i det faget.\n\n' +
+      '- Noe fravær teller ikke når du kan dokumentere det, for eksempel fravær på grunn av helse.\n' +
+      '- Rektor kan i helt spesielle tilfeller godta inntil 15 prosent.\n' +
+      '- Skolen skal varsle deg hvis du står i fare for å miste en karakter, men snakk gjerne med kontaktlæreren før det.\n\n' +
+      'Kildene under forklarer reglene.',
     sources: [
       { id: 'oslo-fravaersregler', why: 'Forklarer reglene enkelt, med hva som teller og ikke teller.' },
       { id: 'udir-fravaersgrensen', why: 'Er det offisielle rundskrivet med alle detaljene om grensen.' },
@@ -145,12 +155,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     keywords: ['betalt', 'betaling'],
     strong: ['lønn', 'lønna', 'lønnen', 'lærlinglønn', 'tjene', 'tjener'],
     text:
-      'Som lærling får du lønn, og den øker utover i læretiden. I det vanlige løpet med to år i bedrift regnes den ofte slik, i prosent av begynnerlønnen i faget:\n\n' +
-      '- første halvår: 30 prosent\n' +
-      '- andre halvår: 40 prosent\n' +
-      '- tredje halvår: 50 prosent\n' +
-      '- fjerde halvår: 80 prosent\n\n' +
-      'Hvor mye det blir i kroner, vet jeg ikke sikkert, for det varierer med fag og tariffavtale. Lønnen din skal stå i arbeidsavtalen.',
+      'Som lærling får du lønn som øker utover i læretiden, ofte regnet i prosent av begynnerlønnen i faget.\n\n' +
+      '- Vanlig er 30 prosent det første halvåret, så 40 og 50, og 80 prosent det siste halvåret.\n' +
+      '- Hvor mye det blir i kroner, vet jeg ikke sikkert, for det varierer med fag og tariffavtale.\n' +
+      '- Lønnen din skal stå i arbeidsavtalen.\n\n' +
+      'Kildene under forklarer hvordan lærlinglønn regnes ut.',
     sources: [
       { id: 'utdanning-laerlinglonn', why: 'Forklarer hvordan lærlinglønn vanligvis regnes ut.' },
       { id: 'utdanning-kontrakt', why: 'Forklarer arbeidsavtalen, der lønnen din skal stå.' },
@@ -162,9 +171,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     keywords: ['lån', 'støtte', 'økonomi', 'utstyr', 'borteboer', 'hybel', 'flytte', 'kroner', 'penger'],
     strong: ['stipend', 'stipendet', 'lånekassen', 'utstyrsstipend', 'borteboerstipend'],
     text:
-      'Som elev i videregående kan du søke stipend fra Lånekassen. De fleste får utstyrsstipend, som skal hjelpe med å dekke utstyret du trenger på linja di.\n\n' +
-      'Bor du borte fra foreldrene dine på grunn av lang skolevei, kan du også få borteboerstipend. Noen får i tillegg stipend som avhenger av inntekten i familien.\n\n' +
-      'Du må ha fått skoleplass før du søker, og er du under 18 år, må en forelder eller verge signere avtalen. Hvor mye du får, vet jeg ikke sikkert, for satsene endres hvert år.',
+      'Som elev i videregående kan du søke stipend fra Lånekassen, og de fleste får utstyrsstipend til utstyret på linja.\n\n' +
+      '- Bor du borte fra foreldrene på grunn av lang skolevei, kan du få borteboerstipend.\n' +
+      '- Du må ha skoleplass før du søker, og er du under 18 år, må en forelder eller verge signere.\n' +
+      '- Hvor mye du får, vet jeg ikke sikkert, for satsene endres hvert år.\n\n' +
+      'Kildene under viser hva du kan få.',
     sources: [
       { id: 'lanekassen-vgs', why: 'Viser hvilke stipend elever under 21 år kan få.' },
       { id: 'lanekassen-laerling', why: 'Forklarer hva som gjelder når du blir lærling.' },
@@ -176,9 +187,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     keywords: ['avtale', 'signere', 'heve', 'si opp', 'oppsigelse', 'permisjon', 'prøvetid'],
     strong: ['lærekontrakt', 'lærekontrakten', 'kontrakt', 'kontrakten', 'arbeidsavtale', 'arbeidsavtalen'],
     text:
-      'Som lærling skal du ha to skriftlige avtaler. Lærekontrakten gjelder opplæringen din og skal godkjennes av fylkeskommunen. Arbeidsavtalen gjelder jobben, blant annet lønn og arbeidstid.\n\n' +
-      'Begge varer til læretiden er over. Skal lærekontrakten heves før den tid, må fylkeskommunen si ja til det.\n\n' +
-      'Les gjennom begge avtalene før du signerer, og spør hvis det er noe du ikke forstår.',
+      'Som lærling skal du ha to skriftlige avtaler: en lærekontrakt for opplæringen og en arbeidsavtale for jobben.\n\n' +
+      '- Lærekontrakten godkjennes av fylkeskommunen, og arbeidsavtalen sier blant annet noe om lønn og arbeidstid.\n' +
+      '- Begge varer til læretiden er over, og skal lærekontrakten heves før det, må fylkeskommunen si ja.\n' +
+      '- Les begge før du signerer, og spør om det du ikke forstår.\n\n' +
+      'Kildene under har detaljene.',
     sources: [
       { id: 'utdanning-kontrakt', why: 'Forklarer forskjellen på lærekontrakt og arbeidsavtale.' },
       { id: 'vilbli-laerling', why: 'Går gjennom rettigheter og plikter i læretiden.' },
@@ -189,9 +202,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     keywords: ['rett', 'krav', 'klage', 'urettferdig', 'ombud', 'plikt', 'plikter', 'arbeidstid', 'ferie', 'overtid', 'mobbing', 'behandlet'],
     strong: ['rettighet', 'rettigheter', 'rettighetene'],
     text:
-      'Du har rett til videregående opplæring helt til du har fullført og fått studie- eller yrkeskompetanse. Det gjelder også om du må ta et fag på nytt underveis.\n\n' +
-      'Som lærling er du i tillegg arbeidstaker. Da gjelder vanlige regler i arbeidslivet for deg, for eksempel om arbeidstid og ferie, og du har krav på opplæringen som står i læreplanen.\n\n' +
-      'Føler du deg urettferdig behandlet, kan du snakke med kontaktlæreren eller rådgiveren. Du kan også få råd hos Elevorganisasjonen.',
+      'Du har rett til videregående opplæring til du har fullført, også om du må ta et fag på nytt.\n\n' +
+      '- Som lærling er du også arbeidstaker, så vanlige regler om arbeidstid og ferie gjelder for deg.\n' +
+      '- Du har krav på opplæringen som står i læreplanen.\n' +
+      '- Føler du deg urettferdig behandlet, kan du snakke med kontaktlæreren, rådgiveren eller elevorganisasjonen.\n\n' +
+      'Kildene under går gjennom rettighetene dine.',
     sources: [
       { id: 'vilbli-rett-til-vgo', why: 'Forklarer retten til videregående opplæring og til omvalg.' },
       { id: 'elev-rettighetshjelpen', why: 'Gir råd til elever og lærlinger om rettigheter og plikter.' },
@@ -203,9 +218,11 @@ export const CANNED_ANSWERS: CannedAnswer[] = [
     // The catch-all for apprentice questions: no strong keywords, so a more specific answer wins.
     keywords: ['lærling', 'læretid', 'læretiden', 'bedrift', 'bedriften', 'hverdag', 'hvordan er det'],
     text:
-      'Som lærling får du opplæringen din i en bedrift i stedet for på skolen. Du jobber sammen med fagfolk og lærer faget mens du gjør ordentlige arbeidsoppgaver.\n\n' +
-      'I starten er det mest opplæring. Etter hvert gjør du mer av arbeidet selv. Du er ansatt i bedriften, får lønn og har både en lærekontrakt og en arbeidsavtale.\n\n' +
-      'Læretiden varer vanligvis to år og avsluttes med fag- eller svenneprøve.',
+      'Som lærling får du opplæringen i en bedrift, der du er ansatt, får lønn og lærer faget sammen med fagfolk.\n\n' +
+      '- I starten er det mest opplæring, og etter hvert gjør du mer selv.\n' +
+      '- Du har både en lærekontrakt og en arbeidsavtale.\n' +
+      '- Læretiden varer vanligvis to år og avsluttes med fag- eller svenneprøve.\n\n' +
+      'Kildene under forteller mer om hverdagen som lærling.',
     sources: [
       { id: 'vilbli-laerling', why: 'Forklarer hva det vil si å være lærling.' },
       { id: 'vilbli-opplaering-i-bedrift', why: 'Viser hvordan opplæringen i bedrift er lagt opp.' },
@@ -256,8 +273,11 @@ export function pickCannedAnswer(question: string): CannedAnswer | null {
 }
 
 export const UNKNOWN_ANSWER_TEXT =
-  'Det vet jeg ikke helt. Jeg kan best svare på spørsmål om læreplass og lærlingtid, opplæringskontor, fagbrev, veier videre, rettigheter, fravær og økonomi.\n\n' +
-  'Prøv gjerne å spørre på en annen måte, eller ta det opp med kontaktlæreren eller rådgiveren din. Under finner du et sted å lete videre.';
+  'Det vet jeg ikke helt, for jeg kan best svare på spørsmål om læreplass og lærlingtid.\n\n' +
+  '- Jeg kan også hjelpe med opplæringskontor, fagbrev, veier videre, rettigheter, fravær og økonomi.\n' +
+  '- Prøv gjerne å spørre på en annen måte.\n' +
+  '- Kontaktlæreren eller rådgiveren din kan også hjelpe.\n\n' +
+  'Kildene under er et godt sted å lete videre.';
 
 export interface MockInfoAnswer {
   text: string;

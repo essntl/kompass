@@ -1,5 +1,5 @@
 import { infoSourcesForTopic } from '@shared/infoSources';
-import { ArrowRight, SearchX } from 'lucide-react';
+import { ArrowRight, SearchX, Sparkles } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
 import {
   ButtonLink,
@@ -58,8 +58,8 @@ export function TopicPage() {
       <PageHeader title={topic.title} subtitle={topic.lead} back="/info" />
 
       <Card padding="lg" className="flex flex-col gap-4">
-        <span aria-hidden className={cn('grid size-11 place-items-center rounded-md', color.soft, color.ink)}>
-          <Icon className="size-5" />
+        <span aria-hidden className={cn('grid size-12 place-items-center rounded-md', color.soft, color.ink)}>
+          <Icon className="size-6" />
         </span>
         <TextBlocks blocks={topic.explainer} />
         {topic.id === 'veier' ? (
@@ -70,7 +70,10 @@ export function TopicPage() {
       </Card>
 
       <Section title="Spør om dette">
-        <p className="-mt-1 text-small text-ink-2">Trykk på et spørsmål, så svarer veilederen i Info-hjørnet.</p>
+        <p className="-mt-1 flex items-start gap-2 text-small text-ink-2">
+          <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+          Trykk på et spørsmål, så svarer veilederen i Info-hjørnet.
+        </p>
         <ChipGroup label={`Spørsmål om ${topic.title.toLowerCase()}`}>
           {topic.questions.map((question) => (
             <Chip key={question} onClick={() => askAbout(question)}>
@@ -81,7 +84,7 @@ export function TopicPage() {
       </Section>
 
       <Section title="Les mer hos kildene">
-        <ul className="grid grid-cols-1 gap-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {sources.map((source) => (
             <li key={source.id}>
               <SourceCard

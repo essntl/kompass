@@ -1,6 +1,6 @@
 import type { Subject } from '@shared/types';
 import { CalendarPlus, Check, ChevronRight, MapPin, UserX } from 'lucide-react';
-import { Badge, ButtonLink, Card, cn, EmptyState, Section, subjectColor } from '@/components/ui';
+import { Badge, ButtonLink, Card, cn, EmptyState, Section, SubjectIcon } from '@/components/ui';
 import { formatTime, relativeDay } from '@/lib/date';
 import { useSubjectMap } from '@/stores/timetable';
 import { dayIsOver, type DayClass, type DayOverview } from '../logic/schedule';
@@ -39,7 +39,7 @@ export function TodayClasses({ overview, now }: TodayClassesProps) {
           />
         </Card>
       ) : (
-        <Card padding="none">
+        <Card padding="none" className="overflow-hidden">
           {overview.isToday ? null : (
             <p className="border-b border-line px-4 py-2.5 text-small text-ink-2">
               Ingen timer i dag. Slik ser neste skoledag ut.
@@ -69,17 +69,18 @@ export function TodayClasses({ overview, now }: TodayClassesProps) {
 
 function ClassRow({ item, subject, last }: { item: DayClass; subject: Subject | undefined; last: boolean }) {
   const { event, status, absent } = item;
-  const color = subjectColor(subject?.color ?? 7);
   const done = status === 'done';
+  const ongoing = status === 'ongoing' && !absent;
+  const name = subject?.name ?? event.title;
   const place = event.location ? event.location.label : event.room;
 
   return (
     <li
-      className="relative flex gap-3 px-4"
+      className={cn('relative flex items-center gap-3 px-4', ongoing && 'bg-primary-soft/60')}
       aria-current={status === 'ongoing' ? 'time' : undefined}
     >
       {/* Time column */}
-      <div className={cn('w-12 shrink-0 pt-2.5 text-small nums', done ? 'text-ink-3' : 'text-ink-2')}>
+      <div className={cn('w-11 shrink-0 text-small nums', done ? 'text-ink-3' : 'text-ink-2')}>
         <time dateTime={event.start} className={cn('block font-semibold', !done && 'text-ink')}>
           {formatTime(event.start)}
         </time>
@@ -88,23 +89,32 @@ function ClassRow({ item, subject, last }: { item: DayClass; subject: Subject | 
         </time>
       </div>
 
-      {/* One segment per class in the subject colour; finished and skipped ones fade back. */}
-      <span
-        aria-hidden
-        className={cn('my-2.5 w-1 shrink-0 rounded-full', color.solid, (done || absent) && 'opacity-35')}
+      {/* Every subject has a face (§12 rule 3); finished and skipped ones fade back. */}
+      <SubjectIcon
+        name={name}
+        color={subject?.color ?? 7}
+        className={cn('transition-opacity duration-200', (done || absent) && 'opacity-45')}
       />
 
-      <div className={cn('min-w-0 flex-1 py-2.5', !last && 'border-b border-line')}>
+      <div className={cn('flex min-h-16 min-w-0 flex-1 flex-col justify-center py-2.5', !last && 'border-b border-line')}>
         <div className="flex items-center gap-2">
-          <p className={cn('min-w-0 flex-1 truncate font-semibold', done || absent ? 'text-ink-2' : 'text-ink')}>
-            {subject?.name ?? event.title}
+          <p
+            className={cn(
+              'line-clamp-2 min-w-0 flex-1 font-semibold wrap-break-word',
+              done || absent ? 'text-ink-2' : 'text-ink',
+              absent && 'line-through decoration-ink-3',
+            )}
+          >
+            {name}
           </p>
           {absent ? (
             <Badge tone="danger" icon={<UserX />}>
               Fravær
             </Badge>
-          ) : status === 'ongoing' ? (
-            <Badge tone="primary">Nå</Badge>
+          ) : ongoing ? (
+            <Badge tone="accent" icon={<span className="size-1.5 rounded-full bg-accent-soft-ink" />}>
+              Nå
+            </Badge>
           ) : done ? (
             <span className="flex items-center gap-1 text-caption text-ink-3">
               <Check aria-hidden className="size-3.5" />

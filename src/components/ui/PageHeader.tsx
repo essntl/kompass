@@ -51,8 +51,18 @@ export function PageHeader({ title, subtitle, back, actions, className }: PageHe
           className="-ml-2.5 shrink-0"
         />
       ) : null}
-      <div className="min-w-0 flex-1 py-1">
-        <h1 className="font-display text-title font-semibold tracking-tight text-ink desktop:text-display">
+      <div className={cn('min-w-0 flex-1', back ? 'py-1.5' : 'py-0.5')}>
+        {/*
+          Top-level pages get the full display size. Detail pages (with `back`) often have
+          long titles – a listing, an assessment – so they step down to `title` on a phone.
+          Long Norwegian compounds may hyphenate instead of overflowing (html lang="nb").
+        */}
+        <h1
+          className={cn(
+            'font-display font-bold tracking-tight wrap-break-word hyphens-auto text-ink desktop:text-display',
+            back ? 'text-title' : 'text-display',
+          )}
+        >
           {title}
         </h1>
         {subtitle ? <p className="mt-1 text-body text-ink-2">{subtitle}</p> : null}

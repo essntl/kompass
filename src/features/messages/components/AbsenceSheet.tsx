@@ -1,7 +1,6 @@
 import { CircleExclamationPoint, Users } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
 import type { AbsenceReason, CalendarEvent, ISODate } from '@shared/types';
 import {
   Badge,
@@ -16,7 +15,6 @@ import {
   Textarea,
   cn,
   subjectColor,
-  toast,
 } from '@/components/ui';
 import { ABSENCE_REASONS, ABSENCE_REASON_LABELS } from '@/lib/absence';
 import { formatDayLong, formatTimeRange, relativeDay, todayISO } from '@/lib/date';
@@ -76,7 +74,6 @@ export function AbsenceSheet({ open, onOpenChange, preset }: AbsenceSheetProps) 
 }
 
 function AbsenceSheetSession({ open, onOpenChange, preset }: AbsenceSheetProps) {
-  const navigate = useNavigate();
   const events = useTimetableStore((s) => s.events);
   const teachers = useMessagesStore((s) => s.teachers);
   const today = useMemo(() => todayISO(), []);
@@ -153,11 +150,8 @@ function AbsenceSheetSession({ open, onOpenChange, preset }: AbsenceSheetProps) 
         .map((id) => teachers.find((t) => t.id === id))
         .filter((t): t is NonNullable<typeof t> => !!t),
     );
+    // The success state in the sheet is the confirmation; no toast on top of it.
     setDone({ recipients: sentence });
-    toast.success('Fravær meldt', {
-      description: sentence,
-      action: { label: 'Åpne timeplan', onClick: () => navigate('/timeplan') },
-    });
   }
 
   return (

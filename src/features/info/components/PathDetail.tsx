@@ -67,7 +67,7 @@ export function PathDetail({ id, selected, ref }: PathDetailProps) {
                   const source = getInfoSource(sourceId);
                   return source ? (
                     <li key={sourceId}>
-                      <SourceCard title={source.title} url={source.url} publisher={source.publisher} />
+                      <SourceCard title={source.title} url={source.url} publisher={source.publisher} tone="sunken" />
                     </li>
                   ) : null;
                 })}

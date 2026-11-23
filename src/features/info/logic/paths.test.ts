@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { getInfoSource } from '@shared/infoSources';
 import { PATH_EDGES, PATH_NODES } from '../data/paths';
-import { connectorPath, edgesOnPath, pathTo } from './paths';
+import { connectorPath, edgesOnPath, nodeForYear, pathTo, USUAL_TARGET } from './paths';
+
+describe('arrival highlight', () => {
+  it('highlights the usual vocational way from Vg1 to fagbrev', () => {
+    expect(pathTo(PATH_NODES, USUAL_TARGET)).toEqual(['vg1', 'vg2', 'laretid', 'fagbrev']);
+  });
+
+  it('finds the student on the map from the school year in the settings', () => {
+    expect(nodeForYear('Vg1')).toBe('vg1');
+    expect(nodeForYear('VG2')).toBe('vg2');
+    expect(nodeForYear(' vg 1 ')).toBe('vg1');
+    expect(nodeForYear('Vg3')).toBeNull();
+    expect(nodeForYear('')).toBeNull();
+    expect(nodeForYear(undefined)).toBeNull();
+  });
+});
 
 describe('pathTo', () => {
   it('follows the usual route back to Vg1', () => {

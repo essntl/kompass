@@ -98,6 +98,8 @@ function MobileSheet({
         <Drawer.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <Drawer.Content
           ref={contentRef}
+          // Cards inside a white sheet get their hairline back (global.css, --card-edge).
+          data-surface="raised"
           // Radix warns when there is no description unless this is explicit.
           {...(description ? {} : { 'aria-describedby': undefined })}
           // Move focus into the sheet, but onto the sheet itself: focusing the
@@ -114,7 +116,7 @@ function MobileSheet({
             className,
           )}
         >
-          <div aria-hidden className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-line-strong" />
+          <div aria-hidden className="mx-auto mt-2.5 h-1.25 w-10 shrink-0 rounded-full bg-line-strong" />
           <SheetHeader
             title={title}
             description={description}
@@ -168,6 +170,7 @@ function DesktopDialog({
         >
           <Dialog.Content
             ref={contentRef}
+            data-surface="raised"
             {...(description ? {} : { 'aria-describedby': undefined })}
             onOpenAutoFocus={(event) => {
               event.preventDefault();

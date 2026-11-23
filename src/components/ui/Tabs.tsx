@@ -137,7 +137,7 @@ export function Tabs<T extends string>({
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
               'inline-flex h-11 shrink-0 items-center justify-center gap-1.5 px-3 text-body font-semibold whitespace-nowrap',
-              'rounded-sm transition-[color,scale] duration-150 ease-out active:scale-[0.97]',
+              'rounded-full transition-[color,scale] duration-150 ease-out active:scale-[0.97]',
               'focus-visible:-outline-offset-2',
               fullWidth && 'flex-1',
               selected ? 'text-ink' : 'text-ink-2 hover:text-ink',
@@ -163,7 +163,7 @@ export function Tabs<T extends string>({
       <span
         aria-hidden
         className={cn(
-          'motion-move pointer-events-none absolute bottom-0 left-0 h-0.5 w-25 origin-left bg-primary',
+          'motion-move pointer-events-none absolute bottom-0 left-0 h-0.75 w-25 origin-left rounded-t-full bg-primary',
           animate && 'transition-transform duration-250 ease-drawer',
           !indicator && 'opacity-0',
         )}

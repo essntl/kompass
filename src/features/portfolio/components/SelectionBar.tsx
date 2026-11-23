@@ -1,6 +1,7 @@
 import { FileText } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Button } from '@/components/ui';
+import { useHideBottomNavWhile } from '@/app/shellHandle';
 import { tween } from '@/lib/motion';
 import { MAX_SELECTION } from '../logic';
 
@@ -12,11 +13,13 @@ export interface SelectionBarProps {
 }
 
 /**
- * Sticky bar while picking entries for an application text. Sits above the bottom nav on
- * a phone and inside the content column on desktop. Slides up from the bottom edge it
- * belongs to and leaves the same way, faster.
+ * Sticky bar while picking entries for an application text. On a phone the bottom nav is
+ * hidden while selecting and the bar takes its place (above the home indicator); on
+ * desktop it sits inside the content column. Slides up from the bottom edge and leaves
+ * the same way, faster.
  */
 export function SelectionBar({ open, count, onCancel, onConfirm }: SelectionBarProps) {
+  useHideBottomNavWhile(open);
   return (
     <AnimatePresence>
       {open ? (
@@ -25,9 +28,9 @@ export function SelectionBar({ open, count, onCancel, onConfirm }: SelectionBarP
           initial={{ y: '100%', opacity: 0 }}
           animate={{ y: 0, opacity: 1, transition: tween.slow }}
           exit={{ y: '100%', opacity: 0, transition: tween.base }}
-          className="fixed inset-x-0 bottom-(--shell-bottom) z-(--z-sticky) pr-(--safe-right) pl-[calc(var(--shell-left)+var(--safe-left))]"
+          className="fixed inset-x-0 bottom-0 z-(--z-sticky) pr-(--safe-right) pl-[calc(var(--shell-left)+var(--safe-left))]"
         >
-          <div className="mx-auto max-w-[1080px] px-(--gutter) pb-3 desktop:pb-6">
+          <div className="mx-auto max-w-[1080px] px-(--gutter) pb-(--nav-offset) desktop:pb-6">
             <div
               role="region"
               aria-label="Valgte oppføringer"

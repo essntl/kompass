@@ -1,12 +1,11 @@
 import type { PortfolioEntry, Subject } from '@shared/types';
 import { useRef, type MouseEvent } from 'react';
 import { Link } from 'react-router';
-import { Card, cn } from '@/components/ui';
-import { formatDate } from '@/lib/date';
+import { Card, cn, SubjectIcon } from '@/components/ui';
+import { formatDayShort } from '@/lib/date';
 import { launchFlight, RADII } from '../photoFlight';
 import { EntryPhoto } from './EntryPhoto';
 import { SelectionMark } from './SelectionMark';
-import { SubjectTag } from './SubjectTag';
 
 export interface EntryCardProps {
   entry: PortfolioEntry;
@@ -38,16 +37,23 @@ export function EntryCard({ entry, subject, selecting, selected, blocked, onTogg
           alt=""
           subject={subject}
         />
+        {subject ? (
+          <SubjectIcon
+            name={subject.name}
+            color={subject.color}
+            size="sm"
+            className="absolute bottom-2.5 left-2.5 shadow-1"
+          />
+        ) : null}
         {selecting ? <SelectionMark selected={selected} className="absolute top-2.5 right-2.5" /> : null}
       </div>
-      <div className="flex flex-col gap-2 p-3 desktop:p-4">
+      <div className="flex flex-col gap-1 p-3 desktop:p-4">
         <p className="line-clamp-2 font-semibold text-ink">{entry.title}</p>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
-          <time dateTime={entry.date} className="text-small text-ink-2">
-            {formatDate(entry.date)}
-          </time>
-          {subject ? <SubjectTag subject={subject} /> : null}
-        </div>
+        {/* Tags live on the entry page; on a narrow card they only truncated into noise. */}
+        {subject ? <p className="text-small leading-snug text-ink-2 break-words">{subject.name}</p> : null}
+        <p className="text-small text-ink-2">
+          <time dateTime={entry.date}>{formatDayShort(entry.date)}</time>
+        </p>
       </div>
     </>
   );

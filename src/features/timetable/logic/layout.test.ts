@@ -1,4 +1,4 @@
-import type { CalendarEvent } from '@shared/types';
+import type { CalendarEvent, Subject } from '@shared/types';
 import { describe, expect, it } from 'vitest';
 import { emptyEventForm, NEW_SUBJECT, validateEventForm } from './eventForm';
 import {
@@ -8,6 +8,9 @@ import {
   gridEventsOn,
   hourRangeFor,
   placeEvents,
+  specialKindOn,
+  stripDays,
+  subjectsOnDays,
   visibleWeekDays,
 } from './layout';
 
@@ -50,6 +53,31 @@ describe('placeEvents', () => {
   it('gives very short events a minimum height', () => {
     const [placed] = placeEvents([ev('2026-11-16T10:00', '2026-11-16T10:05')], '2026-11-16', { start: 8, end: 16 });
     expect(placed?.height).toBe(20);
+  });
+});
+
+describe('subjectsOnDays', () => {
+  it('lists each subject of the shown days once, in order of first class', () => {
+    const subject = (id: string, name: string, color: Subject['color']): [string, Subject] => [
+      id,
+      { id, name, short: name, color, vocational: false },
+    ];
+    const subjects = new Map([
+      subject('norsk', 'Norsk', 1),
+      subject('yff', 'Yrkesfaglig fordypning', 2),
+      subject('gym', 'Kroppsøving', 3),
+    ]);
+    const events = [
+      ev('2026-11-17T10:00', '2026-11-17T11:00', { subjectId: 'norsk' }),
+      ev('2026-11-16T12:00', '2026-11-16T13:00', { subjectId: 'norsk' }),
+      ev('2026-11-16T08:15', '2026-11-16T09:45', { subjectId: 'yff' }),
+      ev('2026-11-16T14:00', '2026-11-16T15:00', { kind: 'custom', title: 'Møte', subjectId: 'gym' }),
+      ev('2026-11-23T08:15', '2026-11-23T09:00', { subjectId: 'gym' }),
+    ];
+    expect(subjectsOnDays(events, ['2026-11-16', '2026-11-17'], subjects).map((s) => s.id)).toEqual([
+      'yff',
+      'norsk',
+    ]);
   });
 });
 
@@ -114,5 +142,32 @@ describe('validateEventForm', () => {
     expect(validateEventForm({ ...form, start: '10:00', end: '10:00' }).end).toBe('Sluttid må være etter starttid.');
     expect(validateEventForm({ ...form, otherPlace: true }).place).toMatch(/Velg en adresse/);
     expect(validateEventForm({ ...form, date: '' }).date).toBe('Velg en dato.');
+  });
+});
+
+describe('stripDays', () => {
+  it('shows Monday–Friday and adds an empty weekend day when it is selected', () => {
+    expect(stripDays([], '2026-11-18')).toEqual(['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20']);
+    expect(stripDays([], '2026-11-21')).toEqual([
+      '2026-11-16',
+      '2026-11-17',
+      '2026-11-18',
+      '2026-11-19',
+      '2026-11-20',
+      '2026-11-21',
+    ]);
+  });
+});
+
+describe('specialKindOn', () => {
+  it('picks absence over deadline over custom and ignores plain classes', () => {
+    const day = '2026-11-16';
+    expect(specialKindOn([ev(`${day}T08:15`, `${day}T09:00`)], day)).toBeNull();
+    const custom = ev(`${day}T10:00`, `${day}T11:00`, { kind: 'custom' });
+    const deadline = ev(`${day}T00:00`, `${day}T23:59`, { kind: 'deadline', allDay: true });
+    const absence = ev(`${day}T08:15`, `${day}T09:00`, { kind: 'absence' });
+    expect(specialKindOn([custom], day)).toBe('custom');
+    expect(specialKindOn([custom, deadline], day)).toBe('deadline');
+    expect(specialKindOn([custom, deadline, absence], day)).toBe('absence');
   });
 });

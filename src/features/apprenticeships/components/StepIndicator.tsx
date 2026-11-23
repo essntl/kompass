@@ -25,10 +25,10 @@ export function StepIndicator({ steps, current }: StepIndicatorProps) {
           >
             <span
               className={cn(
-                'nums grid size-7 shrink-0 place-items-center rounded-full border text-caption font-semibold',
+                'nums grid size-8 shrink-0 place-items-center rounded-full border-2 text-small font-semibold',
                 'transition-[background-color,border-color,color] duration-200 ease-out',
                 active && 'border-primary bg-primary text-primary-ink',
-                done && 'border-primary-soft bg-primary-soft text-primary-soft-ink',
+                done && 'border-primary bg-primary-soft text-primary-soft-ink',
                 !active && !done && 'border-line-strong bg-surface text-ink-2',
               )}
             >
@@ -47,7 +47,7 @@ export function StepIndicator({ steps, current }: StepIndicatorProps) {
               <span
                 aria-hidden
                 className={cn(
-                  'h-px min-w-3 flex-1 transition-colors duration-200',
+                  'h-0.5 min-w-3 flex-1 rounded-full transition-colors duration-200',
                   done ? 'bg-primary' : 'bg-line-strong',
                 )}
               />

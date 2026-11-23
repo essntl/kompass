@@ -13,6 +13,7 @@ import {
   matchesQuery,
   pruneTrades,
   removeFilterChip,
+  savedCount,
   sortListings,
   toggleValue,
   tradeOptions,
@@ -205,23 +206,28 @@ describe('active filters', () => {
     sort: 'company',
   });
 
-  it('counts every narrowing filter but not search or sort', () => {
-    expect(activeFilterCount(filters)).toBe(5);
+  it('counts every narrowing filter but not search, sort or the saved view', () => {
+    expect(activeFilterCount(filters)).toBe(4);
     expect(activeFilterCount(DEFAULT_FILTERS)).toBe(0);
+    expect(activeFilterCount(withFilters({ savedOnly: true }))).toBe(0);
   });
 
-  it('builds one chip per filter', () => {
+  it('builds one chip per filter; the saved view is a tab, not a chip', () => {
     expect(activeFilterChips(filters).map((c) => c.label)).toEqual([
       'Teknologi- og industrifag',
       'Sveiser',
       'Oslo',
       'Frist: innen 30 dager',
-      'Kun lagrede',
     ]);
   });
 
+  it('counts only saved listings that still exist', () => {
+    expect(savedCount(LISTINGS, ['b', 'd', 'gone'])).toBe(2);
+    expect(savedCount(LISTINGS, [])).toBe(0);
+  });
+
   it('removes a chip, and a programme takes its trades with it', () => {
-    const [programme, , , deadline, saved] = activeFilterChips(filters);
+    const [programme, , , deadline] = activeFilterChips(filters);
     const withoutProgramme = removeFilterChip(
       withFilters({ programmes: ['Teknologi- og industrifag', 'Restaurant- og matfag'], trades: ['Sveiser', 'Baker'] }),
       programme!,
@@ -230,7 +236,6 @@ describe('active filters', () => {
     expect(withoutProgramme.programmes).toEqual(['Restaurant- og matfag']);
     expect(withoutProgramme.trades).toEqual(['Baker']);
     expect(removeFilterChip(filters, deadline!).deadline).toBe('all');
-    expect(removeFilterChip(filters, saved!).savedOnly).toBe(false);
   });
 
   it('toggles values in a multi-select', () => {

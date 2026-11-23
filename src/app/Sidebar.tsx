@@ -60,13 +60,14 @@ export function Sidebar() {
   );
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-(--sidebar-width) flex-col border-r border-line bg-bg">
+    <aside className="fixed inset-y-0 left-0 z-30 flex w-(--sidebar-width) flex-col border-r border-(--card-edge) bg-bg">
       <Link
         to="/"
-        className="mx-3 mt-4 mb-2 flex h-14 items-center gap-3 rounded-md px-3 focus-visible:-outline-offset-2"
+        aria-label="Kompass, til Hjem"
+        className="mx-3 mt-5 mb-3 flex h-14 items-center gap-3 rounded-full px-3 focus-visible:-outline-offset-2"
       >
-        <BrandMark className="size-9" />
-        <span className="font-display text-title font-semibold tracking-tight text-ink">
+        <BrandMark className="size-10" />
+        <span className="font-display text-title font-bold tracking-tight text-ink">
           Kompass
         </span>
       </Link>
@@ -84,13 +85,13 @@ export function Sidebar() {
             animate={{ y: pill.top }}
             transition={spring.indicator}
             style={{ height: pill.height }}
-            className="pointer-events-none absolute inset-x-3 top-0 rounded-md bg-primary-soft"
+            className="pointer-events-none absolute inset-x-3 top-0 rounded-full bg-primary-soft"
           />
         ) : null}
         <ul className="relative flex flex-col gap-0.5">{SIDEBAR_PRIMARY_NAV.map(renderItem)}</ul>
         <p
           id="sidebar-future"
-          className="px-3 pt-7 pb-2 text-caption font-semibold tracking-wide text-ink-3 uppercase"
+          className="px-4 pt-7 pb-2 text-caption font-semibold tracking-wide text-ink-3 uppercase"
         >
           Veien videre
         </p>
@@ -100,20 +101,18 @@ export function Sidebar() {
         <ul className="relative mt-auto flex flex-col gap-0.5 pt-6">{renderItem(SETTINGS_NAV)}</ul>
       </nav>
 
-      <div className="flex items-center gap-3 border-t border-line px-5 py-4">
-        <Avatar name={profile.name} color={1} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-small font-semibold text-ink">{profile.name}</p>
-          <p className="truncate text-caption text-ink-2">
-            {profile.year} · {profile.programme}
-          </p>
+      <div className="mx-3 mb-3 flex flex-col gap-3 rounded-lg border border-(--card-edge) bg-surface p-3 shadow-1">
+        <div className="flex items-center gap-3">
+          <Avatar name={profile.name} color={1} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-small font-semibold text-ink">{profile.name}</p>
+            <p className="truncate text-caption text-ink-2">
+              {[profile.year, profile.programme].filter(Boolean).join(' · ')}
+            </p>
+          </div>
         </div>
+        {aiStatus === 'mock' ? <DemoBadge className="self-start" /> : null}
       </div>
-      {aiStatus === 'mock' ? (
-        <div className="px-5 pb-4">
-          <DemoBadge />
-        </div>
-      ) : null}
     </aside>
   );
 }
@@ -135,7 +134,7 @@ function SidebarItem({
       aria-current={active ? 'page' : undefined}
       aria-label={hasBadge ? `${item.label}, ${badge} nye` : undefined}
       className={cn(
-        'group relative flex h-11 items-center gap-3 rounded-md px-3 text-body select-none',
+        'group relative flex h-11 items-center gap-3 rounded-full px-4 text-body select-none',
         'transition-[color,background-color] duration-150 focus-visible:-outline-offset-2',
         active
           ? 'font-semibold text-primary-soft-ink'

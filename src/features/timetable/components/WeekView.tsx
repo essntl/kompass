@@ -21,7 +21,8 @@ export function WeekView({ anchor, events, subjects, now, onOpenEvent, onOpenDay
       days={days}
       events={events}
       range={hourRangeFor(events, days)}
-      hourPx={isDesktop ? 60 : 48}
+      // 56px per hour on a phone: a 45-minute class has room for its glyph and a whole name.
+      hourPx={isDesktop ? 60 : 56}
       compact={!isDesktop}
       subjects={subjects}
       now={now}

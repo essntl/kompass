@@ -2,7 +2,7 @@ import { ArrowLeft, CalendarX } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Avatar, IconButton, cn } from '@/components/ui';
+import { Avatar, Button, IconButton, cn } from '@/components/ui';
 import { useNow } from '@/lib/timetable';
 import { useMessagesStore, useTeacher, useThread, useThreadMessages } from '@/stores/messages';
 import { useSubjectMap } from '@/stores/timetable';
@@ -105,11 +105,11 @@ export function ChatView({ threadId, variant, onReportAbsence }: ChatViewProps) 
   const Heading = variant === 'page' ? 'h1' : 'h2';
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div data-variant={variant} className="group/chat relative flex min-h-0 flex-1 flex-col">
       <header
         className={cn(
           'flex shrink-0 items-center gap-3',
-          variant === 'page' ? '-mt-1' : 'border-b border-line px-4 py-3',
+          variant === 'page' ? '-mt-1 pb-1' : 'border-b border-line px-4 py-3',
         )}
       >
         {variant === 'page' ? (
@@ -120,12 +120,21 @@ export function ChatView({ threadId, variant, onReportAbsence }: ChatViewProps) 
             className="-ml-2.5"
           />
         ) : null}
-        {teacher ? <Avatar name={teacher.name} color={teacher.color} /> : null}
+        {/* On a phone the avatar sits beside the teacher's bubbles; the header keeps room for the name. */}
+        {teacher ? (
+          <Avatar name={teacher.name} color={teacher.color} className={cn(variant === 'page' && 'max-[479.98px]:hidden')} />
+        ) : null}
         <div className="min-w-0 flex-1">
           <Heading className="truncate text-heading font-semibold text-ink">{teacherName}</Heading>
           {subtitle ? <p className="truncate text-small text-ink-2">{subtitle}</p> : null}
         </div>
-        <IconButton label="Meld fravær" icon={<CalendarX />} onClick={onReportAbsence} />
+        {/* Labelled, not just an icon: reporting an absence is the main job of this screen.
+            On desktop the page header above the list already has it, so the pane leaves it out. */}
+        {variant === 'page' ? (
+          <Button variant="soft" size="sm" icon={<CalendarX />} onClick={onReportAbsence}>
+            Meld fravær
+          </Button>
+        ) : null}
       </header>
 
       <div
@@ -145,7 +154,7 @@ export function ChatView({ threadId, variant, onReportAbsence }: ChatViewProps) 
             {items.map((item) =>
               item.type === 'day' ? (
                 <li key={item.key} className="mt-5 mb-1 flex justify-center first:mt-2">
-                  <span className="rounded-full bg-surface-2 px-3 py-0.5 text-caption font-medium text-ink-2">
+                  <span className="rounded-full bg-surface-2 px-3 py-1 text-caption font-semibold text-ink-2 group-data-[variant=page]/chat:bg-surface group-data-[variant=page]/chat:shadow-1">
                     {item.label}
                   </span>
                 </li>
@@ -155,13 +164,16 @@ export function ChatView({ threadId, variant, onReportAbsence }: ChatViewProps) 
                   item={item}
                   teacherId={teacher?.id}
                   teacherName={teacherName}
+                  teacherColor={teacher?.color}
                   onSuggestionDismissed={() => scrollRef.current?.focus({ preventScroll: true })}
                 />
               ),
             )}
           </AnimatePresence>
           <AnimatePresence>
-            {typing ? <TypingIndicator key="typing" teacherName={teacherName} /> : null}
+            {typing ? (
+              <TypingIndicator key="typing" teacherName={teacherName} teacherColor={teacher?.color} />
+            ) : null}
           </AnimatePresence>
         </ol>
         {items.length === 0 && !typing ? (

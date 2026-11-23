@@ -89,10 +89,10 @@ feature-local hooks, logic and tests.
 
 ## 4. Design system
 
-Direction: **"Nordic workwear"** – warm paper grounds, deep spruce-teal primary, hi-vis amber
-as the single signal colour. Calm and flat: hairline borders, almost no shadows, generous
-whitespace. Colour is spent on *content* (subjects, transport modes, status), not on chrome.
-It should feel like a well-made native app, not a web template.
+Direction: **"Kurs"** – see §12 for the identity (fresh emerald and sun yellow, the compass
+motif, soft borderless cards, an icon for every subject). Colour is spent on *content*
+(subjects, transport modes, status), not on chrome. It should feel like a well-made native
+app, not a web template. The tokens, hard rules and motion rules below still apply.
 
 Tokens live in `src/styles/tokens.css`. Read that file. Summary:
 
@@ -462,3 +462,35 @@ through the existing `.ics` import (same parser, same preview, same confirm step
 - A PDF that is not a timetable gives a Norwegian error, never an empty import.
 - Owns: `server/**`, `shared/api.ts`, `src/lib/api.ts` (+ test), `src/features/timetable/**`,
   `public/sample/**`.
+
+## 12. Identity v2 – "Kurs" (replaces the direction in §4; the hard rules in §4 still apply)
+
+Kompass is for 16–18-year-olds at school. It should feel like *their* app: friendly, bright
+and easy to read at a glance, never childish and never like a municipal form. The identity
+is built from a few things used consistently, not from decoration.
+
+References (Mobbin): Saturn Calendar (a student timetable with personality and one icon per
+class), Amie (soft pastel event blocks with coloured text, a week strip of dates), Todoist and
+Fixtured (floating pill bottom navigation), Transit (one big number for "when do I leave"),
+Mindvalley (calm stat tiles), Speak (soft white cards on a tinted ground).
+
+1. **Two colours of the compass needle.** Fresh emerald (`primary`) and sun yellow
+   (`accent`). Emerald carries actions and the one hero card per screen; yellow is the
+   signal ("now", "soon", the needle tip). Everything else is neutral, plus subject colours.
+2. **The compass motif.** `CompassRose` from `@/components/ui`: large and faint behind
+   hero content, at most once per screen. `BrandMark` is visible on mobile too (Hjem header).
+3. **Every subject has a face.** `SubjectIcon` (`name`, `color`, `size`, `variant`)
+   shows the subject's glyph on a tile in its colour. Use it wherever a subject is listed
+   (today's classes, timetable list, assessments, next class). Always with the name in text.
+4. **Soft, round, borderless.** Cards are white on the tinted ground with `shadow-1` and no
+   border; radii are 10 / 14 / 20 / 28. Primary buttons and chips are pills. Hairlines only
+   divide rows inside a card.
+5. **Floating navigation on mobile.** A rounded bar that floats above the content with
+   `shadow-2`; the active item is a filled pill.
+6. **One thing first.** Each screen opens with the single most useful answer in large display
+   type ("Gå hjemmefra kl. 07:41", "om 6 dager", "1 t 41 min igjen"), then supporting
+   detail. If a screen shows more than three kinds of card above the fold, simplify.
+7. **Calm.** No gradients, no glass, no violet, no decorative illustration beyond the compass.
+   Colour means something every time it appears. Motion stays as in §4.
+
+Dark theme keeps the same identity: emerald and yellow lighten, grounds stay deep green-black.

@@ -29,20 +29,32 @@ export function ApplyActions({
   const expired = isExpired(listing.deadline, now);
   const bar = layout === 'bar';
 
+  // The mobile bar floats over the page, so it stays one compact row of 44px controls.
   if (application && bar) {
     return (
       <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 pl-2">
           <p className="flex items-center gap-1.5 text-small font-semibold text-success-soft-ink">
             <CircleCheck aria-hidden className="size-4 shrink-0" />
             Søknad sendt
           </p>
           <p className="nums truncate text-caption text-ink-2">{formatDayShort(application.submittedAt)}</p>
         </div>
-        <Button variant="secondary" size="lg" onClick={onViewApplication}>
+        <Button variant="secondary" onClick={onViewApplication}>
           Se søknaden
         </Button>
-        <SaveHeart listing={listing} variant="secondary" size="lg" />
+        <SaveHeart listing={listing} variant="secondary" size="md" />
+      </div>
+    );
+  }
+
+  if (bar) {
+    return (
+      <div className="flex items-center gap-2">
+        <Button fullWidth className="min-w-0 flex-1" icon={expired ? undefined : <Send />} onClick={onApply} disabled={expired}>
+          {expired ? 'Fristen har gått ut' : hasDraft ? 'Fortsett søknaden' : 'Søk på plassen'}
+        </Button>
+        <SaveHeart listing={listing} variant="secondary" size="md" />
       </div>
     );
   }
@@ -67,7 +79,7 @@ export function ApplyActions({
     <div className="flex flex-col gap-2">
       <div className="flex gap-2">
         <Button size="lg" fullWidth icon={<Send />} onClick={onApply} disabled={expired}>
-          {hasDraft ? 'Fortsett søknaden' : 'Søk'}
+          {hasDraft ? 'Fortsett søknaden' : 'Søk på plassen'}
         </Button>
         <SaveHeart listing={listing} variant="secondary" size="lg" />
       </div>

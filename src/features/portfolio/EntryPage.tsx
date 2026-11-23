@@ -1,8 +1,10 @@
-import { CalendarDays, Pencil, SearchX, Trash } from 'lucide-react';
+import { CalendarDays, FileText, Pencil, SearchX, Trash } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
+  Button,
   ButtonLink,
+  Card,
   ConfirmDialog,
   EmptyState,
   IconButton,
@@ -17,8 +19,10 @@ import { useSubject } from '@/stores/timetable';
 import { CompetenceSection } from './components/CompetenceSection';
 import { EntryFormSheet } from './components/EntryFormSheet';
 import { EntryPhoto } from './components/EntryPhoto';
-import { SubjectTag } from './components/SubjectTag';
+import { SubjectLabel } from './components/SubjectLabel';
+import { TagList } from './components/TagList';
 import { launchFlight, RADII, useFlightLanding } from './photoFlight';
+import { usePortfolioUiStore } from './store';
 
 const PORTFOLIO_PATH = '/portefolje';
 
@@ -106,24 +110,36 @@ export function EntryPage() {
             <CalendarDays aria-hidden className="size-4" />
             <time dateTime={entry.date}>{formatDate(entry.date)}</time>
           </span>
-          {subject ? <SubjectTag subject={subject} /> : null}
+          {subject ? <SubjectLabel subject={subject} /> : null}
         </div>
       </div>
 
       <Section title="Notat">
         <p className="text-body whitespace-pre-line text-ink">{entry.note}</p>
-        {entry.tags.length > 0 ? (
-          <ul aria-label="Stikkord" className="flex flex-wrap gap-2">
-            {entry.tags.map((tag) => (
-              <li key={tag} className="inline-flex h-7 items-center rounded-sm bg-surface-2 px-2.5 text-small text-ink-2">
-                {tag}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <TagList tags={entry.tags} />
       </Section>
 
       <CompetenceSection key={entry.id} entry={entry} />
+
+      <Card tone="primary" padding="lg" className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-heading font-semibold tracking-tight">Bruk dette i en søknad</p>
+          <p className="mt-0.5 text-small opacity-90">
+            Velg dette og gjerne noe mer du har laget, så skriver vi et utkast til en lærlingsøknad.
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          icon={<FileText />}
+          onClick={() => {
+            usePortfolioUiStore.getState().startSelecting([entry.id]);
+            navigate(PORTFOLIO_PATH);
+          }}
+          className="self-start sm:self-auto"
+        >
+          Lag søknadstekst
+        </Button>
+      </Card>
 
       <EntryFormSheet open={editOpen} onOpenChange={setEditOpen} entry={entry} />
       <ConfirmDialog

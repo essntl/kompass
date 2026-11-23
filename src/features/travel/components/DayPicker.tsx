@@ -1,5 +1,5 @@
 import type { ISODate } from '@shared/types';
-import { Chip, ChipGroup } from '@/components/ui';
+import { cn } from '@/lib/cn';
 import type { DayOption } from '../lib/days';
 
 export interface DayPickerProps {
@@ -8,21 +8,38 @@ export interface DayPickerProps {
   onChange: (date: ISODate) => void;
 }
 
-/** I dag · I morgen · the next school days, one line that scrolls sideways on mobile. */
+/**
+ * I dag · I morgen · the next school days: one row of 44px pills that scrolls sideways
+ * on a phone. The chosen day is filled; days without classes are quieter.
+ */
 export function DayPicker({ days, value, onChange }: DayPickerProps) {
   return (
-    <ChipGroup label="Velg dag" layout="scroll">
-      {days.map((day) => (
-        <Chip
-          key={day.date}
-          selected={day.date === value}
-          onClick={() => onChange(day.date)}
-          className="snap-start"
-          aria-label={day.hasClasses ? undefined : `${day.label}, ingen timer`}
-        >
-          {day.label}
-        </Chip>
-      ))}
-    </ChipGroup>
+    <div
+      role="group"
+      aria-label="Velg dag"
+      className="no-scrollbar -mx-(--gutter) flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-(--gutter) py-1"
+    >
+      {days.map((day) => {
+        const selected = day.date === value;
+        return (
+          <button
+            key={day.date}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(day.date)}
+            aria-label={day.hasClasses ? undefined : `${day.label}, ingen timer`}
+            className={cn(
+              'h-11 shrink-0 snap-start rounded-full px-4 text-small font-semibold whitespace-nowrap',
+              'transition-[scale,background-color,color] duration-150 ease-out active:scale-[0.97]',
+              selected
+                ? 'bg-primary text-primary-ink'
+                : cn('bg-surface shadow-1 hover:bg-surface-hover', day.hasClasses ? 'text-ink' : 'text-ink-3'),
+            )}
+          >
+            {day.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }

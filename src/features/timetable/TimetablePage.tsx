@@ -1,5 +1,5 @@
 import type { CalendarEvent, ISODate } from '@shared/types';
-import { CalendarDays, ChevronLeft, ChevronRight, FileUp, List, Plus, RotateCw, Rows3 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileUp, RotateCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -9,6 +9,7 @@ import {
   Page,
   PageHeader,
   SegmentedControl,
+  useIsDesktop,
 } from '@/components/ui';
 import {
   addDaysISO,
@@ -21,6 +22,7 @@ import {
 } from '@/lib/date';
 import { useCalendarEvents, useNow } from '@/lib/timetable';
 import { useSubjectMap } from '@/stores/timetable';
+import { AddMenu } from './components/AddMenu';
 import { DayView } from './components/DayView';
 import { EventDetailSheet } from './components/EventDetailSheet';
 import { EventFormSheet } from './components/EventFormSheet';
@@ -28,9 +30,10 @@ import { ImportSheet, useLoadSampleTimetable } from './components/ImportSheet';
 import { Legend } from './components/Legend';
 import { LIST_DAYS, ListView } from './components/ListView';
 import { SwipePager, type SwipePagerHandle } from './components/SwipePager';
+import { WeekStrip } from './components/WeekStrip';
 import { WeekView } from './components/WeekView';
 import { dayTitles, upperFirst } from './logic/labels';
-import type { TimetableView } from './logic/layout';
+import { subjectsOnDays, visibleWeekDays, type TimetableView } from './logic/layout';
 import { useRememberedView } from './useRememberedView';
 
 const STEP: Record<TimetableView, number> = { dag: 1, uke: 7, liste: LIST_DAYS };
@@ -78,6 +81,7 @@ function ownsArrowKeys(target: EventTarget | null): boolean {
 
 export function TimetablePage() {
   const now = useNow(60_000);
+  const isDesktop = useIsDesktop();
   const today = toISODate(now);
   const events = useCalendarEvents();
   const subjects = useSubjectMap();
@@ -147,54 +151,80 @@ export function TimetablePage() {
         title="Timeplan"
         actions={
           <>
-            <IconButton label="Importer timeplan" icon={<FileUp />} onClick={() => setImportOpen(true)} />
-            <IconButton label="Legg til hendelse" icon={<Plus />} variant="soft" onClick={() => openAdd()} />
+            {/* In the day view the week strip moves between days, so the way back to today
+                is only shown when another day is picked. */}
+            {view === 'dag' && !isCurrentPeriod ? (
+              <Button variant="secondary" size="sm" onClick={() => setAnchor(today)}>
+                I dag
+              </Button>
+            ) : null}
+            <AddMenu onNewEvent={() => openAdd()} onImport={() => setImportOpen(true)} />
           </>
         }
       />
 
-      <div className="flex flex-col gap-4">
-        <SegmentedControl
-          aria-label="Visning"
-          className="desktop:max-w-sm"
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'dag', label: 'Dag', icon: <CalendarDays /> },
-            { value: 'uke', label: 'Uke', icon: <Rows3 /> },
-            { value: 'liste', label: 'Liste', icon: <List /> },
-          ]}
-        />
-
-        <div className="flex items-center gap-1">
-          <div className="min-w-0 flex-1" aria-live="polite" aria-atomic="true">
-            {/* No truncation: a short day name on narrow phones, and wrapping as a last resort. */}
-            <h2 className="font-display text-heading font-semibold break-words text-ink">
+      {/* One toolbar: the view on the left, then what you are looking at. In the day view the
+          week strip does the moving; in the week and list views the arrows do. */}
+      <div className="-mt-2 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+          <SegmentedControl
+            aria-label="Visning"
+            size="sm"
+            fullWidth={false}
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'dag', label: 'Dag' },
+              { value: 'uke', label: 'Uke' },
+              { value: 'liste', label: 'Liste' },
+            ]}
+          />
+          {view === 'dag' ? (
+            // The strip shows weekday and date; this names the full day once, and announces it.
+            <h2
+              className="min-w-0 text-right font-display text-body font-semibold break-words text-ink desktop:text-heading"
+              aria-live="polite"
+              aria-atomic="true"
+            >
               <span className="min-[440px]:hidden">{label.shortTitle}</span>
               <span className="max-[439.98px]:hidden">{label.title}</span>
             </h2>
-            <p className="text-small break-words text-ink-2 nums">{label.detail}</p>
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={isCurrentPeriod}
-            onClick={() => setAnchor(today)}
-            className="mr-1"
-          >
-            I dag
-          </Button>
-          <IconButton
-            label={view === 'dag' ? 'Forrige dag' : view === 'uke' ? 'Forrige uke' : 'Forrige to uker'}
-            icon={<ChevronLeft />}
-            onClick={() => navigate(-1)}
-          />
-          <IconButton
-            label={view === 'dag' ? 'Neste dag' : view === 'uke' ? 'Neste uke' : 'Neste to uker'}
-            icon={<ChevronRight />}
-            onClick={() => navigate(1)}
-          />
+          ) : (
+            <div className="flex items-center gap-0.5 rounded-full bg-surface-2 p-0.5">
+              <IconButton
+                size="sm"
+                label={view === 'uke' ? 'Forrige uke' : 'Forrige to uker'}
+                icon={<ChevronLeft />}
+                onClick={() => navigate(-1)}
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={isCurrentPeriod}
+                onClick={() => setAnchor(today)}
+              >
+                I dag
+              </Button>
+              <IconButton
+                size="sm"
+                label={view === 'uke' ? 'Neste uke' : 'Neste to uker'}
+                icon={<ChevronRight />}
+                onClick={() => navigate(1)}
+              />
+            </div>
+          )}
         </div>
+
+        {view === 'dag' ? (
+          <WeekStrip selected={anchor} today={today} events={events} onSelect={setAnchor} />
+        ) : (
+          <div className="flex min-w-0 items-baseline gap-2" aria-live="polite" aria-atomic="true">
+            <h2 className="min-w-0 font-display text-heading font-semibold break-words text-ink">
+              {label.title}
+            </h2>
+            <p className="shrink-0 text-small text-ink-2 nums">{label.detail}</p>
+          </div>
+        )}
       </div>
 
       {!hasClasses ? (
@@ -256,7 +286,13 @@ export function TimetablePage() {
         )}
       </section>
 
-      <Legend />
+      <Legend
+        subjects={
+          view === 'uke' && !isDesktop
+            ? subjectsOnDays(events, visibleWeekDays(events, anchor), subjects)
+            : undefined
+        }
+      />
 
       <EventDetailSheet
         event={selected}

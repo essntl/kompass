@@ -20,6 +20,8 @@ export interface TripPlanCardProps {
   /** Set when the planned day is today (countdown, "har gått"). */
   now: Date | null;
   tone?: 'primary' | 'default';
+  /** Small context line in the hero, e.g. "I dag · til skolen". */
+  context?: string;
 }
 
 interface Fit {
@@ -29,7 +31,7 @@ interface Fit {
 }
 
 /** Hero + leg timeline + "Andre avganger" for one planned trip. */
-export function TripPlanCard({ trip, fromName, toName, eventTitle, now, tone = 'default' }: TripPlanCardProps) {
+export function TripPlanCard({ trip, fromName, toName, eventTitle, now, tone = 'default', context }: TripPlanCardProps) {
   const recommended = trip.pattern;
   const options = useMemo(
     () => sortByDeparture(recommended ? [recommended, ...trip.alternatives] : trip.alternatives),
@@ -80,9 +82,10 @@ export function TripPlanCard({ trip, fromName, toName, eventTitle, now, tone = '
         eventTitle={eventTitle}
         now={now}
         tone={tone}
+        context={context}
       />
       <Card padding="none">
-        <div className="relative px-3 pt-4 pb-2">
+        <div className="relative px-3 pt-5 pb-3">
           <AnimatePresence mode="popLayout">
             <motion.div
               key={selected.id}

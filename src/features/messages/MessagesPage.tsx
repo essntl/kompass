@@ -65,10 +65,10 @@ export function MessagesPage() {
       <Page width="wide" fill className="pb-8">
         <ListHeader onReportAbsence={openAbsence} onShowMine={() => setMineOpen(true)} />
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(288px,340px)_minmax(0,1fr)] gap-4">
-          <div className="scroll-area min-h-0 rounded-lg border border-line bg-surface">
+          <div className="scroll-area min-h-0 rounded-lg bg-surface shadow-1">
             <ThreadList activeId={threadId} />
           </div>
-          <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-surface">
+          <div className="flex min-h-0 flex-col overflow-hidden rounded-lg bg-surface shadow-1">
             {threadId ? (
               <ThreadPane
                 key={threadId}
@@ -104,7 +104,7 @@ export function MessagesPage() {
   return (
     <Page key="list">
       <ListHeader onReportAbsence={openAbsence} onShowMine={() => setMineOpen(true)} />
-      <div className="-mx-(--gutter) border-y border-line bg-surface">
+      <div className="overflow-hidden rounded-lg bg-surface shadow-1">
         <ThreadList />
       </div>
       {sheets}

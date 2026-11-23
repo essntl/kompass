@@ -16,7 +16,7 @@ export interface TextBlocksProps {
 export function TextBlocks({ blocks, trailing, className }: TextBlocksProps) {
   const lastIndex = blocks.length - 1;
   return (
-    <div className={cn('flex flex-col gap-3 text-body text-ink', className)}>
+    <div className={cn('flex flex-col gap-3 text-body text-ink [&_p]:max-w-[65ch]', className)}>
       {blocks.map((block, index) => {
         const tail = index === lastIndex ? trailing : null;
         if (block.kind === 'paragraph') {

@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import type { Listing } from '@shared/types';
-import { Chip, ChipGroup, Switch } from '@/components/ui';
+import { Chip, ChipGroup } from '@/components/ui';
 import {
   DEADLINE_LABELS,
   facetOptions,
@@ -139,13 +139,6 @@ export function FilterPanel({ listings, filters, onChange }: FilterPanelProps) {
           />
         )}
       </FilterGroup>
-
-      <Switch
-        label="Kun lagrede"
-        description="Vis bare annonsene du har lagret."
-        checked={filters.savedOnly}
-        onCheckedChange={(savedOnly) => onChange({ savedOnly })}
-      />
     </div>
   );
 }

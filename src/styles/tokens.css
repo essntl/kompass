@@ -2,9 +2,10 @@
  * Kompass design tokens – the single source of truth for colour, type, radius,
  * elevation and motion. Owned by the orchestrator (see docs/contracts.md §4).
  *
- * Direction: "Nordic workwear". Warm paper grounds, deep spruce-teal as the
- * primary, hi-vis amber as the one signal colour. Calm, flat surfaces with
- * hairline borders; colour is spent on subjects and transport modes, not chrome.
+ * Direction: "Kurs" (identity v2, see docs/contracts.md §12). A bright, calm ground,
+ * fresh emerald as the primary and sun yellow as the one signal colour: the two colours
+ * of the compass needle. Soft white cards without borders, round shapes, and colour
+ * spent on subjects, transport modes and status rather than on chrome.
  *
  * Rules:
  *  - Components use the semantic Tailwind utilities generated below
@@ -23,29 +24,34 @@
   color-scheme: light;
 
   /* grounds */
-  --bg: #f5f3ee;
+  --bg: #f4f6f1;
   --surface: #ffffff;
-  --surface-2: #ece9e1;
+  --surface-2: #e9ede4;
   --overlay: rgb(20 32 29 / 0.42);
 
   /* text */
-  --ink: #14201d;
-  --ink-2: #47544f;
-  --ink-3: #5b6662;
-  --line: #e0dcd2;
-  --line-strong: #c9c4b8;
+  --ink: #10201c;
+  --ink-2: #43524c;
+  --ink-3: #586660;
+  --line: #e2e6dc;
+  --line-strong: #c6ccbf;
 
   /* brand */
-  --primary: #0e5a50;
-  --primary-hover: #0a4a42;
+  --primary: #08806a;
+  --primary-hover: #066b59;
   --primary-ink: #ffffff;
-  --primary-soft: #dcebe6;
-  --primary-soft-ink: #0b4a42;
+  --primary-soft: #d8f2e8;
+  --primary-soft-ink: #06594a;
 
-  --accent: #f2a20c;
-  --accent-ink: #2a1d00;
-  --accent-soft: #fbedc8;
-  --accent-soft-ink: #6b4500;
+  /* the one hero card per screen: emerald in both themes, never the bright dark-theme primary */
+  --hero: #08806a;
+  --hero-hover: #066b59;
+  --hero-ink: #ffffff;
+
+  --accent: #ffc233;
+  --accent-ink: #2a1e00;
+  --accent-soft: #fff0c2;
+  --accent-soft-ink: #6b4a00;
 
   /* status */
   --danger: #b93a2b;
@@ -59,14 +65,14 @@
   --info-soft-ink: #1a4c7d;
 
   /* categorical subject palette: solid = bars/dots, soft = card fills, ink = text on soft */
-  --subj-1: #0e7c6b;  --subj-1-soft: #d9eee9;  --subj-1-ink: #0a5247;  /* teal */
-  --subj-2: #c97a06;  --subj-2-soft: #fbecd0;  --subj-2-ink: #7a4a00;  /* amber */
-  --subj-3: #c8553d;  --subj-3-soft: #f9e2db;  --subj-3-ink: #8a3222;  /* coral */
-  --subj-4: #2f6fb0;  --subj-4-soft: #deeaf6;  --subj-4-ink: #1d4c7e;  /* blue */
-  --subj-5: #4f8a2f;  --subj-5-soft: #e3f0d9;  --subj-5-ink: #35601d;  /* green */
-  --subj-6: #b4466f;  --subj-6-soft: #f7dfe8;  --subj-6-ink: #812a4b;  /* rose */
-  --subj-7: #52646e;  --subj-7-soft: #e3e8eb;  --subj-7-ink: #37464f;  /* slate */
-  --subj-8: #8a6a2a;  --subj-8-soft: #f0e7d3;  --subj-8-ink: #5e4717;  /* ochre */
+  --subj-1: #0e9f88;  --subj-1-soft: #d5f3ec;  --subj-1-ink: #0a5a4d;  /* teal */
+  --subj-2: #e08a00;  --subj-2-soft: #ffeecb;  --subj-2-ink: #7a4a00;  /* amber */
+  --subj-3: #e5593f;  --subj-3-soft: #fde3dc;  --subj-3-ink: #8f2f1d;  /* coral */
+  --subj-4: #2f7de1;  --subj-4-soft: #dcebfc;  --subj-4-ink: #1a4c8a;  /* blue */
+  --subj-5: #5aa62b;  --subj-5-soft: #e4f4d8;  --subj-5-ink: #36651a;  /* green */
+  --subj-6: #d6497f;  --subj-6-soft: #fbdfea;  --subj-6-ink: #8a2650;  /* rose */
+  --subj-7: #5b7080;  --subj-7-soft: #e2e9ee;  --subj-7-ink: #364854;  /* slate */
+  --subj-8: #a06a2c;  --subj-8-soft: #f3e6d3;  --subj-8-ink: #5f3f14;  /* ochre */
 
   /* calendar event kinds that are not classes */
   --event-absence: var(--danger);
@@ -90,12 +96,12 @@
   --mode-bicycle: #52646e;
   --mode-other: #52646e;
 
-  /* elevation – flat by default, shadows only for things that float */
-  --shadow-1: 0 1px 2px rgb(20 32 29 / 0.05), 0 1px 1px rgb(20 32 29 / 0.03);
+  /* elevation – shadow-1 is the resting card, 2 and 3 are for things that float */
+  --shadow-1: 0 1px 2px rgb(16 32 28 / 0.04), 0 6px 16px -10px rgb(16 32 28 / 0.1);
   --shadow-2: 0 6px 20px -6px rgb(20 32 29 / 0.14), 0 2px 6px rgb(20 32 29 / 0.05);
   --shadow-3: 0 20px 48px -12px rgb(20 32 29 / 0.24);
 
-  --focus-ring: #0e5a50;
+  --focus-ring: #08806a;
 }
 
 [data-theme='dark'] {
@@ -118,7 +124,11 @@
   --primary-soft: #16332d;
   --primary-soft-ink: #8fe0cf;
 
-  --accent: #f6b73c;
+  --hero: #0b5d4e;
+  --hero-hover: #0d6a59;
+  --hero-ink: #eafbf5;
+
+  --accent: #ffcc4d;
   --accent-ink: #2a1d00;
   --accent-soft: #3a2c0d;
   --accent-soft-ink: #f8cf7c;
@@ -180,6 +190,9 @@
   --color-primary-ink: var(--primary-ink);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-ink: var(--primary-soft-ink);
+  --color-hero-fill: var(--hero);
+  --color-hero-fill-hover: var(--hero-hover);
+  --color-hero-ink: var(--hero-ink);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
@@ -241,10 +254,10 @@
   --text-hero--line-height: 2.875rem;
 
   /* one radius scale: sm = chips/inputs, md = buttons, lg = cards, xl = sheets */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
 
   /* motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

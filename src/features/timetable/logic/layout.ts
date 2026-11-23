@@ -132,6 +132,43 @@ export function visibleWeekDays(events: CalendarEvent[], anchor: ISODate): ISODa
   return [...all.slice(0, 5), ...weekend];
 }
 
+/**
+ * The subjects of the classes on the grid on the given days, in order of first
+ * appearance (Monday morning first), each once. For the key under the week grid.
+ */
+export function subjectsOnDays(
+  events: CalendarEvent[],
+  days: ISODate[],
+  subjects: Map<string, Subject>,
+): Subject[] {
+  const seen = new Map<string, Subject>();
+  for (const day of days) {
+    for (const event of timedEventsOn(events, day).sort(compareEvents)) {
+      if (event.kind !== 'class' || !event.subjectId || seen.has(event.subjectId)) continue;
+      const subject = subjects.get(event.subjectId);
+      if (subject) seen.set(subject.id, subject);
+    }
+  }
+  return [...seen.values()];
+}
+
+/** Days for the week strip in the day view: the week's visible days, plus the selected
+ *  day when it is a weekend day without events (so the selection always shows). */
+export function stripDays(events: CalendarEvent[], selected: ISODate): ISODate[] {
+  const days = visibleWeekDays(events, selected);
+  return days.includes(selected) ? days : [...days, selected].sort();
+}
+
+/** Kinds that make a day "special" in the week strip, in order of priority. */
+const SPECIAL_KINDS = ['absence', 'deadline', 'custom'] as const;
+export type SpecialKind = (typeof SPECIAL_KINDS)[number];
+
+/** The most important non-class kind on a day (absence > deadline > custom), if any. */
+export function specialKindOn(events: CalendarEvent[], day: ISODate): SpecialKind | null {
+  const kinds = new Set(eventsOn(events, day).map((e) => e.kind));
+  return SPECIAL_KINDS.find((kind) => kinds.has(kind)) ?? null;
+}
+
 /** The days of the agenda list: `count` days from `from`, only those with events. */
 export function agendaDays(
   events: CalendarEvent[],

@@ -7,8 +7,10 @@ import { activeBottomPath, BOTTOM_NAV, type NavDestination } from './navigation'
 import { useNavBadges } from './useNavBadges';
 
 /**
- * Mobile bottom navigation: five destinations, docked, with the home-indicator
- * inset below it. A soft pill behind the active icon slides between items.
+ * Mobile bottom navigation: five destinations on a rounded bar that floats above the
+ * content (identity v2, §12 rule 5). It is inset from the screen edges and sits above
+ * the home indicator (`--nav-offset` in global.css). The active item is a filled pill
+ * behind its icon and label that slides between items.
  */
 export function BottomNav() {
   const { pathname } = useLocation();
@@ -20,37 +22,39 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Hovedmeny"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pr-(--safe-right) pb-(--safe-bottom) pl-(--safe-left)"
+      className="pointer-events-none fixed inset-x-0 bottom-(--nav-offset) z-30 pr-[calc(var(--safe-right)+var(--nav-inset))] pl-[calc(var(--safe-left)+var(--nav-inset))]"
     >
-      <div className="relative mx-auto h-(--nav-height) max-w-[560px]">
-        {/*
-          The soft pill behind the active icon. One element that slides by whole
-          columns (x = index × its own width) on a spring, so it can be interrupted
-          mid-flight. Deliberately not a shared-layout (`layoutId`) animation: those
-          measure in page space, and a navigation that also resets the scroll
-          position made the pill fly in from wherever the old page was scrolled to.
-        */}
-        <motion.span
-          aria-hidden
-          initial={false}
-          animate={{ x: `${activeIndex * 100}%` }}
-          transition={spring.indicator}
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/5"
-        >
-          <span className="absolute inset-x-0 top-1.5 mx-auto h-8 w-14 rounded-full bg-primary-soft" />
-        </motion.span>
-        <ul className="relative grid h-full grid-cols-5">
-          {BOTTOM_NAV.map((item) => (
-            <li key={item.path} className="min-w-0">
-              <BottomNavItem
-                item={item}
-                active={item.path === activePath}
-                exact={item.path === pathname}
-                badge={badges[item.path]}
-              />
-            </li>
-          ))}
-        </ul>
+      <div className="pointer-events-auto relative mx-auto h-(--nav-height) max-w-[440px] rounded-full border border-(--card-edge) bg-surface p-1.5 shadow-2">
+        <div className="relative h-full">
+          {/*
+            The filled pill behind the active item. One element that slides by whole
+            columns (x = index × its own width) on a spring, so it can be interrupted
+            mid-flight. Deliberately not a shared-layout (`layoutId`) animation: those
+            measure in page space, and a navigation that also resets the scroll
+            position made the pill fly in from wherever the old page was scrolled to.
+          */}
+          <motion.span
+            aria-hidden
+            initial={false}
+            animate={{ x: `${activeIndex * 100}%` }}
+            transition={spring.indicator}
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/5 px-0.5"
+          >
+            <span className="block h-full w-full rounded-full bg-primary-soft" />
+          </motion.span>
+          <ul className="relative grid h-full grid-cols-5">
+            {BOTTOM_NAV.map((item) => (
+              <li key={item.path} className="min-w-0">
+                <BottomNavItem
+                  item={item}
+                  active={item.path === activePath}
+                  exact={item.path === pathname}
+                  badge={badges[item.path]}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </nav>
   );
@@ -87,22 +91,22 @@ function BottomNavItem({
       aria-current={active ? 'page' : undefined}
       aria-label={hasBadge ? `${item.label}, ${badge} nye` : undefined}
       draggable={false}
-      className="group relative flex h-full flex-col items-center justify-center select-none [-webkit-touch-callout:none] focus-visible:-outline-offset-4"
+      className="group relative flex h-full flex-col items-center justify-center rounded-full select-none [-webkit-touch-callout:none] focus-visible:-outline-offset-2"
     >
-      <span className="relative flex flex-col items-center gap-1 transition-[scale] duration-150 ease-out group-active:scale-[0.94]">
-        <span className="relative grid h-8 w-14 place-items-center">
+      <span className="relative flex flex-col items-center gap-0.5 transition-[scale] duration-150 ease-out group-active:scale-[0.94]">
+        <span className="relative grid size-6 place-items-center">
           <Icon
             aria-hidden
             strokeWidth={active ? 2.25 : 2}
             className={cn(
-              'size-6 transition-colors duration-150',
+              'size-5.5 transition-colors duration-150',
               active ? 'text-primary-soft-ink' : 'text-ink-2',
             )}
           />
           {hasBadge ? (
             <span
               aria-hidden
-              className="nums absolute top-0 right-2 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-accent px-1 text-caption leading-none font-bold text-accent-ink ring-2 ring-surface"
+              className="nums absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-accent px-1 text-caption leading-none font-bold text-accent-ink ring-2 ring-surface"
             >
               {badge > 9 ? '9+' : badge}
             </span>
@@ -110,8 +114,8 @@ function BottomNavItem({
         </span>
         <span
           className={cn(
-            'text-caption leading-4 transition-colors duration-150',
-            active ? 'font-semibold text-ink' : 'font-medium text-ink-2',
+            'max-w-full truncate text-caption leading-4 transition-colors duration-150',
+            active ? 'font-bold text-primary-soft-ink' : 'font-medium text-ink-2',
           )}
         >
           {item.label}

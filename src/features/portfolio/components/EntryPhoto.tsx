@@ -83,6 +83,8 @@ export function EntryPhoto({
               onError={() => setFailedUrl(url)}
               className={cn(
                 'absolute inset-0 size-full object-cover transition-opacity duration-200 ease-out',
+                // The seed illustrations sit on near-white paper; dim them on the dark ground.
+                'dark:brightness-80 dark:contrast-95',
                 loaded ? 'opacity-100' : 'opacity-0',
               )}
             />

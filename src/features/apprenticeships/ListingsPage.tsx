@@ -1,4 +1,4 @@
-import { SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { Heart, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
@@ -11,6 +11,8 @@ import {
   PageHeader,
   Select,
   Sheet,
+  TabPanel,
+  Tabs,
   useIsDesktop,
 } from '@/components/ui';
 import { spring, staggerDelay, tween } from '@/lib/motion';
@@ -25,10 +27,13 @@ import {
   applyListingFilters,
   formatResultCount,
   removeFilterChip,
+  savedCount,
   SORT_LABELS,
   type SortKey,
 } from './logic/filters';
 import { useApprenticeshipUi } from './store';
+
+type ListView = 'alle' | 'lagret';
 
 const SORT_OPTIONS = (Object.keys(SORT_LABELS) as SortKey[]).map((value) => ({
   value,
@@ -45,6 +50,7 @@ export function ListingsPage() {
   const resetFilters = useApprenticeshipUi((s) => s.resetFilters);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sortId = useId();
+  const tabsId = useId();
 
   const results = useMemo(
     () => applyListingFilters(listings, filters, { savedIds, now }),
@@ -54,14 +60,17 @@ export function ListingsPage() {
   const chips = activeFilterChips(filters);
   const resultLabel = formatResultCount(results.length);
 
-  const emptyBecauseNothingSaved = filters.savedOnly && savedIds.length === 0;
+  const saved = savedCount(listings, savedIds);
+  // "Alle / Lagret" is the `savedOnly` filter, shown as tabs so saved listings are one tap away.
+  const view: ListView = filters.savedOnly ? 'lagret' : 'alle';
+  const emptyBecauseNothingSaved = filters.savedOnly && saved === 0;
 
   const sortControl = (
     <div className="flex items-center gap-2">
       <label htmlFor={sortId} className="text-small text-ink-2">
         Sorter
       </label>
-      <div className="w-44">
+      <div className="w-36 desktop:w-44">
         <Select
           id={sortId}
           value={filters.sort}
@@ -74,7 +83,7 @@ export function ListingsPage() {
 
   return (
     <Page width="wide">
-      <PageHeader title="Lærlingplass" subtitle="Finn en læreplass, lagre fristen og søk med porteføljen din." />
+      <PageHeader title="Lærlingplass" subtitle="Finn en læreplass, lagre fristen og søk med porteføljen." />
 
       <div className="grid grid-cols-1 gap-6 desktop:grid-cols-[288px_minmax(0,1fr)] desktop:gap-8">
         {isDesktop ? (
@@ -94,6 +103,19 @@ export function ListingsPage() {
         ) : null}
 
         <div className="flex min-w-0 flex-col gap-4">
+          <Tabs
+            id={tabsId}
+            aria-label="Vis lærlingplasser"
+            fullWidth={!isDesktop}
+            value={view}
+            onChange={(next) => setFilters({ savedOnly: next === 'lagret' })}
+            tabs={[
+              { value: 'alle', label: 'Alle' },
+              { value: 'lagret', label: 'Lagret', count: saved },
+            ]}
+          />
+
+          <TabPanel tabsId={tabsId} value={view} active className="flex min-w-0 flex-col gap-4">
           <div className="flex items-end gap-2">
             <SearchField
               value={filters.query}
@@ -141,8 +163,8 @@ export function ListingsPage() {
             </ChipGroup>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p className="nums text-body font-semibold text-ink" aria-live="polite" aria-atomic>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="nums text-small font-semibold text-ink desktop:text-body" aria-live="polite" aria-atomic>
               {resultLabel}
             </p>
             {sortControl}
@@ -150,25 +172,36 @@ export function ListingsPage() {
 
           {results.length === 0 ? (
             <Card tone="sunken">
-              <EmptyState
-                size="compact"
-                icon={<SearchX />}
-                title={emptyBecauseNothingSaved ? 'Du har ikke lagret noen ennå' : 'Ingen lærlingplasser passer'}
-                description={
-                  emptyBecauseNothingSaved
-                    ? 'Trykk på hjertet på en annonse for å lagre den. Fristen kommer da opp på Hjem.'
-                    : 'Prøv et annet søkeord, eller fjern noen av filtrene.'
-                }
-                action={
-                  <Button variant="secondary" onClick={resetFilters}>
-                    Nullstill filtre
-                  </Button>
-                }
-              />
+              {emptyBecauseNothingSaved ? (
+                <EmptyState
+                  size="compact"
+                  icon={<Heart />}
+                  title="Du har ikke lagret noen ennå"
+                  description="Trykk på hjertet på en annonse for å lagre den. Da finner du den igjen her, og fristen kommer opp på Hjem."
+                  action={
+                    <Button variant="secondary" onClick={() => setFilters({ savedOnly: false })}>
+                      Se alle lærlingplasser
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  size="compact"
+                  icon={<SearchX />}
+                  title={filters.savedOnly ? 'Ingen av de lagrede passer' : 'Ingen lærlingplasser passer'}
+                  description="Prøv et annet søkeord, eller fjern noen av filtrene."
+                  action={
+                    <Button variant="secondary" onClick={resetFilters}>
+                      Nullstill filtre
+                    </Button>
+                  }
+                />
+              )}
             </Card>
           ) : (
             <ListingList results={results} now={now} />
           )}
+          </TabPanel>
         </div>
       </div>
 
@@ -178,12 +211,13 @@ export function ListingsPage() {
           onOpenChange={setSheetOpen}
           title="Filtre"
           footer={
+            // The main action gets the room; the secondary one only what its label needs.
             <div className="flex gap-2">
-              <Button variant="secondary" fullWidth onClick={resetFilters} disabled={filterCount === 0}>
+              <Button variant="secondary" className="shrink-0" onClick={resetFilters} disabled={filterCount === 0}>
                 Nullstill
               </Button>
-              <Button fullWidth onClick={() => setSheetOpen(false)}>
-                {results.length === 0 ? 'Ingen treff' : `Vis ${resultLabel}`}
+              <Button fullWidth className="min-w-0 flex-1" onClick={() => setSheetOpen(false)}>
+                {results.length === 0 ? 'Ingen treff' : `Vis ${results.length} treff`}
               </Button>
             </div>
           }

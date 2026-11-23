@@ -1,5 +1,5 @@
 import type { CompetenceDescription, PortfolioEntry } from '@shared/types';
-import { Info, Lightbulb, Pencil, RotateCw, Sparkles } from 'lucide-react';
+import { Award, Check, Copy, Info, Lightbulb, Pencil, RotateCw, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useId, useState } from 'react';
 import {
@@ -108,6 +108,23 @@ function CompetenceResult({
     setEditing(true);
   }
 
+  /** Summary, what was done and the skills as plain text, ready for a CV or an application. */
+  async function copyText() {
+    const text = [
+      competence.summary,
+      competence.whatWasDone,
+      competence.skills.length ? `Ferdigheter: ${competence.skills.join(', ')}.` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Teksten er kopiert', { description: 'Lim den inn i CV-en eller søknaden din.' });
+    } catch {
+      toast.error('Fikk ikke kopiert teksten');
+    }
+  }
+
   function saveSummary() {
     const text = summary.trim();
     if (!text) {
@@ -151,16 +168,20 @@ function CompetenceResult({
             </div>
           </form>
         ) : (
-          <div className="flex items-start gap-2">
-            <p className="min-w-0 flex-1 text-heading font-medium text-ink">{competence.summary}</p>
-            <IconButton label="Rediger oppsummeringen" icon={<Pencil />} size="sm" onClick={startEditing} className="-mt-1 -mr-2 shrink-0" />
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className="grid size-10 shrink-0 place-items-center rounded-md bg-accent-soft text-accent-soft-ink"
+              >
+                <Award className="size-5" />
+              </span>
+              <h3 className="min-w-0 flex-1 text-small font-semibold text-ink-2">Dette viser du</h3>
+              <IconButton label="Rediger oppsummeringen" icon={<Pencil />} size="sm" onClick={startEditing} className="-mr-2 shrink-0" />
+            </div>
+            <p className="text-heading font-semibold text-ink">{competence.summary}</p>
           </div>
         )}
-
-        <div className="flex flex-col gap-1.5">
-          <h3 className="text-small font-semibold text-ink-2">Hva du gjorde</h3>
-          <p className="text-ink">{competence.whatWasDone}</p>
-        </div>
 
         {competence.skills.length > 0 ? (
           <div className="flex flex-col gap-2">
@@ -169,14 +190,20 @@ function CompetenceResult({
               {competence.skills.map((skill) => (
                 <li
                   key={skill}
-                  className="inline-flex min-h-8 items-center rounded-sm bg-primary-soft px-3 py-1 text-small font-medium text-primary-soft-ink"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-small font-semibold text-primary-soft-ink"
                 >
+                  <Check aria-hidden className="size-3.5 shrink-0" />
                   {skill}
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
+
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-small font-semibold text-ink-2">Hva du gjorde</h3>
+          <p className="text-ink">{competence.whatWasDone}</p>
+        </div>
 
         {competence.suggestedGoals.length > 0 ? (
           <div className="flex flex-col gap-2">
@@ -185,7 +212,7 @@ function CompetenceResult({
             </h3>
             <ul aria-labelledby={goalsId} className="flex flex-col gap-2">
               {competence.suggestedGoals.map((goal) => (
-                <li key={goal.text} className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface-2 p-3">
+                <li key={goal.text} className="flex flex-col gap-1.5 rounded-md bg-surface-2 p-3">
                   <Badge tone="info" icon={<Lightbulb />} className="self-start">
                     Forslag
                   </Badge>
@@ -209,9 +236,14 @@ function CompetenceResult({
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
           <p className="text-caption text-ink-2">Laget {formatDate(competence.generatedAt)}</p>
-          <Button variant="secondary" size="sm" icon={<RotateCw />} loading={regenerating} onClick={onRegenerate}>
-            Lag på nytt
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="ghost" size="sm" icon={<Copy />} onClick={() => void copyText()}>
+              Kopier
+            </Button>
+            <Button variant="secondary" size="sm" icon={<RotateCw />} loading={regenerating} onClick={onRegenerate}>
+              Lag på nytt
+            </Button>
+          </div>
         </div>
       </div>
     </div>

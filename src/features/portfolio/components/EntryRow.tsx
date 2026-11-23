@@ -7,7 +7,7 @@ import { launchFlight, RADII } from '../photoFlight';
 import { isModifiedClick } from './EntryCard';
 import { EntryPhoto } from './EntryPhoto';
 import { SelectionMark } from './SelectionMark';
-import { SubjectTag } from './SubjectTag';
+import { SubjectLabel } from './SubjectLabel';
 
 export interface EntryRowProps {
   entry: PortfolioEntry;
@@ -39,11 +39,11 @@ export function EntryRow({ entry, subject, selecting, selected, blocked, onToggl
           <p className="min-w-0 flex-1 font-semibold text-ink">{entry.title}</p>
           {selecting ? <SelectionMark selected={selected} className="-mt-0.5 shrink-0" /> : null}
         </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <time dateTime={entry.date} className="text-small text-ink-2">
             {formatDayShort(entry.date)}
           </time>
-          {subject ? <SubjectTag subject={subject} /> : null}
+          {subject ? <SubjectLabel subject={subject} /> : null}
         </div>
         <p className="mt-0.5 line-clamp-2 text-small text-ink-2">{entry.note}</p>
       </div>

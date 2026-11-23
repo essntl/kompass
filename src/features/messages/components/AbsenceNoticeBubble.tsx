@@ -23,12 +23,13 @@ export function AbsenceNoticeBubble({
   const teachers = useMessagesStore((s) => s.teachers);
 
   const corners = cn('rounded-lg rounded-br-sm', joinedAbove && 'rounded-tr-sm');
+  // A form you sent, not a chat line: a white card with a red-tinted head.
 
   if (!record) {
     return (
       <div
         className={cn(
-          'max-w-[85%] bg-primary px-3.5 py-2 text-primary-ink whitespace-pre-wrap break-words',
+          'max-w-[85%] bg-primary px-4 py-2.5 text-primary-ink whitespace-pre-wrap break-words',
           corners,
         )}
       >
@@ -42,15 +43,18 @@ export function AbsenceNoticeBubble({
   return (
     <div
       className={cn(
-        'w-full max-w-[85%] overflow-hidden border border-line bg-surface desktop:max-w-sm',
+        'w-full max-w-[85%] overflow-hidden bg-surface shadow-1 desktop:max-w-sm',
+        'group-data-[variant=pane]/chat:shadow-none group-data-[variant=pane]/chat:ring-1 group-data-[variant=pane]/chat:ring-line',
         corners,
       )}
     >
-      <div className="flex items-center gap-2 border-b border-line bg-danger-soft px-3.5 py-2 text-danger-soft-ink">
-        <CalendarX aria-hidden className="size-4 shrink-0" />
+      <div className="flex items-center gap-2.5 bg-danger-soft px-4 py-2.5 text-danger-soft-ink">
+        <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-surface">
+          <CalendarX className="size-4" />
+        </span>
         <span className="text-small font-semibold">Fravær meldt</span>
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 px-3.5 py-3 text-small">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-4 py-3 text-small">
         <dt className="text-ink-2">Når</dt>
         <dd className="text-ink">{details.when}</dd>
         <dt className="text-ink-2">Gjelder</dt>
@@ -71,7 +75,7 @@ export function AbsenceNoticeBubble({
         <dd className="text-ink">{details.reason}</dd>
       </dl>
       {details.note ? (
-        <p className="border-t border-line px-3.5 py-2.5 text-small text-ink whitespace-pre-wrap break-words">
+        <p className="mx-4 mb-3 rounded-md bg-surface-2 px-3 py-2 text-small text-ink whitespace-pre-wrap break-words">
           {details.note}
         </p>
       ) : null}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Assessment, Grade, Subject } from '@shared/types';
 import { buildSeedAssessments } from '@/data/seed/assessments';
 import { SEED_SUBJECTS } from '@/data/seed/subjects';
-import { groupAssessments, groupByWeek, summarise, summariseSubjects } from './groups';
+import { groupAssessments, groupByWeek, summarise, summariseSubjects, summaryParts } from './groups';
 
 const now = new Date(2026, 10, 18, 10, 30); // Wednesday
 
@@ -51,21 +51,42 @@ describe('groupAssessments', () => {
     ]);
   });
 
-  it('summarises the next one, the next two weeks and the average', () => {
+  it('summarises the next one, this week and next week, and the average', () => {
     const summary = summarise(list, now);
     expect(summary.next?.id).toBe('soon');
-    // "handed-in" is done, so it does not count; "later" is 13 days away.
-    expect(summary.comingSoon).toBe(2);
+    // The same rows the list shows under "Denne uken": one to do, one already handed in.
+    // "later" is in week 49, so it is not part of the summary.
+    expect(summary.soonTodo.map((a) => a.id)).toEqual(['soon']);
+    expect(summary.soonDone.map((a) => a.id)).toEqual(['handed-in']);
+    const listed = groupByWeek(groupAssessments(list, now).upcoming, now)
+      .filter((w) => w.label === 'Denne uken' || w.label === 'Neste uke')
+      .flatMap((w) => w.items.map((a) => a.id));
+    expect([...summary.soonTodo, ...summary.soonDone].map((a) => a.id).sort()).toEqual(listed.sort());
     expect(summary.average).toBe(4);
     expect(summary.gradedCount).toBe(2);
     expect(summary.overdueCount).toBe(1);
+  });
+
+  it('folds the summary into one quiet line with the same counts as the list', () => {
+    const summary = summarise(list, now);
+    expect(summaryParts(summary)).toEqual([
+      { text: '1 prøve igjen', tone: 'neutral' },
+      { text: '1 levert', tone: 'done' },
+      { text: '1 ikke levert', tone: 'warning' },
+    ]);
+    const groups = groupAssessments(list, now);
+    expect(groups.overdue).toHaveLength(summary.overdueCount);
+    expect(summaryParts(summarise([], now))).toEqual([
+      { text: 'Ingenting igjen denne og neste uke', tone: 'neutral' },
+    ]);
   });
 
   it('copes with nothing at all', () => {
     expect(groupAssessments([], now)).toEqual({ overdue: [], upcoming: [], awaiting: [], assessed: [] });
     expect(summarise([], now)).toEqual({
       next: undefined,
-      comingSoon: 0,
+      soonTodo: [],
+      soonDone: [],
       average: null,
       gradedCount: 0,
       overdueCount: 0,

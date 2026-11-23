@@ -16,18 +16,19 @@ export function SettingsGroup({ title, footer, variant = 'form', className, chil
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className={cn('flex flex-col gap-2', className)}>
-      <h2 id={headingId} className="px-1 text-small font-semibold text-ink-2">
+      <h2 id={headingId} className="font-display text-heading font-semibold tracking-tight text-ink">
         {title}
       </h2>
       <div
         className={cn(
-          'rounded-lg border border-line bg-surface',
+          // Same surface as `Card`: borderless white with shadow-1, a hairline in dark.
+          'rounded-lg border border-(--card-edge) bg-surface shadow-1',
           variant === 'form' ? 'flex flex-col gap-5 p-4' : 'flex flex-col divide-y divide-line',
         )}
       >
         {children}
       </div>
-      {footer ? <p className="px-1 text-small text-ink-2">{footer}</p> : null}
+      {footer ? <p className="text-small text-ink-2">{footer}</p> : null}
     </section>
   );
 }

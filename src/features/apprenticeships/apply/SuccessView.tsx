@@ -33,7 +33,7 @@ export function SuccessView({ company }: SuccessViewProps) {
           <>
             <motion.span
               aria-hidden
-              className="absolute inset-0 rounded-full border-2 border-primary"
+              className="absolute inset-0 rounded-full border-2 border-hero-fill"
               initial={{ scale: 0.7, opacity: 0.6 }}
               animate={{ scale: 1.6, opacity: 0 }}
               transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.12 }}
@@ -63,7 +63,7 @@ export function SuccessView({ company }: SuccessViewProps) {
         ) : null}
         <motion.span
           aria-hidden
-          className="relative grid size-20 place-items-center rounded-full bg-primary text-primary-ink"
+          className="relative grid size-20 place-items-center rounded-full bg-hero-fill text-hero-ink"
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ scale: { type: 'spring', duration: 0.5, bounce: 0.45 }, opacity: tween.fast }}

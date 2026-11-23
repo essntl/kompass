@@ -41,6 +41,7 @@ import {
   ChipGroup,
   cn,
   Collapse,
+  CompassRose,
   ConfirmDialog,
   DemoBadge,
   EmptyState,
@@ -61,6 +62,7 @@ import {
   Stagger,
   StaggerItem,
   subjectColor,
+  SubjectIcon,
   Switch,
   TabPanel,
   Tabs,
@@ -122,6 +124,7 @@ export function UiGallery() {
       </Card>
 
       <FoundationsSection />
+      <BrandSection />
       <ButtonsSection />
       <CardsSection />
       <ChipsAndBadgesSection />
@@ -162,6 +165,7 @@ function FoundationsSection() {
         <Swatch className="bg-surface-2" name="surface-2" />
         <Swatch className="bg-primary" name="primary" />
         <Swatch className="bg-primary-soft" name="primary-soft" />
+        <Swatch className="bg-hero-fill" name="hero" />
         <Swatch className="bg-accent" name="accent" />
         <Swatch className="bg-accent-soft" name="accent-soft" />
         <Swatch className="bg-danger-soft" name="danger-soft" />
@@ -184,6 +188,61 @@ function FoundationsSection() {
             </div>
           );
         })}
+      </Demo>
+    </Section>
+  );
+}
+
+// ---------------------------------------------------------------- brand
+
+const GALLERY_SUBJECTS: Array<{ name: string; color: SubjectColor }> = [
+  { name: 'Produksjon og tjenester', color: 1 },
+  { name: 'Konstruksjon og styring', color: 2 },
+  { name: 'Norsk', color: 3 },
+  { name: 'Matematikk 1P-Y', color: 4 },
+  { name: 'Naturfag', color: 5 },
+  { name: 'Engelsk', color: 6 },
+  { name: 'Kroppsøving', color: 7 },
+  { name: 'Yrkesfaglig fordypning', color: 8 },
+];
+
+function BrandSection() {
+  return (
+    <Section title="Identitet">
+      <Demo label="SubjectIcon – soft (standard), med navnet i tekst">
+        <ul className="grid w-full grid-cols-1 gap-3 desktop:grid-cols-2">
+          {GALLERY_SUBJECTS.map((subject) => (
+            <li key={subject.name} className="flex items-center gap-3">
+              <SubjectIcon name={subject.name} color={subject.color} />
+              <span className="font-semibold text-ink">{subject.name}</span>
+            </li>
+          ))}
+        </ul>
+      </Demo>
+      <Demo label="SubjectIcon – størrelser sm / md / lg og variant solid">
+        <SubjectIcon name="Matematikk" color={4} size="sm" />
+        <SubjectIcon name="Matematikk" color={4} size="md" />
+        <SubjectIcon name="Matematikk" color={4} size="lg" />
+        <SubjectIcon name="Naturfag" color={5} size="sm" variant="solid" />
+        <SubjectIcon name="Naturfag" color={5} size="md" variant="solid" />
+        <SubjectIcon name="Naturfag" color={5} size="lg" variant="solid" />
+        <span className="text-small text-ink-2">Ukjent fag:</span>
+        <SubjectIcon name="Valgfag" color={7} />
+      </Demo>
+      <Demo label="CompassRose – stort og svakt bak heltekortet, maks én gang per skjerm">
+        <Card
+          tone="primary"
+          padding="lg"
+          className="relative isolate w-full overflow-hidden desktop:max-w-[420px]"
+        >
+          <CompassRose className="absolute -top-14 -right-14 -z-10 size-52 text-hero-ink opacity-12" />
+          <p className="text-small font-semibold opacity-90">Neste time</p>
+          <p className="mt-1 font-display text-hero font-bold tracking-tight">om 12 min</p>
+        </Card>
+        <div className="flex items-center gap-4">
+          <CompassRose className="size-24 text-ink" />
+          <CompassRose className="size-24 text-primary" />
+        </div>
       </Demo>
     </Section>
   );

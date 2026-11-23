@@ -50,10 +50,25 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
+  /*
+   * The mobile nav floats: inset 12px from the screen edges, and from the bottom by
+   * at least the home-indicator inset.
+   */
+  --nav-inset: 12px;
+  --nav-offset: max(var(--nav-inset), var(--safe-bottom));
+
   /* Space the shell takes at the bottom / left of the viewport. Pages use these. */
-  --shell-bottom: calc(var(--nav-height) + var(--safe-bottom));
+  --shell-bottom: calc(var(--nav-height) + var(--nav-offset));
   --shell-left: 0px;
   --gutter: 16px;
+
+  /*
+   * Card edge. In light, a resting card is a white surface with `shadow-1` on the
+   * tinted ground and needs no border. In dark, shadows do not read, so cards keep a
+   * hairline. Anything that sits on a white surface (sheets, dialogs) sets
+   * `data-surface="raised"` and its cards get the hairline back in both themes.
+   */
+  --card-edge: light-dark(transparent, var(--line));
 
   --z-sticky: 20;
   --z-nav: 30;
@@ -92,6 +107,10 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-surface='raised'] {
+    --card-edge: var(--line);
   }
 
   #root {

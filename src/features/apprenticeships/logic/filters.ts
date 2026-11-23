@@ -159,15 +159,22 @@ export function tradeOptions(listings: readonly Listing[], programmes: readonly 
   return facetOptions(scoped, 'trade');
 }
 
-/** Filters that narrow the list (search and sort are not counted). */
+/**
+ * Filters that narrow the list. Search and sort are not counted, and neither is
+ * `savedOnly`: that is the "Alle / Lagret" view, shown as tabs on the page itself.
+ */
 export function activeFilterCount(filters: ListingFilters): number {
   return (
     filters.programmes.length +
     filters.trades.length +
     filters.counties.length +
-    (filters.deadline === 'all' ? 0 : 1) +
-    (filters.savedOnly ? 1 : 0)
+    (filters.deadline === 'all' ? 0 : 1)
   );
+}
+
+/** How many saved listings still exist (a saved id can outlive its listing). */
+export function savedCount(listings: readonly Listing[], savedIds: readonly string[]): number {
+  return listings.filter((listing) => savedIds.includes(listing.id)).length;
 }
 
 export function hasActiveFilters(filters: ListingFilters): boolean {
@@ -176,8 +183,7 @@ export function hasActiveFilters(filters: ListingFilters): boolean {
 
 export type ActiveFilterChip =
   | { kind: 'programme' | 'trade' | 'county'; value: string; label: string }
-  | { kind: 'deadline'; value: DeadlineBucket; label: string }
-  | { kind: 'savedOnly'; value: 'true'; label: string };
+  | { kind: 'deadline'; value: DeadlineBucket; label: string };
 
 /** One removable chip per active filter, in the order the filter panel shows them. */
 export function activeFilterChips(filters: ListingFilters): ActiveFilterChip[] {
@@ -188,7 +194,6 @@ export function activeFilterChips(filters: ListingFilters): ActiveFilterChip[] {
     ...(filters.deadline === 'all'
       ? []
       : [{ kind: 'deadline' as const, value: filters.deadline, label: `Frist: ${DEADLINE_LABELS[filters.deadline].toLocaleLowerCase(LOCALE)}` }]),
-    ...(filters.savedOnly ? [{ kind: 'savedOnly' as const, value: 'true' as const, label: 'Kun lagrede' }] : []),
   ];
 }
 
@@ -209,8 +214,6 @@ export function removeFilterChip(
       return { ...filters, counties: filters.counties.filter((c) => c !== chip.value) };
     case 'deadline':
       return { ...filters, deadline: 'all' };
-    case 'savedOnly':
-      return { ...filters, savedOnly: false };
   }
 }
 

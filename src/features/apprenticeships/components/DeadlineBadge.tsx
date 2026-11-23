@@ -1,6 +1,6 @@
 import { CalendarClock, CalendarX, Hourglass } from 'lucide-react';
 import type { ISODate } from '@shared/types';
-import { Badge } from '@/components/ui';
+import { Badge, cn } from '@/components/ui';
 import { formatDayShort } from '@/lib/date';
 import { deadlineStatus } from '../logic/deadline';
 
@@ -13,8 +13,9 @@ export interface DeadlineBadgeProps {
 }
 
 /**
- * The deadline with its distance. Urgent (≤7 days) is amber with an hourglass, passed is
- * red with a crossed calendar – the icon and the wording carry it, not only the colour.
+ * The deadline with its distance. Urgent (≤7 days) is a yellow badge with an hourglass, passed
+ * is red with a crossed calendar, anything later is quiet text – the icon and the wording
+ * carry it, not only the colour.
  */
 export function DeadlineBadge({ deadline, withDate = true, now, className }: DeadlineBadgeProps) {
   const status = deadlineStatus(deadline, now);
@@ -25,22 +26,30 @@ export function DeadlineBadge({ deadline, withDate = true, now, className }: Dea
       </Badge>
     );
   }
-  const urgent = status.tone === 'urgent';
+  const text = (
+    <span className="nums">
+      {withDate ? (
+        <>
+          Frist <time dateTime={deadline}>{formatDayShort(deadline)}</time> · {status.relative}
+        </>
+      ) : (
+        <>Frist {status.relative}</>
+      )}
+    </span>
+  );
+  if (status.tone === 'urgent') {
+    return (
+      <Badge tone="accent" icon={<Hourglass />} className={className}>
+        <span className="sr-only">Snart: </span>
+        {text}
+      </Badge>
+    );
+  }
+  // A deadline that is not close stays plain text, so the urgent ones stand out.
   return (
-    <Badge
-      tone={urgent ? 'accent' : 'neutral'}
-      icon={urgent ? <Hourglass /> : <CalendarClock />}
-      className={className}
-    >
-      <span className="nums">
-        {withDate ? (
-          <>
-            Frist <time dateTime={deadline}>{formatDayShort(deadline)}</time> · {status.relative}
-          </>
-        ) : (
-          <>Frist {status.relative}</>
-        )}
-      </span>
-    </Badge>
+    <span className={cn('inline-flex items-center gap-1 text-small text-ink-2', className)}>
+      <CalendarClock aria-hidden className="size-3.5 shrink-0" />
+      {text}
+    </span>
   );
 }

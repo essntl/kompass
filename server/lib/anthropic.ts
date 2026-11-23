@@ -4,7 +4,8 @@
  * Model notes (Claude Haiku 5.5): thinking is adaptive and on by default, so responses
  * can start with `thinking` blocks – always read content blocks by type. `effort` is the
  * lever for speed; these are short, latency-sensitive calls, so they run at `low` (the
- * info answer at `medium`, where following the "always recommend sources" rule matters).
+ * info answer too: the "always recommend sources" rule still holds there, and the server
+ * falls back to a keyword match if the model ever skips the tool).
  * Thinking counts toward `max_tokens`, so the caps below leave room for it. Sampling
  * parameters (`temperature` etc.) and assistant prefill are rejected by this model, and
  * there is no server-side refusal fallback: a `refusal` stop reason is handled here.
@@ -37,7 +38,8 @@ interface RouteSettings {
 /** Tweak speed/quality per feature here. */
 export const AI_SETTINGS = {
   absenceDetect: { maxTokens: 2000, effort: 'low' },
-  info: { maxTokens: 3000, effort: 'medium' },
+  // A short answer the student waits for: `low` keeps the thinking before the first word short.
+  info: { maxTokens: 3000, effort: 'low' },
   portfolioDescribe: { maxTokens: 3000, effort: 'low' },
   applicationText: { maxTokens: 2500, effort: 'low' },
   // Reading a whole week from a PDF grid: room for ~80 lessons of JSON plus thinking.

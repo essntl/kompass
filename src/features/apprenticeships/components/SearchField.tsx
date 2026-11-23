@@ -63,7 +63,9 @@ export function SearchField({ value, onCommit, className }: SearchFieldProps) {
     >
       <Input
         ref={inputRef}
-        label="Søk"
+        // The search icon and the placeholder say what the field is; the name stays for
+        // screen readers (the form is also a "search" landmark).
+        aria-label="Søk etter lærlingplass"
         type="search"
         value={draft}
         onChange={(event) => change(event.target.value)}

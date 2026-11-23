@@ -119,12 +119,13 @@ export function EntryFormSheet({ open, onOpenChange, entry, onSaved }: EntryForm
       description={entry ? undefined : 'Vis fram noe du har laget, og skriv kort om hvordan det gikk.'}
       dismissible={!saving}
       footer={
+        // The main action gets the room; "Avbryt" only what its label needs.
         <div className="flex gap-2">
-          <Button variant="secondary" fullWidth disabled={saving} onClick={() => onOpenChange(false)}>
+          <Button variant="secondary" className="shrink-0" disabled={saving} onClick={() => onOpenChange(false)}>
             Avbryt
           </Button>
-          <Button type="submit" form={formId} fullWidth loading={saving}>
-            {entry ? 'Lagre' : 'Legg til oppføring'}
+          <Button type="submit" form={formId} fullWidth className="min-w-0 flex-1" loading={saving}>
+            {entry ? 'Lagre endringene' : 'Lagre'}
           </Button>
         </div>
       }

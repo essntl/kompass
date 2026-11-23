@@ -1,5 +1,5 @@
 import type { Assessment, Subject } from '@shared/types';
-import { ClipboardCheck, Info, TriangleAlert } from 'lucide-react';
+import { ClipboardCheck, Info } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -14,14 +14,14 @@ import {
   Tabs,
   useIsDesktop,
 } from '@/components/ui';
-import { AssessedCard } from './components/AssessedCard';
+import { AssessedRow } from './components/AssessedRow';
 import { NextAssessmentCard } from './components/NextAssessmentCard';
-import { StatTile } from './components/StatTile';
+import { RowGroup } from './components/RowGroup';
 import { SubjectCard } from './components/SubjectCard';
-import { UpcomingCard } from './components/UpcomingCard';
+import { SummaryStrip } from './components/SummaryStrip';
+import { UpcomingRow } from './components/UpcomingRow';
 import { formatAverage, UNOFFICIAL_AVERAGE_NOTE } from './logic/averages';
-import { groupByWeek, subjectOrUnknown, SUMMARY_HORIZON_DAYS } from './logic/groups';
-import { formatAssessmentCount } from './logic/labels';
+import { groupByWeek, subjectOrUnknown } from './logic/groups';
 import { useAssessmentOverview } from './useAssessmentOverview';
 
 export type OverviewTab = 'kommende' | 'vurdert' | 'fag';
@@ -44,43 +44,17 @@ export function AssessmentsPage() {
   const { now, subjects, groups, summary, bySubject } = useAssessmentOverview();
   const subjectOf = (a: Assessment) => subjectOrUnknown(subjects, a.subjectId);
 
-  const comingSoonText = `kommer de neste ${SUMMARY_HORIZON_DAYS} dagene`;
-
   return (
     <Page width="wide">
-      <PageHeader title="Vurderinger" subtitle="Prøver, innleveringer og tilbakemeldinger fra lærerne dine." />
+      <PageHeader title="Vurderinger" subtitle="Prøver, innleveringer og tilbakemeldinger fra lærerne." />
 
-      <div className="grid grid-cols-2 gap-3 desktop:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] desktop:gap-4">
+      <div className="flex flex-col gap-3">
         <NextAssessmentCard
           assessment={summary.next}
           subject={summary.next ? subjectOf(summary.next) : undefined}
           now={now}
-          className="col-span-2 desktop:col-span-1"
         />
-        <StatTile
-          label="Neste to uker"
-          value={String(summary.comingSoon)}
-          valueLabel={`${formatAssessmentCount(summary.comingSoon)} ${comingSoonText}`}
-          note={
-            <>
-              <span aria-hidden>{summary.comingSoon === 1 ? 'vurdering kommer' : 'vurderinger kommer'}</span>
-              {summary.overdueCount > 0 ? (
-                <span className="mt-1 flex items-start gap-1 font-semibold text-danger-soft-ink">
-                  <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                  {summary.overdueCount === 1
-                    ? '1 innlevering er ikke levert'
-                    : `${summary.overdueCount} innleveringer er ikke levert`}
-                </span>
-              ) : null}
-            </>
-          }
-        />
-        <StatTile
-          label="Snitt så langt"
-          value={summary.average === null ? '–' : formatAverage(summary.average)}
-          valueLabel={summary.average === null ? 'Ingen karakterer ennå' : undefined}
-          note={summary.average === null ? 'Ingen karakterer ennå' : UNOFFICIAL_AVERAGE_NOTE}
-        />
+        <SummaryStrip summary={summary} />
       </div>
 
       <div className="flex flex-col gap-5">
@@ -112,13 +86,13 @@ export function AssessmentsPage() {
               />
             </Card>
           ) : (
-            <Stagger as="ul" aria-label="Vurdert" className="grid grid-cols-1 gap-3 desktop:grid-cols-2">
+            <RowGroup label="Vurdert">
               {groups.assessed.map((a) => (
-                <StaggerItem as="li" key={a.id}>
-                  <AssessedCard assessment={a} subject={subjectOf(a)} />
-                </StaggerItem>
+                <li key={a.id}>
+                  <AssessedRow assessment={a} subject={subjectOf(a)} />
+                </li>
               ))}
-            </Stagger>
+            </RowGroup>
           )}
         </TabPanel>
 
@@ -134,10 +108,18 @@ export function AssessmentsPage() {
             </Card>
           ) : (
             <div className="flex flex-col gap-4">
-              <p className="flex items-start gap-2 text-small text-ink-2">
-                <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-                {UNOFFICIAL_AVERAGE_NOTE}
-              </p>
+              <Card className="flex flex-col gap-1.5">
+                <p className="flex items-baseline justify-between gap-3">
+                  <span className="text-small text-ink-2">Snitt i alle fag så langt</span>
+                  <span className="nums font-display text-title font-semibold tracking-tight text-ink">
+                    {summary.average === null ? '–' : formatAverage(summary.average)}
+                  </span>
+                </p>
+                <p className="flex items-start gap-2 text-small text-ink-2">
+                  <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  {summary.average === null ? 'Ingen karakterer ennå.' : UNOFFICIAL_AVERAGE_NOTE}
+                </p>
+              </Card>
               <Stagger as="ul" aria-label="Fag" className="grid grid-cols-1 gap-3 desktop:grid-cols-2">
                 {bySubject.map((s) => (
                   <StaggerItem as="li" key={s.subject.id}>
@@ -168,13 +150,13 @@ function UpcomingPanel({
   const nothingAhead = groups.overdue.length === 0 && groups.upcoming.length === 0;
 
   const list = (items: Assessment[], label: string): ReactNode => (
-    <ul aria-label={label} className="grid grid-cols-1 gap-3 desktop:grid-cols-2">
+    <RowGroup label={label}>
       {items.map((a) => (
         <li key={a.id}>
-          <UpcomingCard assessment={a} subject={subjectOf(a)} now={now} />
+          <UpcomingRow assessment={a} subject={subjectOf(a)} now={now} />
         </li>
       ))}
-    </ul>
+    </RowGroup>
   );
 
   return (

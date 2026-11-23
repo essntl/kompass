@@ -3,6 +3,7 @@ import type { Assessment } from '@shared/types';
 import {
   daysLeftLabel,
   formatAssessmentCount,
+  formatKindBreakdown,
   GRADE_DESCRIPTIONS,
   gradeLabel,
   KIND_LABELS,
@@ -62,5 +63,15 @@ describe('assessment labels', () => {
     expect(formatAssessmentCount(1)).toBe('1 vurdering');
     expect(formatAssessmentCount(0)).toBe('0 vurderinger');
     expect(formatAssessmentCount(3)).toBe('3 vurderinger');
+  });
+
+  it('counts by kind in words that match the list', () => {
+    const handIn = { ...base, kind: 'innlevering' as const };
+    expect(formatKindBreakdown([])).toBe('');
+    expect(formatKindBreakdown([handIn])).toBe('1 innlevering');
+    expect(formatKindBreakdown([handIn, base])).toBe('1 prøve og 1 innlevering');
+    expect(
+      formatKindBreakdown([base, base, { ...base, kind: 'fagsamtale' }, handIn, handIn]),
+    ).toBe('2 prøver, 2 innleveringer og 1 fagsamtale');
   });
 });

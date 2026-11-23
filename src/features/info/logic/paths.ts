@@ -19,6 +19,18 @@ export function pathTo(nodes: PathNode[], target: PathNodeId | null | undefined)
   return path;
 }
 
+/**
+ * Highlighted on arrival: the usual way on a vocational programme, Vg1 → Vg2 → læretid →
+ * fagbrev. It is the same model for every yrkesfag programme in the map.
+ */
+export const USUAL_TARGET: PathNodeId = 'fagbrev';
+
+/** The map step for the school year in the settings ("Vg1", "vg2"), or null for anything else. */
+export function nodeForYear(year: string | null | undefined): PathNodeId | null {
+  const match = /^\s*vg\s*([12])\s*$/i.exec(year ?? '');
+  return match ? (`vg${match[1]}` as PathNodeId) : null;
+}
+
 /** Edges along `path`, in walking order. Missing edges are skipped. */
 export function edgesOnPath(edges: PathEdge[], path: PathNodeId[]): PathEdge[] {
   const keys = new Set(edges.map(edgeKey));

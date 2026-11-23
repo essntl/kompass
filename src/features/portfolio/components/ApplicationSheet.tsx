@@ -166,10 +166,10 @@ export function ApplicationSheet({ open, onOpenChange, entries, onChooseOthers }
           </div>
         ) : (
           <div className="flex gap-2">
-            <Button variant="secondary" fullWidth icon={<RotateCw />} onClick={() => void regenerate()}>
+            <Button variant="secondary" className="shrink-0" icon={<RotateCw />} onClick={() => void regenerate()}>
               Lag på nytt
             </Button>
-            <Button fullWidth icon={<Copy />} disabled={!text} onClick={() => void onCopy()}>
+            <Button fullWidth className="min-w-0 flex-1" icon={<Copy />} disabled={!text} onClick={() => void onCopy()}>
               Kopier
             </Button>
           </div>

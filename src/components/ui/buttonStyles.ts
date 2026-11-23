@@ -15,6 +15,10 @@ const BASE =
   'relative inline-flex items-center justify-center font-semibold whitespace-nowrap ' +
   'disabled:pointer-events-none aria-disabled:pointer-events-none';
 
+/*
+ * Every button is a pill (identity v2, §12 rule 4). Secondary keeps a hairline so it
+ * still reads as a control on a white card; the others are fills.
+ */
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-ink hover:bg-primary-hover',
   secondary: 'border border-line-strong bg-surface text-ink hover:bg-surface-hover',
@@ -25,9 +29,9 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 /* sm is 36px tall but keeps a 44px hit area through `hit-44`. */
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'hit-44 h-9 rounded-md px-3 text-small [&_svg]:size-4',
-  md: 'h-11 rounded-md px-4 text-body [&_svg]:size-5',
-  lg: 'h-13 rounded-md px-5 text-body [&_svg]:size-5',
+  sm: 'hit-44 h-9 rounded-full px-3.5 text-small [&_svg]:size-4',
+  md: 'h-11 rounded-full px-5 text-body [&_svg]:size-5',
+  lg: 'h-13 rounded-full px-6 text-body [&_svg]:size-5',
 };
 
 const ICON_SIZES: Record<ButtonSize, string> = {

@@ -55,8 +55,10 @@ export function ConversationTurn({ turn, isLast, onRetry, questionRef }: Convers
       </div>
 
       <article aria-busy={typing || undefined} aria-label="Svar fra Kompass" className="relative flex flex-col gap-3">
-        <div className="flex min-h-6 items-center gap-2 text-small font-semibold text-ink-2">
-          <Sparkles aria-hidden className="size-4 text-primary" />
+        <div className="flex min-h-6 items-center gap-2 text-small font-semibold text-ink">
+          <span aria-hidden className="grid size-6 place-items-center rounded-full bg-primary-soft text-primary-soft-ink">
+            <Sparkles className="size-3.5" />
+          </span>
           <span>Kompass</span>
           {turn.status === 'done' && turn.mock ? <DemoBadge /> : null}
         </div>
@@ -105,7 +107,7 @@ export function ConversationTurn({ turn, isLast, onRetry, questionRef }: Convers
         ) : null}
 
         {turn.status === 'error' ? (
-          <div className="rounded-lg border border-line bg-surface">
+          <div className="rounded-lg bg-surface-2">
             <ErrorState
               size="compact"
               title="Fikk ikke svar"
@@ -116,9 +118,9 @@ export function ConversationTurn({ turn, isLast, onRetry, questionRef }: Convers
         ) : null}
 
         {sources.length ? (
-          <div className="mt-1 flex flex-col gap-2">
+          <div className="mt-2 flex flex-col gap-2">
             <p className="text-small font-semibold text-ink-2">Les mer hos kildene</p>
-            <Stagger as="ul" className="grid grid-cols-1 gap-2" aria-label="Kilder til svaret">
+            <Stagger as="ul" className="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label="Kilder til svaret">
               {sources.map((source) => {
                 const curated = getInfoSource(source.sourceId);
                 return (
@@ -128,6 +130,7 @@ export function ConversationTurn({ turn, isLast, onRetry, questionRef }: Convers
                       url={source.url}
                       publisher={curated?.publisher}
                       why={source.why}
+                      tone="sunken"
                     />
                   </StaggerItem>
                 );

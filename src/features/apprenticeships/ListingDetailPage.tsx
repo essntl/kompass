@@ -78,7 +78,7 @@ function ListingDetail({ listing }: { listing: Listing }) {
 
   return (
     <Page width="wide">
-      <PageHeader title={listing.title} subtitle={listing.company} back="/laerlingplass" />
+      <PageHeader title={listing.title} back="/laerlingplass" />
 
       <div className="grid grid-cols-1 gap-6 desktop:grid-cols-[minmax(0,1fr)_320px] desktop:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
@@ -162,10 +162,16 @@ function ListingDetail({ listing }: { listing: Listing }) {
 
       {!isDesktop ? (
         <>
-          {/* Keeps the last section clear of the sticky bar. */}
-          <div aria-hidden className="h-20" />
-          <div className="fixed inset-x-0 bottom-(--shell-bottom) z-20 border-t border-line bg-surface py-3 pr-[max(var(--gutter),var(--safe-right))] pl-[max(var(--gutter),var(--safe-left))]">
-            {actions('bar')}
+          {/*
+            The route hides the bottom nav (`handle.hideBottomNav`), so the action bar takes the
+            nav's place: same height, same insets, above the home indicator. This spacer keeps
+            the last section clear of it (with the page's own 32px bottom padding).
+          */}
+          <div aria-hidden className="h-[calc(var(--nav-height)+var(--nav-offset))] shrink-0" />
+          <div className="fixed inset-x-0 bottom-(--nav-offset) z-(--z-sticky) pr-[max(var(--nav-inset),var(--safe-right))] pl-[max(var(--nav-inset),var(--safe-left))]">
+            <div className="mx-auto max-w-(--content-max) rounded-full bg-surface p-1.5 shadow-2" data-surface="raised">
+              {actions('bar')}
+            </div>
           </div>
         </>
       ) : null}
@@ -186,12 +192,12 @@ function ListingDetail({ listing }: { listing: Listing }) {
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
     <div className="flex items-start gap-3">
-      <span aria-hidden className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-sm bg-surface-2 text-ink-2 [&_svg]:size-4">
+      <span aria-hidden className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-sm bg-surface-2 text-ink-2 [&_svg]:size-4">
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className="text-caption font-semibold tracking-wide text-ink-2 uppercase">{label}</dt>
-        <dd className="mt-0.5 text-body text-ink">{children}</dd>
+        <dt className="text-small text-ink-2">{label}</dt>
+        <dd className="text-body font-medium text-ink">{children}</dd>
       </div>
     </div>
   );
