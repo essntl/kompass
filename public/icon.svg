@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <title>Kompass</title>
-  <rect width="512" height="512" rx="120" fill="#08806a"/>
-  <circle cx="256" cy="256" r="156" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="22"/>
+  <rect width="512" height="512" rx="112" fill="#087a65"/>
   <g transform="rotate(38 256 256)">
-    <path d="M256 92 320 256H192Z" fill="#ffc233"/>
-    <path d="M256 420 192 256h128Z" fill="#fff"/>
+    <path d="M256 76 326 256H186Z" fill="#f5b31d"/>
+    <path d="M256 436 186 256h140Z" fill="#fff"/>
   </g>
-  <circle cx="256" cy="256" r="24" fill="#08806a"/>
+  <circle cx="256" cy="256" r="22" fill="#087a65"/>
 </svg>

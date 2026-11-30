@@ -9,7 +9,8 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
-import { Card, CompassRose } from '@/components/ui';
+import type { ReactNode } from 'react';
+import { Card } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { formatCountdown, formatDuration, formatTime } from '@/lib/date';
 import { formatDistance, transitLegs, tripMinutes } from '../lib/format';
@@ -29,6 +30,8 @@ export interface TripHeroProps {
   tone?: 'primary' | 'default';
   /** Small context line above the answer, e.g. "I dag · til skolen". */
   context?: string;
+  /** Renders without its own card, for use as the top of a larger card. */
+  bare?: boolean;
 }
 
 const LEAVE_LABEL: Record<TripPurpose, string> = {
@@ -37,9 +40,7 @@ const LEAVE_LABEL: Record<TripPurpose, string> = {
   home: 'Dra hjem kl.',
 };
 
-/**
- * The hero font size (`--text-hero`). The hero colours are `hero-fill` and `hero-ink`.
- */
+/** The one big number of the page (`--text-hero`). */
 const HERO_SIZE = 'text-hero';
 
 type StateTone ='good' | 'heads-up' | 'bad' | 'quiet';
@@ -68,18 +69,15 @@ function tripState(fit: TripFit, purpose: TripPurpose, gone: boolean): TripState
   }
 }
 
-/** State pill colours: on the emerald hero they stay tonal, on a white card they use status tokens. */
-const STATE_ON_PRIMARY: Record<StateTone, string> = {
-  good: 'bg-hero-ink text-hero-fill',
-  'heads-up': 'bg-accent text-accent-ink',
-  bad: 'bg-danger-soft text-danger-soft-ink',
-  quiet: 'bg-hero-ink/15 text-hero-ink',
-};
-const STATE_ON_SURFACE: Record<StateTone, string> = {
-  good: 'bg-success-soft text-success-soft-ink',
-  'heads-up': 'bg-accent-soft text-accent-soft-ink',
-  bad: 'bg-danger-soft text-danger-soft-ink',
-  quiet: 'bg-surface-2 text-ink-2',
+/*
+ * State as text plus icon (identity v3). Only "tight" and "late" get a tinted block,
+ * because they are the warnings; "good" is green text, "quiet" is grey text.
+ */
+const STATE_STYLE: Record<StateTone, string> = {
+  good: 'text-success-soft-ink',
+  'heads-up': 'rounded-sm bg-accent-soft px-2 text-accent-soft-ink',
+  bad: 'rounded-sm bg-danger-soft px-2 text-danger-soft-ink',
+  quiet: 'text-ink-2',
 };
 
 function arrivalLine(props: TripHeroProps): string {
@@ -93,38 +91,40 @@ function arrivalLine(props: TripHeroProps): string {
   return `Du er fremme ${arrive} – ${Math.abs(minutes)} min etter at ${what} har startet`;
 }
 
-/** The answer to "when do I leave?": one big time in the display font, the state beside it. */
+/** The answer to "when do I leave?": one big time, the state as text and icon above it. */
 export function TripHero(props: TripHeroProps) {
-  const { pattern, purpose, warning, now, fit, context, tone = 'primary' } = props;
+  const { pattern, purpose, warning, now, fit, context, tone = 'primary', bare = false } = props;
   const primary = tone === 'primary';
   const leavesIn = now ? Date.parse(pattern.startTime) - now.getTime() : null;
   const gone = leavesIn !== null && leavesIn < -60_000;
   const legs = transitLegs(pattern);
   const state = tripState(fit, purpose, gone);
-  const quiet = primary ? 'text-hero-ink/85' : 'text-ink-2';
+  const quiet = 'text-ink-2';
   const countdown =
     leavesIn !== null && !gone ? (leavesIn < 60_000 ? 'Gå nå' : `Gå ${formatCountdown(leavesIn)}`) : null;
 
   return (
-    <Card tone={primary ? 'primary' : 'default'} padding="lg" className="relative overflow-hidden">
-      {primary ? (
-        <CompassRose className="absolute -top-10 -right-12 size-52 text-hero-ink opacity-10" />
-      ) : null}
-      <div className="relative">
+    <Wrapper bare={bare}>
+      <div>
         {context || state || countdown ? (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
             {state ? (
               <span
                 className={cn(
-                  'inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-small font-semibold',
-                  (primary ? STATE_ON_PRIMARY : STATE_ON_SURFACE)[state.tone],
+                  'inline-flex h-6 items-center gap-1.5 text-small font-semibold',
+                  STATE_STYLE[state.tone],
                 )}
               >
                 <state.icon aria-hidden className="size-4 shrink-0" />
                 {state.label}
               </span>
             ) : null}
-            {countdown ? <span className="text-small font-semibold tabular-nums">{countdown}</span> : null}
+            {countdown ? (
+              <span className="text-small font-semibold text-primary tabular-nums">
+                {state ? <span aria-hidden className="text-ink-3">· </span> : null}
+                {countdown}
+              </span>
+            ) : null}
             {context ? (
               <span className={cn('text-small', quiet)}>
                 {countdown ? <span aria-hidden>· </span> : null}
@@ -134,13 +134,13 @@ export function TripHero(props: TripHeroProps) {
           </div>
         ) : null}
 
-        <p className="mt-3 font-display tracking-tight">
-          <span className={cn('block text-heading font-semibold', primary ? 'text-hero-ink' : 'text-ink')}>
+        <p className="mt-3 tracking-tight">
+          <span className="block text-small font-semibold tracking-normal text-ink-2">
             {LEAVE_LABEL[purpose]}
           </span>
           <span
             className={cn(
-              'block font-semibold tabular-nums',
+              'block font-bold text-ink tabular-nums',
               primary ? HERO_SIZE : 'text-display',
               gone && 'line-through decoration-2 opacity-70',
             )}
@@ -148,7 +148,7 @@ export function TripHero(props: TripHeroProps) {
             {formatTime(pattern.startTime)}
           </span>
         </p>
-        <p className={cn('mt-1 text-body', primary ? 'text-hero-ink' : 'text-ink')}>
+        <p className="mt-1 text-body text-ink">
           <span className="tabular-nums">{arrivalLine(props)}</span>
         </p>
 
@@ -175,13 +175,17 @@ export function TripHero(props: TripHeroProps) {
         {warning ? (
           <p
             role={fit === 'late' ? 'alert' : undefined}
-            className="mt-4 flex items-start gap-2 rounded-md bg-accent-soft px-3 py-2.5 text-small font-medium text-accent-soft-ink"
+            className="mt-4 flex items-start gap-2 rounded-md bg-accent-soft p-3 text-small font-medium text-accent-soft-ink"
           >
             <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>{warning}</span>
           </p>
         ) : null}
       </div>
-    </Card>
+    </Wrapper>
   );
+}
+
+function Wrapper({ bare, children }: { bare: boolean; children: ReactNode }) {
+  return bare ? <div className="p-5">{children}</div> : <Card padding="lg">{children}</Card>;
 }

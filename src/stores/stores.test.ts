@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SEED_SAVED_LISTING_IDS } from '@/data/seed/listings';
+import { SEED_LISTING_COUNT, SEED_SAVED_LISTING_IDS } from '@/data/seed/listings';
 import { SEED_UNREAD_THREAD_ID, threadIdFor } from '@/data/seed/messages';
 import { TEACHER_IDS } from '@/data/seed/teachers';
 import { addDaysISO, startOfWeekISO, todayISO } from '@/lib/date';
@@ -36,7 +36,7 @@ describe('seeded stores', () => {
     expect(messages().teachers).toHaveLength(5);
     expect(countUnread(messages().messages)).toBe(1);
     expect(portfolio().entries).toHaveLength(5);
-    expect(apprenticeships().listings).toHaveLength(20);
+    expect(apprenticeships().listings).toHaveLength(SEED_LISTING_COUNT);
     expect(apprenticeships().savedIds).toEqual(SEED_SAVED_LISTING_IDS);
   });
 });

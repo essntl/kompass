@@ -75,3 +75,22 @@ describe('isTripGone', () => {
     expect(isTripGone(trip('home', null, local(14, 0)), at(18, 0))).toBe(false);
   });
 });
+
+describe('isTripGone for the trip home', () => {
+  const later = (minutes: number) => ({
+    ...home.pattern!,
+    id: `later-${minutes}`,
+    startTime: new Date(at(14, 5).getTime() + minutes * 60_000).toISOString(),
+  });
+
+  it('stays ahead while one of its departures has not left', () => {
+    const withMore = { ...home, alternatives: [later(10), later(20)] };
+    expect(isTripGone(withMore, at(14, 20))).toBe(false);
+    expect(isTripGone(withMore, at(14, 27))).toBe(true);
+  });
+
+  it('does not count a cancelled departure as one to take', () => {
+    const cancelledLater = { ...home, alternatives: [{ ...later(10), cancelled: true }] };
+    expect(isTripGone(cancelledLater, at(14, 10))).toBe(true);
+  });
+});

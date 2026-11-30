@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { daysUntil, isWeekend, minutesBetween, parseLocal, startOfWeekISO, weekDays } from '@/lib/date';
 import { classesOn, firstClassOn, lastClassOn, nextClass } from '@/lib/timetable';
-import { buildSeedListings, SEED_SAVED_LISTING_IDS } from './listings';
+import { programmeOfTrade, tradesFor } from '@shared/programmes';
+import { buildSeedListings, listingPlace, SEED_LISTING_COUNT, SEED_SAVED_LISTING_IDS } from './listings';
 import { buildSeedMessages, schoolDaysAgo, SEED_UNREAD_THREAD_ID } from './messages';
 import { SEED_PLACEMENT } from './places';
 import { buildSeedPortfolio } from './portfolio';
@@ -221,23 +222,61 @@ describe('seed portfolio', () => {
 describe('seed listings', () => {
   const listings = buildSeedListings(NOW);
 
-  it('has twenty listings with unique ids and companies', () => {
-    expect(listings).toHaveLength(20);
-    expect(new Set(listings.map((l) => l.id)).size).toBe(20);
-    expect(new Set(listings.map((l) => l.company)).size).toBe(20);
+  it('has the seed listings with unique ids and companies, the original twenty kept', () => {
+    expect(listings).toHaveLength(SEED_LISTING_COUNT);
+    expect(SEED_LISTING_COUNT).toBeGreaterThanOrEqual(35);
+    expect(new Set(listings.map((l) => l.id)).size).toBe(SEED_LISTING_COUNT);
+    expect(new Set(listings.map((l) => l.company)).size).toBe(SEED_LISTING_COUNT);
+    // Saved listings and applications reference these ids.
+    const ids = listings.map((l) => l.id);
+    for (const id of ['l-granbru', 'l-tellverk', 'l-dypvik', 'l-sloyfe', 'l-lysloypa']) {
+      expect(ids).toContain(id);
+    }
   });
 
-  it('spreads the deadlines from 3 to 75 days ahead, one of them within a week', () => {
+  it('spreads the open deadlines from 3 to 75 days ahead, one within a week and one passed', () => {
     const days = listings.map((l) => daysUntil(l.deadline, NOW));
-    expect(Math.min(...days)).toBe(3);
-    expect(Math.max(...days)).toBe(75);
-    expect(days.filter((d) => d <= 7)).toHaveLength(1);
-    expect(new Set(days).size).toBe(20);
+    const open = days.filter((d) => d >= 0);
+    expect(Math.min(...open)).toBe(3);
+    expect(Math.max(...open)).toBe(75);
+    expect(open.filter((d) => d <= 7)).toHaveLength(1);
+    expect(days.filter((d) => d < 0)).toHaveLength(1);
+    expect(new Set(days).size).toBe(SEED_LISTING_COUNT);
+  });
+
+  it('uses catalogue trades with the programme they belong to', () => {
+    for (const listing of listings) {
+      expect(programmeOfTrade(listing.trade)?.name, listing.trade).toBe(listing.programme);
+    }
+  });
+
+  it('gives every listing a real place, most of them in Oslo and Akershus', () => {
+    for (const listing of listings) {
+      const place = listingPlace(listing.id);
+      expect(place, listing.id).toBeDefined();
+      // Mainland Norway.
+      expect(place!.lat).toBeGreaterThan(57.9);
+      expect(place!.lat).toBeLessThan(71.2);
+      expect(place!.lon).toBeGreaterThan(4.5);
+      expect(place!.lon).toBeLessThan(31.2);
+    }
+    const osloArea = listings.filter((l) => l.county === 'Oslo' || l.county === 'Akershus');
+    expect(osloArea.length).toBeGreaterThanOrEqual(25);
+  });
+
+  it('has several realistic hits for at least five programmes', () => {
+    const perProgramme = new Map<string, number>();
+    for (const l of listings) perProgramme.set(l.programme, (perProgramme.get(l.programme) ?? 0) + 1);
+    expect([...perProgramme.values()].filter((n) => n >= 3).length).toBeGreaterThanOrEqual(6);
+    // The demo student's own Vg2 area has hits near home.
+    const industri = listings.filter((l) => tradesFor('tp', 'tp-industriteknologi').includes(l.trade));
+    expect(industri.filter((l) => l.county === 'Oslo' || l.county === 'Akershus').length).toBeGreaterThanOrEqual(3);
   });
 
   it('keeps the other dates consistent', () => {
     for (const listing of listings) {
       expect(daysUntil(listing.postedAt, NOW)).toBeLessThan(0);
+      expect(listing.postedAt < listing.deadline).toBe(true);
       expect(listing.startDate > listing.deadline).toBe(true);
       expect(parseLocal(listing.startDate).getMonth()).toBe(7);
       expect(listing.startDate.startsWith('2027-08')).toBe(true);
@@ -263,10 +302,8 @@ describe('seed listings', () => {
   it('leans towards technology and industry trades and the Oslo area', () => {
     const tif = listings.filter((l) => l.programme === 'Teknologi- og industrifag');
     expect(tif.length).toBeGreaterThanOrEqual(12);
-    expect(new Set(listings.map((l) => l.programme)).size).toBeGreaterThanOrEqual(4);
-    expect(new Set(listings.map((l) => l.trade)).size).toBeGreaterThanOrEqual(12);
-    const osloArea = listings.filter((l) => l.county === 'Oslo' || l.county === 'Akershus');
-    expect(osloArea.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(listings.map((l) => l.programme)).size).toBeGreaterThanOrEqual(7);
+    expect(new Set(listings.map((l) => l.trade)).size).toBeGreaterThanOrEqual(25);
     expect(new Set(listings.map((l) => l.county)).size).toBeGreaterThanOrEqual(8);
   });
 

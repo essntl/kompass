@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { TripsRequest } from '@shared/api';
 import type { CalendarEvent, Place, TripPattern } from '@shared/types';
-import { SEED_HOME, SEED_PLACEMENT, SEED_SCHOOL } from '@/data/seed/places';
+import { SEED_HOME, SEED_PAPPA, SEED_PLACEMENT, SEED_SCHOOL } from '@/data/seed/places';
 import { buildSeedClasses } from '@/data/seed/timetable';
 import { formatTime, parseLocal } from '@/lib/date';
 import { distanceMetres, hasAnyRoute, planDay, samePlace, tripsInOrder, tripsNeeded, type FetchTrips } from './planDay';
@@ -100,6 +100,13 @@ describe('tripsNeeded', () => {
 
   it('returns nothing without classes', () => {
     expect(tripsNeeded([], SEED_HOME, SEED_SCHOOL)).toEqual([]);
+  });
+
+  it('needs no trip home when the day ends where the last class is', () => {
+    const needs = tripsNeeded([cls('a', `${DAY}T08:15`, `${DAY}T09:00`)], SEED_HOME, SEED_SCHOOL, {
+      endPlace: SEED_SCHOOL,
+    });
+    expect(needs.map((n) => n.purpose)).toEqual(['to_school']);
   });
 });
 
@@ -242,6 +249,82 @@ describe('planDay', () => {
     expect(plan.home).toMatchObject({ pattern: null, fit: 'none' });
     expect(plan.home?.warning).toBeTruthy();
     expect(hasAnyRoute(plan)).toBe(false);
+  });
+
+  it('asks for cancelled trips home and lists the next departures after the leader', async () => {
+    const { fetchTrips, calls } = fakeEntur({ every: 10, offset: 2, duration: 20, count: 6 });
+    const plan = await planDay({ ...base, date: DAY, events: [cls('a', `${DAY}T08:15`, `${DAY}T14:25`)], fetchTrips });
+    const homeCall = calls.find((c) => !c.arriveBy)!;
+    expect(homeCall.includeCancelled).toBe(true);
+    expect(homeCall.live).toBe(false);
+    expect(formatTime(plan.home!.pattern!.startTime)).toBe('14:32');
+    expect(plan.home!.alternatives.map((p) => formatTime(p.startTime))).toEqual(['14:42', '14:52', '15:02', '15:12', '15:22']);
+  });
+
+  it('goes home to the day\'s destination instead of where the day started', async () => {
+    const { fetchTrips, calls } = fakeEntur();
+    const plan = await planDay({
+      ...base,
+      endPlace: SEED_PAPPA,
+      date: DAY,
+      events: [cls('a', `${DAY}T08:15`, `${DAY}T14:25`)],
+      fetchTrips,
+    });
+    expect(plan.toSchool?.from).toEqual(SEED_HOME);
+    expect(plan.home?.to).toEqual(SEED_PAPPA);
+    expect(calls.find((c) => !c.arriveBy)?.to).toEqual(SEED_PAPPA);
+  });
+
+  it('leaves at the overridden time when staying longer', async () => {
+    const { fetchTrips, calls } = fakeEntur({ every: 10, offset: 2, duration: 20 });
+    const plan = await planDay({
+      ...base,
+      leaveAt: `${DAY}T15:25`,
+      date: DAY,
+      events: [cls('a', `${DAY}T08:15`, `${DAY}T14:25`)],
+      fetchTrips,
+    });
+    expect(formatTime(calls.find((c) => !c.arriveBy)!.dateTime)).toBe('15:25');
+    expect(plan.home?.targetTime).toBe(`${DAY}T15:25`);
+    expect(formatTime(plan.home!.pattern!.startTime)).toBe('15:32');
+  });
+
+  it('skips the classes after an early leave time, also the trip to them', async () => {
+    const thursday = '2026-11-19';
+    const events = buildSeedClasses(new Date(2026, 10, 16, 7, 0));
+    const { fetchTrips } = fakeEntur({ every: 15, offset: 0, duration: 20 });
+    // Seed Thursday: school 08:15–09:45, then YFF at the placement 10:30–15:00.
+    const plan = await planDay({ ...base, leaveAt: `${thursday}T10:00`, date: thursday, events, fetchTrips });
+    expect(plan.between).toEqual([]);
+    expect(plan.home?.from).toEqual(SEED_SCHOOL);
+    expect(plan.home?.targetTime).toBe(`${thursday}T10:00`);
+  });
+
+  it('plans the trip home from now once school is over today, as a live lookup', async () => {
+    const now = new Date(2026, 10, 16, 15, 7, 40);
+    const { fetchTrips, calls } = fakeEntur({ every: 10, offset: 2, duration: 20 });
+    const plan = await planDay({ ...base, now, date: DAY, events: [cls('a', `${DAY}T08:15`, `${DAY}T14:25`)], fetchTrips });
+    const homeCall = calls.find((c) => !c.arriveBy)!;
+    expect(homeCall.dateTime).toBe(new Date(2026, 10, 16, 15, 7).toISOString());
+    expect(homeCall.live).toBe(true);
+    expect(formatTime(plan.home!.pattern!.startTime)).toBe('15:12');
+  });
+
+  it('skips a cancelled first departure home and warns about it', async () => {
+    const { fetchTrips } = fakeEntur({ every: 10, offset: 2, duration: 20 });
+    const cancelFirst: FetchTrips = async (request) => {
+      const patterns = await fetchTrips(request);
+      return patterns.map((p, i) => (i === 0 ? { ...p, cancelled: true } : p));
+    };
+    const plan = await planDay({
+      ...base,
+      date: DAY,
+      events: [cls('a', `${DAY}T08:15`, `${DAY}T14:25`)],
+      fetchTrips: cancelFirst,
+    });
+    expect(formatTime(plan.home!.pattern!.startTime)).toBe('14:42');
+    expect(plan.home?.warning).toMatch(/er innstilt\. Ta 14:42 i stedet/);
+    expect(plan.home?.alternatives.some((p) => p.cancelled)).toBe(true);
   });
 
   it('rejects when a lookup fails', async () => {

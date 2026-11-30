@@ -2,6 +2,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   Ellipsis,
+  GraduationCap,
   HardHat,
   House,
   Images,
@@ -37,6 +38,12 @@ const INFO: NavDestination = {
   icon: Lightbulb,
   description: 'Spør om læretid, fagbrev og rettigheter',
 };
+const STUDIES: NavDestination = {
+  path: '/videre-utdanning',
+  label: 'Videre utdanning',
+  icon: GraduationCap,
+  description: 'Skoler og studier du kan søke på',
+};
 const PORTFOLIO: NavDestination = {
   path: '/portefolje',
   label: 'Portefølje',
@@ -61,11 +68,12 @@ export const MORE: NavDestination = { path: '/mer', label: 'Mer', icon: Ellipsis
 export const PRIMARY_NAV: readonly NavDestination[] = [HOME, TIMETABLE, TRAVEL, MESSAGES];
 /** The sidebar's first group: the everyday destinations plus Vurderinger (after Meldinger). */
 export const SIDEBAR_PRIMARY_NAV: readonly NavDestination[] = [...PRIMARY_NAV, ASSESSMENTS];
-/** Sidebar group "Veien videre". */
-export const FUTURE_NAV: readonly NavDestination[] = [INFO, PORTFOLIO, APPRENTICESHIPS];
+/** Sidebar group "Veien videre"; Videre utdanning sits next to Lærlingplass. */
+export const FUTURE_NAV: readonly NavDestination[] = [INFO, PORTFOLIO, APPRENTICESHIPS, STUDIES];
 export const SETTINGS_NAV: NavDestination = SETTINGS;
-/** What the "Mer" page lists, in order. */
+/** What the "Mer" page lists, in order (Videre utdanning first, then Vurderinger). */
 export const MORE_NAV: readonly NavDestination[] = [
+  STUDIES,
   ASSESSMENTS,
   INFO,
   PORTFOLIO,

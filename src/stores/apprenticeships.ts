@@ -63,14 +63,53 @@ export const useApprenticeshipStore = create<ApprenticeshipState>()(
     }),
     {
       name: 'kompass:apprenticeships',
-      version: 1,
+      version: 3,
       storage: safeJSONStorage<ApprenticeshipState>(),
+      migrate: (persisted, version) => migrateApprenticeships(persisted, version) as ApprenticeshipState,
       onRehydrateStorage: () => (state) => {
         state?.refreshListingsIfExpired();
       },
     },
   ),
 );
+
+// ---------------------------------------------------------------- migration
+
+/**
+ * Brings stored listings up to date with the seed: listings the student already has keep
+ * their dates (so a saved deadline does not move), their text follows the seed, and new
+ * seed listings are added with fresh dates. Listings that are not in the seed stay. Pure.
+ */
+export function mergeSeedListings(stored: readonly Listing[], seed: readonly Listing[]): Listing[] {
+  const storedById = new Map(stored.map((l) => [l.id, l]));
+  const seedIds = new Set(seed.map((l) => l.id));
+  const merged = seed.map((fresh) => {
+    const old = storedById.get(fresh.id);
+    return old
+      ? { ...fresh, deadline: old.deadline, postedAt: old.postedAt, startDate: old.startDate }
+      : fresh;
+  });
+  return [...merged, ...stored.filter((l) => !seedIds.has(l.id))];
+}
+
+type PersistedApprenticeships = Partial<Pick<ApprenticeshipState, 'listings' | 'savedIds' | 'applications'>>;
+
+/**
+ * - v1 → v2: phase 4 added listings for more programmes; merge them in (saved ids and
+ *   applications are untouched).
+ * - v2 → v3: two more Elektro listings; the same merge brings them in.
+ */
+export function migrateApprenticeships(
+  persisted: unknown,
+  version: number,
+  now: Date = new Date(),
+): PersistedApprenticeships {
+  const state: PersistedApprenticeships = { ...((persisted as PersistedApprenticeships | undefined) ?? {}) };
+  if (version < 3) {
+    state.listings = mergeSeedListings(state.listings ?? [], buildSeedListings(now));
+  }
+  return state;
+}
 
 // ---------------------------------------------------------------- selectors
 

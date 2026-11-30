@@ -118,7 +118,7 @@ function ToastCard({
       onBlur={() => controls.current?.start()}
       className={cn(
         'pointer-events-auto flex w-full max-w-[420px] touch-none items-start gap-3 select-none',
-        'rounded-lg border border-(--card-edge) bg-surface py-3 pr-2 pl-4 text-ink shadow-2',
+        'rounded-lg border border-line bg-surface py-3 pr-2 pl-4 text-ink shadow-2',
       )}
     >
       {ICONS[item.kind] ? (
@@ -139,7 +139,7 @@ function ToastCard({
             item.action?.onClick();
             dismissToast(item.id);
           }}
-          className="hit-44 -my-1 h-8 shrink-0 rounded-full px-3 text-small font-semibold text-primary transition-[scale,background-color] duration-150 ease-out hover:bg-primary-soft active:scale-[0.97]"
+          className="hit-44 -my-1 h-8 shrink-0 rounded-md px-3 text-small font-semibold text-primary transition-[scale,background-color] duration-150 ease-out hover:bg-primary-soft active:scale-[0.97]"
         >
           {item.action.label}
         </button>
@@ -148,7 +148,7 @@ function ToastCard({
         type="button"
         aria-label="Lukk varsel"
         onClick={() => dismissToast(item.id)}
-        className="hit-44 -my-1 grid size-8 shrink-0 place-items-center rounded-full text-ink-2 transition-[scale,background-color,color] duration-150 ease-out hover:bg-ink/6 hover:text-ink active:scale-[0.97]"
+        className="hit-44 -my-1 grid size-8 shrink-0 place-items-center rounded-md text-ink-2 transition-[scale,background-color,color] duration-150 ease-out hover:bg-ink/6 hover:text-ink active:scale-[0.97]"
       >
         <X aria-hidden className="size-4" />
       </button>

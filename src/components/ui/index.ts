@@ -8,6 +8,15 @@ export { Page, type PageProps } from './Page';
 export { PageHeader, type PageHeaderProps } from './PageHeader';
 export { Section, type SectionProps } from './Section';
 export { Card, type CardProps, type CardTone, type CardPadding } from './Card';
+export { Panel, type PanelProps } from './Panel';
+export {
+  ListRow,
+  RowList,
+  TimeColumn,
+  type ListRowProps,
+  type RowListProps,
+  type TimeColumnProps,
+} from './ListRow';
 
 // actions
 export { Button, ButtonLink, type ButtonProps, type ButtonLinkProps } from './Button';
@@ -21,6 +30,8 @@ export { Avatar, initialsOf, type AvatarProps } from './Avatar';
 export { Skeleton, SkeletonText, type SkeletonProps, type SkeletonTextProps } from './Skeleton';
 export { Spinner, type SpinnerProps } from './Spinner';
 export { EmptyState, ErrorState, type EmptyStateProps, type ErrorStateProps } from './EmptyState';
+export { Stat, type StatProps } from './Stat';
+export { StatusText, type StatusTextProps, type StatusTone } from './StatusText';
 
 // forms
 export { Field, type FieldProps, type FieldControlProps } from './Field';
@@ -49,8 +60,14 @@ export { Tabs, TabPanel, type TabsProps, type TabItem, type TabPanelProps } from
 
 // brand
 export { BrandMark, type BrandMarkProps } from './BrandMark';
-export { CompassRose, type CompassRoseProps } from './CompassRose';
 export { SubjectIcon, type SubjectIconProps, type SubjectIconSize } from './SubjectIcon';
+export {
+  SubjectRail,
+  railClass,
+  type SubjectRailProps,
+  type RailColor,
+  type RailTone,
+} from './SubjectRail';
 export { subjectGlyph } from './subjectGlyph';
 
 // helpers and hooks

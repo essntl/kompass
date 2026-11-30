@@ -33,7 +33,7 @@ export function SuccessView({ company }: SuccessViewProps) {
           <>
             <motion.span
               aria-hidden
-              className="absolute inset-0 rounded-full border-2 border-hero-fill"
+              className="absolute inset-0 rounded-full border-2 border-primary"
               initial={{ scale: 0.7, opacity: 0.6 }}
               animate={{ scale: 1.6, opacity: 0 }}
               transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.12 }}
@@ -63,7 +63,7 @@ export function SuccessView({ company }: SuccessViewProps) {
         ) : null}
         <motion.span
           aria-hidden
-          className="relative grid size-20 place-items-center rounded-full bg-hero-fill text-hero-ink"
+          className="relative grid size-20 place-items-center rounded-full bg-primary text-primary-ink"
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ scale: { type: 'spring', duration: 0.5, bounce: 0.45 }, opacity: tween.fast }}
@@ -78,7 +78,7 @@ export function SuccessView({ company }: SuccessViewProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...tween.slow, delay: 0.16 }}
       >
-        <p className="font-display text-title font-semibold tracking-tight text-ink">Søknaden er sendt</p>
+        <p className="text-title font-bold tracking-tight text-ink">Søknaden er sendt</p>
         <p className="max-w-[36ch] text-body text-ink-2">
           Søknaden til {company} er lagret under annonsen. Lykke til.
         </p>

@@ -12,9 +12,10 @@ export interface ChipProps extends ComponentPropsWithRef<'button'> {
 }
 
 /**
- * Compact control for filters and suggestions. 36px tall with a
- * 44px hit area. The selected state swaps outline for a solid fill, so it does
- * not rely on hue alone.
+ * Compact control for filters and suggestions. 36px tall with a 44px hit area.
+ * Filter chips (boolean `selected`) are fully round; the selected state swaps the
+ * outline for a solid ink fill, so it does not rely on hue alone. Suggestion chips are
+ * quieter hairline buttons with radius md (identity v3, §13 rule 5).
  */
 export function Chip({
   selected,
@@ -32,15 +33,16 @@ export function Chip({
       aria-pressed={isToggle ? selected : undefined}
       disabled={disabled}
       className={cn(
-        'hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5',
+        'hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 border px-3.5',
+        isToggle ? 'rounded-full' : 'rounded-md',
         'text-small font-medium whitespace-nowrap [&_svg]:size-4',
         'transition-[scale,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]',
         'disabled:pointer-events-none disabled:opacity-45',
         selected
-          ? 'border-primary bg-primary text-primary-ink'
+          ? 'border-ink bg-ink text-surface'
           : isToggle
             ? 'border-line-strong bg-surface text-ink-2 hover:bg-surface-hover hover:text-ink'
-            : 'border-transparent bg-primary-soft text-primary-soft-ink hover:bg-primary-soft-hover',
+            : 'border-line-strong bg-surface text-ink hover:bg-surface-hover',
         className,
       )}
       {...rest}

@@ -1,17 +1,15 @@
 import { infoSourcesForTopic } from '@shared/infoSources';
-import { ArrowRight, SearchX, Sparkles } from 'lucide-react';
+import { ArrowRight, SearchX } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
 import {
   ButtonLink,
   Card,
   Chip,
   ChipGroup,
-  cn,
   EmptyState,
   Page,
   PageHeader,
   Section,
-  subjectColor,
 } from '@/components/ui';
 import { SourceCard } from './components/SourceCard';
 import { TextBlocks } from './components/TextBlocks';
@@ -42,7 +40,6 @@ export function TopicPage() {
     );
   }
 
-  const color = subjectColor(topic.color);
   const Icon = topic.icon;
   const sources = infoSourcesForTopic(topic.id);
   const videos = TOPIC_VIDEOS[topic.id];
@@ -58,20 +55,17 @@ export function TopicPage() {
       <PageHeader title={topic.title} subtitle={topic.lead} back="/info" />
 
       <Card padding="lg" className="flex flex-col gap-4">
-        <span aria-hidden className={cn('grid size-12 place-items-center rounded-md', color.soft, color.ink)}>
-          <Icon className="size-6" />
-        </span>
+        <Icon aria-hidden className="size-6 text-ink-2" />
         <TextBlocks blocks={topic.explainer} />
         {topic.id === 'veier' ? (
-          <ButtonLink to="/info/veier" variant="soft" iconRight={<ArrowRight />} className="self-start">
+          <ButtonLink to="/info/veier" variant="secondary" iconRight={<ArrowRight />} className="self-start">
             Se kartet over utdanningsveiene
           </ButtonLink>
         ) : null}
       </Card>
 
       <Section title="Spør om dette">
-        <p className="-mt-1 flex items-start gap-2 text-small text-ink-2">
-          <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+        <p className="-mt-1 text-small text-ink-2">
           Trykk på et spørsmål, så svarer veilederen i Info-hjørnet.
         </p>
         <ChipGroup label={`Spørsmål om ${topic.title.toLowerCase()}`}>

@@ -1,4 +1,4 @@
-import { Heart, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { CalendarX, Heart, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
@@ -15,23 +15,31 @@ import {
   Tabs,
   useIsDesktop,
 } from '@/components/ui';
+import type { Listing } from '@shared/types';
+import { ProgrammeSheet } from '@/features/settings/components/ProgrammeSheet';
 import { spring, staggerDelay, tween } from '@/lib/motion';
 import { useNow } from '@/lib/timetable';
 import { useApprenticeshipStore } from '@/stores/apprenticeships';
 import { FilterPanel } from './components/FilterPanel';
 import { ListingCard } from './components/ListingCard';
 import { SearchField } from './components/SearchField';
+import { TailorBanner } from './components/TailorBanner';
+import { isExpired } from './logic/deadline';
 import {
   activeFilterChips,
   activeFilterCount,
-  applyListingFilters,
+  formatExpiredHidden,
   formatResultCount,
+  groupListings,
+  hasActiveFilters,
   removeFilterChip,
   savedCount,
   SORT_LABELS,
   type SortKey,
 } from './logic/filters';
+import { countMatches, inScope, type ListingMatch } from './logic/match';
 import { useApprenticeshipUi } from './store';
+import { useListingMatches, useStudentPath, useTailor } from './useMatches';
 
 type ListView = 'alle' | 'lagret';
 
@@ -49,21 +57,40 @@ export function ListingsPage() {
   const setFilters = useApprenticeshipUi((s) => s.setFilters);
   const resetFilters = useApprenticeshipUi((s) => s.resetFilters);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [programmeOpen, setProgrammeOpen] = useState(false);
   const sortId = useId();
   const tabsId = useId();
 
-  const results = useMemo(
-    () => applyListingFilters(listings, filters, { savedIds, now }),
-    [listings, filters, savedIds, now],
-  );
-  const filterCount = activeFilterCount(filters);
-  const chips = activeFilterChips(filters);
-  const resultLabel = formatResultCount(results.length);
+  const path = useStudentPath();
+  const matches = useListingMatches(listings, now, path);
+  const tailor = useTailor(path);
+  const scope = matches ? tailor.scope : 'all';
 
-  const saved = savedCount(listings, savedIds);
   // "Alle / Lagret" is the `savedOnly` filter, shown as tabs so saved listings are one tap away.
   const view: ListView = filters.savedOnly ? 'lagret' : 'alle';
+
+  const grouped = useMemo(
+    () => groupListings(listings, filters, { savedIds, now, matches: matches ?? undefined, scope }),
+    [listings, filters, savedIds, now, matches, scope],
+  );
+  const resultCount = grouped.main.length + grouped.others.length;
+  // Facet counts follow what the tailored view can show (open deadlines only, see groupListings).
+  const facetListings = useMemo(
+    () =>
+      view === 'alle' && matches && scope !== 'all'
+        ? listings.filter((l) => inScope(matches.get(l.id), scope) && !isExpired(l.deadline, now))
+        : listings,
+    [listings, matches, scope, view, now],
+  );
+  const counts = matches ? countMatches(grouped.main, matches) : null;
+
+  const filterCount = activeFilterCount(filters);
+  const chips = activeFilterChips(filters);
+  const resultLabel = formatResultCount(resultCount);
+
+  const saved = savedCount(listings, savedIds);
   const emptyBecauseNothingSaved = filters.savedOnly && saved === 0;
+  const emptyBecauseTailored = !filters.savedOnly && scope !== 'all';
 
   const sortControl = (
     <div className="flex items-center gap-2">
@@ -97,7 +124,7 @@ export function ListingsPage() {
                   </Button>
                 ) : null}
               </div>
-              <FilterPanel listings={listings} filters={filters} onChange={setFilters} />
+              <FilterPanel listings={facetListings} filters={filters} onChange={setFilters} />
             </Card>
           </aside>
         ) : null}
@@ -116,6 +143,17 @@ export function ListingsPage() {
           />
 
           <TabPanel tabsId={tabsId} value={view} active className="flex min-w-0 flex-col gap-4">
+          {view === 'alle' ? (
+            <TailorBanner
+              path={path}
+              chips={tailor.chips}
+              scope={scope}
+              counts={counts}
+              onChange={tailor.setChips}
+              onEdit={() => setProgrammeOpen(true)}
+            />
+          ) : null}
+
           <div className="flex items-end gap-2">
             <SearchField
               value={filters.query}
@@ -170,9 +208,25 @@ export function ListingsPage() {
             {sortControl}
           </div>
 
-          {results.length === 0 ? (
+          {resultCount === 0 ? (
             <Card tone="sunken">
-              {emptyBecauseNothingSaved ? (
+              {emptyBecauseTailored ? (
+                <EmptyState
+                  size="compact"
+                  icon={<SearchX />}
+                  title="Ingen læreplasser passer her ennå"
+                  description={
+                    hasActiveFilters(filters)
+                      ? 'Prøv et annet søkeord eller færre filtre, eller se alle læreplassene.'
+                      : 'Det finnes ingen læreplasser i dette området akkurat nå. Se alle, eller endre programområde.'
+                  }
+                  action={
+                    <Button variant="secondary" onClick={() => tailor.setChips({ programme: false, area: false })}>
+                      Se alle læreplasser
+                    </Button>
+                  }
+                />
+              ) : emptyBecauseNothingSaved ? (
                 <EmptyState
                   size="compact"
                   icon={<Heart />}
@@ -199,8 +253,35 @@ export function ListingsPage() {
               )}
             </Card>
           ) : (
-            <ListingList results={results} now={now} />
+            <>
+              {grouped.main.length > 0 ? (
+                <ListingList results={grouped.main} now={now} matches={matches} label="Lærlingplasser" />
+              ) : null}
+              {grouped.others.length > 0 ? (
+                <section aria-labelledby={`${tabsId}-others`} className="flex flex-col gap-3 pt-2">
+                  <div>
+                    <h2 id={`${tabsId}-others`} className="text-heading font-bold tracking-tight text-ink">
+                      Andre læreplasser
+                    </h2>
+                    <p className="text-small text-ink-2">Lærefag i andre utdanningsprogram enn ditt.</p>
+                  </div>
+                  <ListingList results={grouped.others} now={now} matches={matches} label="Andre læreplasser" />
+                </section>
+              ) : null}
+            </>
           )}
+
+          {grouped.expiredHidden > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
+              <p className="flex items-center gap-1.5 text-small text-ink-2">
+                <CalendarX aria-hidden className="size-4 shrink-0 text-ink-3" />
+                {formatExpiredHidden(grouped.expiredHidden)}
+              </p>
+              <Button variant="secondary" size="sm" onClick={() => tailor.setChips({ programme: false, area: false })}>
+                Se alle
+              </Button>
+            </div>
+          ) : null}
           </TabPanel>
         </div>
       </div>
@@ -217,14 +298,16 @@ export function ListingsPage() {
                 Nullstill
               </Button>
               <Button fullWidth className="min-w-0 flex-1" onClick={() => setSheetOpen(false)}>
-                {results.length === 0 ? 'Ingen treff' : `Vis ${results.length} treff`}
+                {resultCount === 0 ? 'Ingen treff' : `Vis ${resultCount} treff`}
               </Button>
             </div>
           }
         >
-          <FilterPanel listings={listings} filters={filters} onChange={setFilters} />
+          <FilterPanel listings={facetListings} filters={filters} onChange={setFilters} />
         </Sheet>
       ) : null}
+
+      <ProgrammeSheet open={programmeOpen} onOpenChange={setProgrammeOpen} />
     </Page>
   );
 }
@@ -234,14 +317,24 @@ export function ListingsPage() {
  * After that a filter change is one motion: leaving cards fade out of the layout at
  * once (popLayout) while the rest slide into the gap and new ones fade in.
  */
-function ListingList({ results, now }: { results: ReturnType<typeof applyListingFilters>; now: Date }) {
+function ListingList({
+  results,
+  now,
+  matches,
+  label,
+}: {
+  results: Listing[];
+  now: Date;
+  matches: ReadonlyMap<string, ListingMatch> | null;
+  label: string;
+}) {
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
   }, []);
 
   return (
-    <ul className="relative flex flex-col gap-3" aria-label="Lærlingplasser">
+    <ul className="relative flex flex-col gap-3" aria-label={label}>
       <AnimatePresence mode="popLayout" initial>
         {results.map((listing, index) => (
           <motion.li
@@ -257,7 +350,7 @@ function ListingList({ results, now }: { results: ReturnType<typeof applyListing
             exit={{ opacity: 0, scale: 0.98, transition: tween.fast }}
             transition={{ layout: spring.layout }}
           >
-            <ListingCard listing={listing} now={now} />
+            <ListingCard listing={listing} now={now} match={matches?.get(listing.id) ?? null} />
           </motion.li>
         ))}
       </AnimatePresence>

@@ -9,6 +9,14 @@
  * `Line.publicCode/name/presentation.{colour,textColour}`,
  * `EstimatedCall.destinationDisplay.frontText`, `PtSituationElement.summary/description`
  * (lists of `{ value, language }`).
+ *
+ * Cancellations (checked by introspection and a live query, 2026-11-27): `Leg` has no
+ * cancellation flag of its own. A ride is cancelled when `fromEstimatedCall.cancellation`
+ * or `toEstimatedCall.cancellation` is true (the call is cancelled, also when the whole
+ * service journey is cancelled by real-time data), or when
+ * `datedServiceJourney.tripAlteration` is `cancellation` (planned). Entur leaves trips
+ * with real-time cancellations out unless `trip(includeRealtimeCancellations: true)`.
+ * Delays are `expected*Time` vs `aimed*Time` on the pattern and on each leg.
  */
 import type { GeocodeFeature, GeocodeResponse, TripsRequest, TripsResponse } from '../../shared/api';
 import type { TransportMode, TripLeg, TripPattern, TripSituation } from '../../shared/types';
@@ -22,6 +30,8 @@ const REQUEST_TIMEOUT_MS = 10_000;
 
 const GEOCODE_TTL_MS = 10 * 60_000;
 const TRIPS_TTL_MS = 60_000;
+/** "From now" lookups: shorter, so real-time delays and cancellations stay fresh. */
+const LIVE_TRIPS_TTL_MS = 30_000;
 const DEFAULT_TRIP_PATTERNS = 6;
 
 export const TRIP_QUERY = /* GraphQL */ `
@@ -32,6 +42,7 @@ export const TRIP_QUERY = /* GraphQL */ `
     $arriveBy: Boolean
     $walkSpeed: Float
     $numTripPatterns: Int
+    $includeCancelled: Boolean
   ) {
     trip(
       from: $from
@@ -40,6 +51,7 @@ export const TRIP_QUERY = /* GraphQL */ `
       arriveBy: $arriveBy
       walkSpeed: $walkSpeed
       numTripPatterns: $numTripPatterns
+      includeRealtimeCancellations: $includeCancelled
     ) {
       tripPatterns {
         aimedStartTime
@@ -59,7 +71,9 @@ export const TRIP_QUERY = /* GraphQL */ `
           fromPlace { name quay { publicCode } }
           toPlace { name quay { publicCode } }
           line { publicCode name presentation { colour textColour } }
-          fromEstimatedCall { destinationDisplay { frontText } }
+          fromEstimatedCall { cancellation destinationDisplay { frontText } }
+          toEstimatedCall { cancellation }
+          datedServiceJourney { tripAlteration }
           intermediateEstimatedCalls { quay { id } }
           situations {
             summary { value language }
@@ -99,7 +113,12 @@ export interface EnturLeg {
     name?: string | null;
     presentation?: { colour?: string | null; textColour?: string | null } | null;
   } | null;
-  fromEstimatedCall?: { destinationDisplay?: { frontText?: string | null } | null } | null;
+  fromEstimatedCall?: {
+    cancellation?: boolean | null;
+    destinationDisplay?: { frontText?: string | null } | null;
+  } | null;
+  toEstimatedCall?: { cancellation?: boolean | null } | null;
+  datedServiceJourney?: { tripAlteration?: string | null } | null;
   intermediateEstimatedCalls?: unknown[] | null;
   situations?: Array<{ summary?: EnturText[] | null; description?: EnturText[] | null }> | null;
 }
@@ -177,6 +196,15 @@ function placeName(place: EnturPlace, fallback: string): string {
   return !name || name === 'Origin' || name === 'Destination' ? fallback : name;
 }
 
+/** A ride is cancelled when the call where you board or alight is, or the whole journey is. */
+export function isLegCancelled(leg: EnturLeg): boolean {
+  return Boolean(
+    leg.fromEstimatedCall?.cancellation ||
+      leg.toEstimatedCall?.cancellation ||
+      leg.datedServiceJourney?.tripAlteration === 'cancellation',
+  );
+}
+
 function normalizeLeg(leg: EnturLeg, from: string, to: string): TripLeg {
   const mode = mapMode(leg.mode);
   const isTransit = mode !== 'foot' && mode !== 'bicycle';
@@ -216,6 +244,7 @@ function normalizeLeg(leg: EnturLeg, from: string, to: string): TripLeg {
   const headsign = nonEmpty(leg.fromEstimatedCall?.destinationDisplay?.frontText);
   if (headsign) normalized.headsign = headsign;
   if (isTransit) normalized.intermediateStops = leg.intermediateEstimatedCalls?.length ?? 0;
+  if (isTransit && isLegCancelled(leg)) normalized.cancelled = true;
 
   return normalized;
 }
@@ -246,14 +275,18 @@ export function normalizeTripPatterns(
         pattern.aimedEndTime,
         ...legs.map((leg) => `${leg.mode}:${leg.line?.publicCode ?? ''}:${leg.fromName}`),
       ].join('|');
-      return {
+      const normalized: TripPattern = {
         id: `tp-${hashId(signature)}`,
         startTime: pattern.expectedStartTime,
         endTime: pattern.expectedEndTime,
         duration: Math.round(pattern.duration ?? seconds(pattern.expectedStartTime, pattern.expectedEndTime)),
         walkDistance: legs.filter((leg) => leg.mode === 'foot').reduce((sum, leg) => sum + leg.distance, 0),
         legs,
+        aimedStartTime: pattern.aimedStartTime,
+        aimedEndTime: pattern.aimedEndTime,
       };
+      if (legs.some((leg) => leg.cancelled)) normalized.cancelled = true;
+      return normalized;
     });
 }
 
@@ -320,6 +353,7 @@ async function enturFetch(url: string, init: RequestInit = {}): Promise<unknown>
 
 const geocodeCache = new TtlCache<GeocodeResponse>(GEOCODE_TTL_MS, 500);
 const tripsCache = new TtlCache<TripsResponse>(TRIPS_TTL_MS, 200);
+const liveTripsCache = new TtlCache<TripsResponse>(LIVE_TRIPS_TTL_MS, 100);
 
 export async function geocode(query: { q: string; lat?: number; lon?: number }): Promise<GeocodeResponse> {
   const text = query.q.trim();
@@ -351,9 +385,11 @@ export async function planTrips(request: TripsRequest): Promise<TripsResponse> {
     arriveBy: request.arriveBy,
     walkSpeed: Math.min(3, Math.max(0.5, request.walkSpeed)),
     numTripPatterns: request.numTripPatterns ?? DEFAULT_TRIP_PATTERNS,
+    includeCancelled: Boolean(request.includeCancelled),
   };
+  const cache = request.live ? liveTripsCache : tripsCache;
   const cacheKey = JSON.stringify(normalizedRequest);
-  const cached = tripsCache.get(cacheKey);
+  const cached = cache.get(cacheKey);
   if (cached) return cached;
 
   const toLocation = (place: TripsRequest['from']) => ({
@@ -372,6 +408,7 @@ export async function planTrips(request: TripsRequest): Promise<TripsResponse> {
         arriveBy: normalizedRequest.arriveBy,
         walkSpeed: normalizedRequest.walkSpeed,
         numTripPatterns: normalizedRequest.numTripPatterns,
+        includeCancelled: normalizedRequest.includeCancelled,
       },
     }),
   })) as EnturTripResponse;
@@ -386,7 +423,7 @@ export async function planTrips(request: TripsRequest): Promise<TripsResponse> {
     patterns: normalizeTripPatterns(raw, { from: request.from.label, to: request.to.label }),
     fetchedAt: new Date().toISOString(),
   };
-  tripsCache.set(cacheKey, result);
+  cache.set(cacheKey, result);
   return result;
 }
 
@@ -394,4 +431,5 @@ export async function planTrips(request: TripsRequest): Promise<TripsResponse> {
 export function clearEnturCaches(): void {
   geocodeCache.clear();
   tripsCache.clear();
+  liveTripsCache.clear();
 }

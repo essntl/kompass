@@ -1,7 +1,7 @@
 import type { Assessment, Subject } from '@shared/types';
 import { CalendarCheck, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { Card, cn, CompassRose, EmptyState, SubjectIcon } from '@/components/ui';
+import { Card, EmptyState, SubjectRail } from '@/components/ui';
 import { daysLeftLabel, KIND_LABELS, weekLabel, whenLabel } from '../logic/labels';
 
 export interface NextAssessmentCardProps {
@@ -11,7 +11,7 @@ export interface NextAssessmentCardProps {
   className?: string;
 }
 
-/** The hero of the page: one answer first ("om 7 dager"), then what it is. */
+/** The page's first card: one answer first ("om 7 dager") in large type, then what it is. */
 export function NextAssessmentCard({ assessment, subject, now, className }: NextAssessmentCardProps) {
   if (!assessment) {
     return (
@@ -30,29 +30,27 @@ export function NextAssessmentCard({ assessment, subject, now, className }: Next
     <Card
       as={Link}
       to={`/vurderinger/${assessment.id}`}
-      tone="primary"
       padding="lg"
       interactive
-      className={cn('relative isolate overflow-hidden', className)}
+      className={className}
     >
-      <CompassRose className="absolute -right-10 -bottom-14 -z-10 size-44 opacity-15" />
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           {/* Names the week the same way the list below does ("Neste uke"). */}
-          <p className="text-small font-semibold opacity-85">
+          <p className="text-small font-semibold text-ink-2">
             Neste vurdering, {weekLabel(assessment.date, now).toLocaleLowerCase('nb')}
           </p>
-          <p className="mt-0.5 font-display text-display font-semibold tracking-tight">
+          <p className="nums mt-0.5 text-display font-bold tracking-tight">
             <time dateTime={assessment.date}>{daysLeftLabel(assessment, now)}</time>
           </p>
         </div>
-        <ChevronRight aria-hidden className="mt-1 size-5 shrink-0 opacity-85" />
+        <ChevronRight aria-hidden className="mt-1 size-5 shrink-0 text-ink-3" />
       </div>
-      <div className="mt-4 flex items-center gap-3">
-        {subject ? <SubjectIcon name={subject.name} color={subject.color} size="lg" /> : null}
+      <div className="mt-4 flex gap-3 border-t border-line pt-4">
+        {subject ? <SubjectRail color={subject.color} /> : null}
         <div className="min-w-0">
-          <p className="text-heading font-semibold">{assessment.title}</p>
-          <p className="nums text-small opacity-90">
+          <p className="text-heading font-bold tracking-tight">{assessment.title}</p>
+          <p className="nums text-small text-ink-2">
             {[subject?.name, KIND_LABELS[assessment.kind], whenLabel(assessment)].filter(Boolean).join(' · ')}
           </p>
         </div>

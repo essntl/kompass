@@ -19,13 +19,13 @@ export function TagList({ tags, max, singleLine = false, className }: TagListPro
       {shown.map((tag) => (
         <li
           key={tag}
-          className="inline-flex h-6 max-w-full min-w-0 items-center rounded-full bg-surface-2 px-2.5 text-caption font-medium text-ink-2"
+          className="inline-flex h-6 max-w-full min-w-0 items-center rounded-sm border border-line px-2 text-caption font-medium text-ink-2"
         >
           <span className="truncate">{tag}</span>
         </li>
       ))}
       {rest > 0 ? (
-        <li className="inline-flex h-6 shrink-0 items-center rounded-full px-1 text-caption font-medium text-ink-2">
+        <li className="inline-flex h-6 shrink-0 items-center px-1 text-caption font-medium text-ink-2">
           <span aria-hidden>+{rest}</span>
           <span className="sr-only">og {rest} til</span>
         </li>

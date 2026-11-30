@@ -58,7 +58,7 @@ export function RootErrorBoundary() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-bg px-6 py-12 text-center text-ink">
       <BrandMark className="size-14" />
-      <h1 className="mt-6 font-display text-title font-semibold tracking-tight">
+      <h1 className="mt-6 text-title font-bold tracking-tight">
         Kompass mistet retningen
       </h1>
       <p className="mt-2 max-w-[36ch] text-body text-ink-2">

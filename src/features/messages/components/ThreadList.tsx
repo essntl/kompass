@@ -68,7 +68,7 @@ function ThreadRow({
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex min-h-20 items-center gap-3 px-4 py-3 transition-[background-color] duration-150',
-        active ? 'bg-primary-soft' : 'hover:bg-surface-hover active:bg-surface-hover',
+        active ? 'bg-surface-2' : 'hover:bg-surface-hover active:bg-surface-hover',
       )}
     >
       {teacher ? (

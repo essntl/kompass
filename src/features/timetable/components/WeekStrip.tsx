@@ -80,31 +80,31 @@ export function WeekStrip({ selected, today, events, onSelect }: WeekStripProps)
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onSelect(day)}
             className={cn(
-              'relative flex h-16 w-full max-w-16 min-w-0 flex-col items-center justify-center gap-0.5 justify-self-center rounded-full',
+              'relative flex h-16 w-full max-w-14 min-w-0 flex-col items-center justify-center gap-1 justify-self-center rounded-md',
               'transition-[scale,background-color,color] duration-150 ease-out active:scale-[0.95]',
               isSelected
-                ? 'bg-primary text-primary-ink'
+                ? 'bg-ink text-surface'
                 : isToday
-                  ? 'bg-primary-soft text-primary-soft-ink hover:bg-primary-soft-hover'
+                  ? 'text-primary hover:bg-surface-hover'
                   : 'text-ink hover:bg-surface-hover',
             )}
           >
             <span
               className={cn(
                 'text-caption font-semibold',
-                isSelected ? 'text-primary-ink' : isToday ? 'text-primary-soft-ink' : 'text-ink-2',
+                isSelected ? 'text-surface' : isToday ? 'text-primary' : 'text-ink-2',
               )}
             >
               {isToday ? 'I dag' : upperFirst(formatWeekday(day).slice(0, 3))}
             </span>
-            <span className="font-display text-heading leading-none font-semibold nums">
+            <span className="text-heading leading-none font-bold nums">
               {toDate(day).getDate()}
             </span>
             <span
               aria-hidden
               className={cn(
                 'size-1.5 rounded-full',
-                special ? (isSelected ? 'bg-primary-ink' : DOT[special]) : 'bg-transparent',
+                special ? (isSelected ? 'bg-surface' : DOT[special]) : 'bg-transparent',
               )}
             />
           </button>

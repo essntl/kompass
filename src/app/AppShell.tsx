@@ -1,11 +1,22 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { Outlet, ScrollRestoration, useLocation, type GetScrollRestorationKeyFunction } from 'react-router';
 import { useIsDesktop } from '@/components/ui';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { cn } from '@/lib/cn';
 import { BottomNav } from './BottomNav';
 import { useHideBottomNav } from './shellHandle';
 import { Sidebar } from './Sidebar';
+
+/**
+ * A history entry the router did not create (a fresh load from the address bar, a link
+ * from outside) has the key "default" on every page load, so positions saved under it
+ * leak from one load into the next. Such an entry gets a key of its own for this page
+ * load: a fresh load starts at the top, while back/forward inside the app (router keys)
+ * still restores. Module-level so the function is stable across renders.
+ */
+const LOAD_ID = Math.random().toString(36).slice(2, 10);
+const scrollKey: GetScrollRestorationKeyFunction = (location) =>
+  location.key === 'default' ? `default:${LOAD_ID}:${location.pathname}${location.search}` : location.key;
 
 /**
  * The frame around every page: sidebar on desktop, bottom navigation on mobile.
@@ -61,7 +72,7 @@ export function AppShell() {
 
       {showBottomNav ? <BottomNav /> : null}
 
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   );
 }

@@ -34,7 +34,7 @@ const SUBJECTS: Subject[] = [
   { id: 'subj-norsk', name: 'Norsk', short: 'Norsk', color: 3, vocational: false },
 ];
 
-const PROFILE: StudentProfile = { name: 'Sara Nilsen', year: 'Vg1', programme: 'Teknologi- og industrifag' };
+const PROFILE: StudentProfile = { name: 'Sara Nilsen', year: 'Vg1', programme: 'Teknologi- og industrifag', programmeId: 'tp', areaId: null, schoolId: null };
 
 describe('filterEntries / filterSubjects', () => {
   const entries = [entry('a', '2026-11-10', 'subj-pt'), entry('b', '2026-10-02', 'subj-kst'), entry('c', '2026-10-01')];

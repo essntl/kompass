@@ -72,8 +72,9 @@ export function TripPlanCard({ trip, fromName, toName, eventTitle, now, tone = '
   const current = fitOf(selected);
 
   return (
-    <div className="flex flex-col gap-3">
+    <Card padding="none" className="divide-y divide-line overflow-hidden">
       <TripHero
+        bare
         purpose={trip.purpose}
         pattern={selected}
         fit={current.fit}
@@ -84,8 +85,8 @@ export function TripPlanCard({ trip, fromName, toName, eventTitle, now, tone = '
         tone={tone}
         context={context}
       />
-      <Card padding="none">
-        <div className="relative px-3 pt-5 pb-3">
+      <div>
+        <div className="relative px-3 pt-4 pb-3">
           <AnimatePresence mode="popLayout">
             <motion.div
               key={selected.id}
@@ -117,7 +118,7 @@ export function TripPlanCard({ trip, fromName, toName, eventTitle, now, tone = '
             };
           }}
         />
-      </Card>
-    </div>
+      </div>
+    </Card>
   );
 }

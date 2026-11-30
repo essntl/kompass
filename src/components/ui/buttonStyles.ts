@@ -16,8 +16,8 @@ const BASE =
   'disabled:pointer-events-none aria-disabled:pointer-events-none';
 
 /*
- * Every button is a pill (identity v2, §12 rule 4). Secondary keeps a hairline so it
- * still reads as a control on a white card; the others are fills.
+ * Buttons use radius md (identity v3, §13 rule 5): rectangular with soft corners, not pills.
+ * Secondary keeps a hairline so it still reads as a control on a white card.
  */
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-ink hover:bg-primary-hover',
@@ -29,22 +29,22 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 /* sm is 36px tall but keeps a 44px hit area through `hit-44`. */
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'hit-44 h-9 rounded-full px-3.5 text-small [&_svg]:size-4',
-  md: 'h-11 rounded-full px-5 text-body [&_svg]:size-5',
-  lg: 'h-13 rounded-full px-6 text-body [&_svg]:size-5',
+  sm: 'hit-44 h-9 gap-1.5 rounded-md px-3 text-small [&_svg]:size-4',
+  md: 'h-11 gap-2 rounded-md px-4 text-body [&_svg]:size-5',
+  lg: 'h-13 gap-2 rounded-md px-5 text-body [&_svg]:size-5',
 };
 
 const ICON_SIZES: Record<ButtonSize, string> = {
-  sm: 'hit-44 size-9 rounded-full [&_svg]:size-5',
-  md: 'size-11 rounded-full [&_svg]:size-5',
-  lg: 'size-13 rounded-full [&_svg]:size-6',
+  sm: 'hit-44 size-9 rounded-md [&_svg]:size-5',
+  md: 'size-11 rounded-md [&_svg]:size-5',
+  lg: 'size-13 rounded-md [&_svg]:size-6',
 };
 
 export interface ButtonStyleOptions {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
-  /** Square, circular icon-only button. */
+  /** Square icon-only button. */
   iconOnly?: boolean;
   /** Dimmed (disabled but not loading). */
   dimmed?: boolean;

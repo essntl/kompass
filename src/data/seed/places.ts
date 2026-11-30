@@ -18,6 +18,20 @@ export const SEED_HOME: Place = {
   lon: 10.763308,
 };
 
+/** Sara's dad, where she stays some days (geocoded 2026-11-27). */
+export const SEED_PAPPA: Place = {
+  label: 'Lambertseterveien 50, Oslo',
+  lat: 59.876064,
+  lon: 10.816939,
+};
+
+/** Sara's weekend job at Storo Storsenter (geocoded 2026-11-27). */
+export const SEED_JOB: Place = {
+  label: 'Vitaminveien 7, Oslo',
+  lat: 59.946842,
+  lon: 10.775387,
+};
+
 /** Work placement used for the one class per week that is not at the school. */
 export const SEED_PLACEMENT: Place = {
   label: 'Dronning Margretes vei 15, Oslo',

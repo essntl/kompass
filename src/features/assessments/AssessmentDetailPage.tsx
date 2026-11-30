@@ -127,15 +127,10 @@ function AssessmentDetail({ assessment }: { assessment: Assessment }) {
 
           {result?.nextSteps ? (
             <section aria-labelledby={nextStepsId}>
-              <Card tone="primary-soft" padding="lg" className="flex items-start gap-4">
-                <span
-                  aria-hidden
-                  className="grid size-10 shrink-0 place-items-center rounded-md bg-primary text-primary-ink"
-                >
-                  <Sprout className="size-5" />
-                </span>
+              <Card tone="primary-soft" padding="lg">
                 <div className="min-w-0">
-                  <h2 id={nextStepsId} className="text-heading font-semibold">
+                  <h2 id={nextStepsId} className="flex items-center gap-2 text-heading font-bold tracking-tight">
+                    <Sprout aria-hidden className="size-5 shrink-0" />
                     Slik kan du bli bedre
                   </h2>
                   <p className="mt-1.5 text-body">{result.nextSteps}</p>
@@ -206,7 +201,7 @@ function ResultCard({
         <GradeTile grade={grade} size={result.feedback ? 'md' : 'lg'} />
         <div className="min-w-0">
           <p className="text-small text-ink-2">{grade ? 'Karakter' : 'Vurdert'}</p>
-          <p className="text-heading font-semibold text-ink">
+          <p className="text-heading font-bold tracking-tight text-ink">
             {grade ? GRADE_DESCRIPTIONS[grade] : 'Uten karakter'}
           </p>
           {!result.feedback ? <p className="mt-0.5 text-small text-ink-2">{assessed}</p> : null}
@@ -244,7 +239,7 @@ function PendingCard({ assessment, now }: { assessment: Assessment; now: Date })
       <div className="flex flex-col gap-1">
         <p
           className={cn(
-            'flex items-start gap-2 font-display text-title font-semibold tracking-tight',
+            'flex items-start gap-2 text-title font-bold tracking-tight',
             status === 'overdue' ? 'text-danger-soft-ink' : 'text-ink',
           )}
         >
@@ -270,17 +265,14 @@ function KindIcon({ assessment }: { assessment: Assessment }) {
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3">
-      <span
-        aria-hidden
-        className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-sm bg-surface-2 text-ink-2 [&_svg]:size-4"
-      >
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <dt className="text-small text-ink-2">{label}</dt>
-        <dd className="text-body font-medium text-ink">{children}</dd>
-      </div>
+    <div className="min-w-0">
+      <dt className="flex items-center gap-1.5 text-small text-ink-2">
+        <span aria-hidden className="inline-flex text-ink-3 [&_svg]:size-3.5">
+          {icon}
+        </span>
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-body font-semibold text-ink">{children}</dd>
     </div>
   );
 }

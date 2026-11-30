@@ -121,15 +121,14 @@ export function EntryPage() {
 
       <CompetenceSection key={entry.id} entry={entry} />
 
-      <Card tone="primary" padding="lg" className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <Card padding="lg" className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <p className="font-display text-heading font-semibold tracking-tight">Bruk dette i en søknad</p>
-          <p className="mt-0.5 text-small opacity-90">
+          <p className="text-heading font-bold tracking-tight">Bruk dette i en søknad</p>
+          <p className="mt-0.5 text-small text-ink-2">
             Velg dette og gjerne noe mer du har laget, så skriver vi et utkast til en lærlingsøknad.
           </p>
         </div>
         <Button
-          variant="secondary"
           icon={<FileText />}
           onClick={() => {
             usePortfolioUiStore.getState().startSelecting([entry.id]);

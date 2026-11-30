@@ -1,4 +1,4 @@
-import { CircleCheck, FlaskConical, Sparkles } from 'lucide-react';
+import { CircleCheck, FlaskConical } from 'lucide-react';
 import { Badge, Spinner, useAiStatus } from '@/components/ui';
 
 /** Whether the AI features run against the real model or the built-in demo answers. */
@@ -6,9 +6,6 @@ export function AiStatusRow() {
   const status = useAiStatus();
   return (
     <div className="flex items-start gap-3 px-4 py-3">
-      <span aria-hidden className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-soft-ink">
-        <Sparkles className="size-5" />
-      </span>
       <div className="min-w-0 flex-1">
         <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
           <span className="text-body font-medium text-ink">KI-hjelp</span>

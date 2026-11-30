@@ -1,5 +1,5 @@
 import { getInfoSource } from '@shared/infoSources';
-import { CircleStop, RotateCw, Sparkles } from 'lucide-react';
+import { CircleStop, RotateCw } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Ref } from 'react';
 import {
@@ -48,7 +48,7 @@ export function ConversationTurn({ turn, isLast, onRetry, questionRef }: Convers
     <div className="flex flex-col gap-3">
       <div
         ref={questionRef}
-        className="max-w-[85%] scroll-mt-24 self-end rounded-lg rounded-br-sm bg-primary-soft px-4 py-2.5 text-body text-primary-soft-ink"
+        className="max-w-[85%] scroll-mt-24 self-end rounded-lg rounded-br-sm bg-ink px-4 py-2.5 text-body text-surface"
       >
         <span className="sr-only">Du spurte: </span>
         {turn.question}
@@ -56,9 +56,7 @@ export function ConversationTurn({ turn, isLast, onRetry, questionRef }: Convers
 
       <article aria-busy={typing || undefined} aria-label="Svar fra Kompass" className="relative flex flex-col gap-3">
         <div className="flex min-h-6 items-center gap-2 text-small font-semibold text-ink">
-          <span aria-hidden className="grid size-6 place-items-center rounded-full bg-primary-soft text-primary-soft-ink">
-            <Sparkles className="size-3.5" />
-          </span>
+          <span aria-hidden className="h-4 w-1 rounded-full bg-primary" />
           <span>Kompass</span>
           {turn.status === 'done' && turn.mock ? <DemoBadge /> : null}
         </div>

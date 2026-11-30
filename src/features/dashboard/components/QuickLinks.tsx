@@ -1,14 +1,14 @@
 import type { QuickLink } from '@shared/types';
-import { ArrowUpRight, Link2, Pencil, Plus } from 'lucide-react';
+import { ArrowUpRight, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Button, Card, EmptyState, Section } from '@/components/ui';
+import { Button, ListRow, Panel, RowList } from '@/components/ui';
 import { useSettingsStore } from '@/stores/settings';
 import { displayHost } from '../logic/quickLinks';
 import { QuickLinksSheet } from './QuickLinksSheet';
 import { quickLinkIcon } from './quickLinkIcons';
 
 /** "Snarveier": the student's own links, opening in a new tab, editable in a sheet. */
-export function QuickLinks() {
+export function QuickLinks({ className }: { className?: string }) {
   const links = useSettingsStore((s) => s.quickLinks);
   const [editing, setEditing] = useState(false);
   const [startWithNew, setStartWithNew] = useState(false);
@@ -19,8 +19,10 @@ export function QuickLinks() {
   }
 
   return (
-    <Section
+    <Panel
+      className={className}
       title="Snarveier"
+      padding={links.length === 0 ? 'md' : 'none'}
       action={
         links.length > 0 ? (
           <Button variant="ghost" size="sm" icon={<Pencil />} onClick={() => openEditor(false)}>
@@ -30,60 +32,38 @@ export function QuickLinks() {
       }
     >
       {links.length === 0 ? (
-        <Card>
-          <EmptyState
-            size="compact"
-            icon={<Link2 />}
-            title="Ingen snarveier"
-            description="Legg til sidene du bruker mest, for eksempel skole-e-posten."
-            action={
-              <Button variant="soft" icon={<Plus />} onClick={() => openEditor(true)}>
-                Legg til snarvei
-              </Button>
-            }
-          />
-        </Card>
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-small text-ink-2">
+            Legg til sidene du bruker mest, for eksempel skole-e-posten.
+          </p>
+          <Button variant="secondary" size="sm" icon={<Plus />} onClick={() => openEditor(true)}>
+            Legg til snarvei
+          </Button>
+        </div>
       ) : (
-        <ul className="grid grid-cols-2 gap-3">
+        <RowList className="border-t border-line">
           {links.map((link) => (
-            <li key={link.id} className="min-w-0">
-              <QuickLinkTile link={link} />
-            </li>
+            <QuickLinkRow key={link.id} link={link} />
           ))}
-        </ul>
+        </RowList>
       )}
 
       <QuickLinksSheet open={editing} onOpenChange={setEditing} startWithNew={startWithNew} />
-    </Section>
+    </Panel>
   );
 }
 
-/** A tappable tile: icon on top, name and site below, and a small arrow that says "opens elsewhere". */
-function QuickLinkTile({ link }: { link: QuickLink }) {
+/** One link: its icon, name and site, and an arrow that says "opens elsewhere". */
+function QuickLinkRow({ link }: { link: QuickLink }) {
   const Icon = quickLinkIcon(link.icon);
   return (
-    <Card
-      as="a"
-      interactive
+    <ListRow
       href={link.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex h-full min-h-28 flex-col gap-3"
-    >
-      <span className="flex items-start justify-between gap-2">
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-soft-ink"
-        >
-          <Icon className="size-5" />
-        </span>
-        <ArrowUpRight aria-hidden className="size-4 shrink-0 text-ink-3" />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate font-semibold text-ink">{link.label}</span>
-        <span className="block truncate text-small text-ink-2">{displayHost(link.url)}</span>
-        <span className="sr-only"> (åpnes i ny fane)</span>
-      </span>
-    </Card>
+      leading={<Icon />}
+      title={link.label}
+      subtitle={displayHost(link.url)}
+      trailing={<ArrowUpRight aria-hidden className="size-4 text-ink-3" />}
+      className="min-h-0 py-2.5"
+    />
   );
 }

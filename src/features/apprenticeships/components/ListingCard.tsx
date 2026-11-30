@@ -1,24 +1,30 @@
 import { CircleCheck, MapPin, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import type { Listing } from '@shared/types';
-import { Avatar, Badge, Card, cn } from '@/components/ui';
+import { Badge, Card, cn } from '@/components/ui';
 import { useApplicationFor } from '@/stores/apprenticeships';
 import { isExpired } from '../logic/deadline';
 import { formatPositions } from '../logic/filters';
+import type { ListingMatch } from '../logic/match';
+import { CompanyMark } from './CompanyMark';
 import { DeadlineBadge } from './DeadlineBadge';
+import { MatchLabel, MatchReason, Separator } from './MatchLabel';
 import { SaveHeart } from './SaveHeart';
 
 export interface ListingCardProps {
   listing: Listing;
   now?: Date;
+  /** How the listing fits the student's path; without it the card shows trade and deadline plainly. */
+  match?: ListingMatch | null;
 }
 
 /**
- * One listing, built to compare at a glance: company avatar, title, trade and place,
- * then the deadline and the number of places on one line. The title link is stretched
- * over the whole card (one tap target); the heart sits above it as its own button.
+ * One listing, built to compare at a glance: company mark, title and the reason line
+ * (trade · distance from home · deadline), then the match label, town and places on one
+ * line. The title link is stretched over the whole card (one tap target); the heart sits
+ * above it as its own button.
  */
-export function ListingCard({ listing, now }: ListingCardProps) {
+export function ListingCard({ listing, now, match }: ListingCardProps) {
   const application = useApplicationFor(listing.id);
   const expired = isExpired(listing.deadline, now);
 
@@ -31,17 +37,10 @@ export function ListingCard({ listing, now }: ListingCardProps) {
       )}
     >
       <div className="flex items-start gap-3">
-        <Avatar
-          name={listing.company}
-          initials={listing.logo.initials}
-          color={listing.logo.color}
-          shape="square"
-          size="lg"
-          className={cn(expired && 'opacity-60')}
-        />
+        <CompanyMark listing={listing} className={cn(expired && 'opacity-60')} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-small text-ink-2">{listing.company}</p>
-          <h2 className="font-semibold text-ink">
+          <h2 className="font-bold tracking-tight text-ink">
             <Link
               to={`/laerlingplass/${listing.id}`}
               className={cn(
@@ -54,20 +53,36 @@ export function ListingCard({ listing, now }: ListingCardProps) {
               {listing.title}
             </Link>
           </h2>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-small text-ink-2">
-            <span className="font-medium text-ink">{listing.trade}</span>
-            <span aria-hidden>·</span>
-            <span className="inline-flex items-center gap-1">
-              <MapPin aria-hidden className="size-3.5 shrink-0" />
-              {listing.location}
-            </span>
-          </p>
+          {match ? (
+            <p className="mt-0.5">
+              <MatchReason match={match} />
+            </p>
+          ) : (
+            <p className="mt-0.5 text-small text-ink-2">
+              <span className="font-medium text-ink">{listing.trade}</span>
+              <Separator />
+              <span className="inline-flex items-center gap-1 align-bottom">
+                <MapPin aria-hidden className="size-3.5 shrink-0" />
+                {listing.location}
+              </span>
+            </p>
+          )}
         </div>
         <SaveHeart listing={listing} className="relative z-10 -mt-1.5 -mr-1.5" />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
-        <DeadlineBadge deadline={listing.deadline} now={now} />
+        {match ? (
+          <>
+            <MatchLabel match={match} />
+            <span className="inline-flex items-center gap-1 text-small text-ink-2">
+              <MapPin aria-hidden className="size-3.5 shrink-0" />
+              {listing.location}
+            </span>
+          </>
+        ) : (
+          <DeadlineBadge deadline={listing.deadline} now={now} />
+        )}
         <span className="inline-flex items-center gap-1 text-small text-ink-2">
           <Users aria-hidden className="size-3.5 shrink-0" />
           {formatPositions(listing.positions)}

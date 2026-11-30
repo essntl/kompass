@@ -8,7 +8,9 @@ import {
   DEFAULT_FILTERS,
   facetOptions,
   filterListings,
+  formatExpiredHidden,
   formatResultCount,
+  groupListings,
   inDeadlineBucket,
   matchesQuery,
   pruneTrades,
@@ -19,6 +21,7 @@ import {
   tradeOptions,
   type ListingFilters,
 } from './filters';
+import { buildMatches } from './match';
 
 // Monday 16 November 2026, noon local time.
 const NOW = new Date(2026, 10, 16, 12, 0);
@@ -170,6 +173,79 @@ describe('applyListingFilters', () => {
   it('filters and sorts in one go', () => {
     const result = applyListingFilters(LISTINGS, withFilters({ counties: ['Oslo'], sort: 'company' }), ctx);
     expect(ids(result)).toEqual(['b', 'e', 'c']);
+  });
+});
+
+describe('tailored to the student', () => {
+  // Sara: Vg1 Teknologi- og industrifag, wants Vg2 Industriteknologi; no home, so no distance.
+  const profile = { programmeId: 'tp', areaId: 'tp-industriteknologi', home: null };
+  const matches = buildMatches(LISTINGS, profile, NOW, () => undefined);
+  const tailored = { ...ctx, matches };
+
+  it('"Passer best" puts the area first, then the rest of the path, then other programmes', () => {
+    // a/b are area trades (a has the nearer deadline), e is Tømrer (passed, other programme).
+    expect(ids(sortListings(LISTINGS, 'match', NOW, matches))).toEqual(['a', 'b', 'c', 'd', 'e']);
+    // Without matches it falls back to the deadline order.
+    expect(ids(sortListings(LISTINGS, 'match', NOW))).toEqual(ids(sortListings(LISTINGS, 'deadline', NOW)));
+  });
+
+  it('is the default sort', () => {
+    expect(DEFAULT_FILTERS.sort).toBe('match');
+  });
+
+  it('shows only the area in the area scope, the path in the programme scope', () => {
+    const withArea = groupListings(LISTINGS, DEFAULT_FILTERS, { ...tailored, scope: 'area' });
+    expect(ids(withArea.main)).toEqual(['a', 'b']);
+    expect(withArea.others).toEqual([]);
+    const crossover = [...LISTINGS, listing({ id: 'f', company: 'Fløyt Automasjon', trade: 'Automatiker', programme: 'Elektro og datateknologi' })];
+    const crossMatches = buildMatches(crossover, profile, NOW, () => undefined);
+    const path = groupListings(crossover, DEFAULT_FILTERS, { ...ctx, matches: crossMatches, scope: 'programme' });
+    expect(ids(path.main)).toEqual(['a', 'b', 'f']);
+  });
+
+  it('"Se alle" keeps everything but moves listings off the path last, whatever the sort', () => {
+    const all = groupListings(LISTINGS, withFilters({ sort: 'company' }), { ...tailored, scope: 'all' });
+    expect(ids(all.main)).toEqual(['b', 'a']);
+    expect(ids(all.others)).toEqual(['d', 'e', 'c']);
+  });
+
+  it('applies the ordinary filters on top of the scope', () => {
+    const result = groupListings(LISTINGS, withFilters({ counties: ['Oslo'] }), { ...tailored, scope: 'area' });
+    expect(ids(result.main)).toEqual(['b']);
+  });
+
+  it('leaves expired listings out of the tailored view and keeps them under "Se alle"', () => {
+    const expired = listing({ id: 'x', company: 'Utgått Sveis AS', trade: 'Sveiser', deadline: '2026-11-12' });
+    const list = [...LISTINGS, expired];
+    const m = buildMatches(list, profile, NOW, () => undefined);
+    const area = groupListings(list, DEFAULT_FILTERS, { ...ctx, matches: m, scope: 'area' });
+    expect(ids(area.main)).toEqual(['a', 'b']);
+    expect(area.expiredHidden).toBe(1);
+    const path = groupListings(list, DEFAULT_FILTERS, { ...ctx, matches: m, scope: 'programme' });
+    expect(ids(path.main)).not.toContain('x');
+    expect(path.expiredHidden).toBe(1);
+    // "Se alle": still there, after the open ones on the path.
+    const all = groupListings(list, DEFAULT_FILTERS, { ...ctx, matches: m, scope: 'all' });
+    expect(ids(all.main)).toEqual(['a', 'b', 'x']);
+    expect(all.expiredHidden).toBe(0);
+    // Filters apply first: an expired listing that does not match the search is not counted.
+    const searched = groupListings(list, withFilters({ query: 'ankerverk' }), { ...ctx, matches: m, scope: 'area' });
+    expect(searched.expiredHidden).toBe(0);
+    // The saved view always shows a saved listing, expired or not.
+    const saved = groupListings(list, withFilters({ savedOnly: true }), { ...ctx, savedIds: ['x'], matches: m, scope: 'area' });
+    expect(ids(saved.main)).toEqual(['x']);
+  });
+
+  it('words the note about hidden expired listings', () => {
+    expect(formatExpiredHidden(1)).toBe('Fristen har gått ut for 1 læreplass til.');
+    expect(formatExpiredHidden(2)).toBe('Fristen har gått ut for 2 læreplasser til.');
+  });
+
+  it('ignores the scope in the saved view and without a programme', () => {
+    const saved = groupListings(LISTINGS, withFilters({ savedOnly: true }), { ...tailored, scope: 'area' });
+    expect(ids(saved.main).sort()).toEqual(['b', 'd']);
+    const noProgramme = groupListings(LISTINGS, DEFAULT_FILTERS, { ...ctx, scope: 'area' });
+    expect(noProgramme.main).toHaveLength(LISTINGS.length);
   });
 });
 

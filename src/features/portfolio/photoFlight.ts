@@ -25,12 +25,12 @@ import { DUR, EASE_DRAWER, EASE_OUT } from '@/lib/motion';
 /** CSS `border-radius` of the photo at each place it can fly between, in px (TL TR BR BL). */
 export type Radii = readonly [number, number, number, number];
 export const RADII = {
-  /** Image at the top of a card: the card is rounded-lg (16) and clips it. */
-  card: [15, 15, 0, 0],
+  /** Image at the top of a card: the card is rounded-lg (12) with a 1px border and clips it. */
+  card: [11, 11, 0, 0],
   /** Timeline thumbnail: rounded-md. */
-  thumb: [12, 12, 12, 12],
+  thumb: [10, 10, 10, 10],
   /** Entry page hero: rounded-xl. */
-  hero: [24, 24, 24, 24],
+  hero: [16, 16, 16, 16],
 } as const satisfies Record<string, Radii>;
 
 interface Flight {

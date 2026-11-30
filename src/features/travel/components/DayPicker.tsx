@@ -29,11 +29,14 @@ export function DayPicker({ days, value, onChange }: DayPickerProps) {
             onClick={() => onChange(day.date)}
             aria-label={day.hasClasses ? undefined : `${day.label}, ingen timer`}
             className={cn(
-              'h-11 shrink-0 snap-start rounded-full px-4 text-small font-semibold whitespace-nowrap',
-              'transition-[scale,background-color,color] duration-150 ease-out active:scale-[0.97]',
+              'h-11 shrink-0 snap-start rounded-full border px-4 text-small font-semibold whitespace-nowrap',
+              'transition-[scale,background-color,color,border-color] duration-150 ease-out active:scale-[0.97]',
               selected
-                ? 'bg-primary text-primary-ink'
-                : cn('bg-surface shadow-1 hover:bg-surface-hover', day.hasClasses ? 'text-ink' : 'text-ink-3'),
+                ? 'border-ink bg-ink text-surface'
+                : cn(
+                    'border-line-strong bg-surface hover:bg-surface-hover',
+                    day.hasClasses ? 'text-ink' : 'text-ink-3',
+                  ),
             )}
           >
             {day.label}

@@ -36,7 +36,7 @@ export function PathDetail({ id, selected, ref }: PathDetailProps) {
         {node ? (
           <motion.div key={node.id} variants={swap} initial="hidden" animate="show" exit="exit" className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <h2 className="font-display text-title font-semibold tracking-tight text-ink">{node.detail.title}</h2>
+              <h2 className="text-title font-bold tracking-tight text-ink">{node.detail.title}</h2>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="primary" icon={<Clock />}>
                   {node.detail.duration}

@@ -182,6 +182,16 @@ export interface TripsRequest {
   walkSpeed: number;
   /** Default 6. */
   numTripPatterns?: number;
+  /**
+   * Also return trips whose rides are cancelled by real-time data (Entur leaves them out by
+   * default), marked with `cancelled: true`, so the app can warn about them.
+   */
+  includeCancelled?: boolean;
+  /**
+   * A "from now" lookup: the answer is cached for a shorter time so real-time delays stay
+   * fresh. Send `dateTime` rounded to the minute so callers in the same minute share it.
+   */
+  live?: boolean;
 }
 
 export interface TripsResponse {

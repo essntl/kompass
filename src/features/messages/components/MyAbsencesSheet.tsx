@@ -1,4 +1,4 @@
-import { CalendarCheck, Sparkles, Trash } from 'lucide-react';
+import { CalendarCheck, MessageSquareText, Trash } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import type { AbsenceRecord, CalendarEvent } from '@shared/types';
@@ -136,7 +136,7 @@ function AbsenceGroup({
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <Badge tone={past ? 'neutral' : 'danger'}>{row.reason}</Badge>
                     {record.source === 'ai' ? (
-                      <Badge tone="neutral" icon={<Sparkles />}>
+                      <Badge tone="neutral" icon={<MessageSquareText />}>
                         Fra chat
                       </Badge>
                     ) : null}

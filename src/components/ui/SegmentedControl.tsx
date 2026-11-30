@@ -83,7 +83,7 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-disabled={disabled || undefined}
       className={cn(
-        'relative grid auto-cols-fr grid-flow-col rounded-full bg-surface-2 p-1',
+        'relative grid auto-cols-fr grid-flow-col rounded-md bg-surface-2 p-1',
         fullWidth ? 'w-full' : 'inline-grid',
         disabled && 'pointer-events-none opacity-45',
         className,
@@ -93,7 +93,7 @@ export function SegmentedControl<T extends string>({
       <span
         aria-hidden
         style={thumbStyle}
-        className="motion-move absolute inset-y-1 left-1 rounded-full bg-raised shadow-1 transition-transform duration-250 ease-drawer"
+        className="motion-move absolute inset-y-1 left-1 rounded-sm bg-raised shadow-1 transition-transform duration-250 ease-drawer"
       />
       {options.map((option, index) => {
         const selected = index === selectedIndex;
@@ -112,7 +112,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              'relative z-10 inline-flex min-w-0 items-center justify-center gap-1.5 rounded-full px-3',
+              'relative z-10 inline-flex min-w-0 items-center justify-center gap-1.5 rounded-sm px-3',
               'font-semibold transition-[color,scale] duration-150 ease-out active:scale-[0.97]',
               'disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0',
               size === 'md' ? 'h-9 text-small' : 'hit-44 h-7 text-small',

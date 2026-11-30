@@ -6,7 +6,7 @@ export interface SubjectLabelProps {
   className?: string;
 }
 
-/** The subject's icon tile with its name, the same face the subject has in the timetable. */
+/** The subject's colour rail with its name, the same mark the subject has in the timetable. */
 export function SubjectLabel({ subject, className }: SubjectLabelProps) {
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-2 text-small text-ink-2', className)}>

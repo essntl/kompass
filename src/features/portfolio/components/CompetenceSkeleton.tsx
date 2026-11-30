@@ -21,7 +21,7 @@ export function CompetenceSkeleton() {
         <Skeleton className="h-4 w-40" />
         {[0, 1].map((key) => (
           <div key={key} className="flex flex-col gap-2 rounded-lg border border-line p-3">
-            <Skeleton className="h-6 w-20 rounded-full" />
+            <Skeleton className="h-6 w-20" />
             <Skeleton className="h-4 w-4/5" />
             <Skeleton className="h-3 w-3/5" />
           </div>

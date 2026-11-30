@@ -187,6 +187,41 @@ export function isUrgent(reminder: Reminder, now: Date): boolean {
   return false;
 }
 
+/**
+ * How pressing a reminder is, lower first: something urgent (a deadline within a week,
+ * an assessment today or tomorrow), then unread messages (someone is waiting for an
+ * answer), then what is coming up, and last absences already reported (just information).
+ */
+export function reminderTier(reminder: Reminder, now: Date): number {
+  if (isUrgent(reminder, now)) return 0;
+  switch (reminder.kind) {
+    case 'message':
+      return 1;
+    case 'assessment':
+    case 'deadline':
+    case 'event':
+      return 2;
+    case 'absence':
+      return 3;
+  }
+}
+
+/**
+ * Reminders with the most pressing first, for the one-card reminder widget. Within a
+ * tier the order from `buildReminders` (by due time) is kept.
+ */
+export function rankReminders(reminders: Reminder[], now: Date): Reminder[] {
+  return reminders
+    .map((reminder, index) => ({ reminder, index, tier: reminderTier(reminder, now) }))
+    .sort((a, b) => a.tier - b.tier || a.index - b.index)
+    .map((entry) => entry.reminder);
+}
+
+/** The single most urgent reminder, or null when there is nothing. */
+export function mostUrgentReminder(reminders: Reminder[], now: Date): Reminder | null {
+  return rankReminders(reminders, now)[0] ?? null;
+}
+
 /** The short "when" label next to a reminder: "om 3 dager", "på onsdag kl. 18:00", "14:32". */
 export function reminderWhen(reminder: Reminder, now: Date): string | null {
   const due = reminder.due;

@@ -57,13 +57,13 @@ export function SaveHeart({ listing, variant = 'ghost', size = 'md', className }
       aria-label={`Lagre annonsen fra ${listing.company}`}
       title={saved ? 'Lagret' : 'Lagre'}
       onClick={onClick}
-      className={cn(buttonClasses({ variant, size, iconOnly: true }), saved && variant === 'ghost' && 'bg-primary-soft', className)}
+      className={cn(buttonClasses({ variant, size, iconOnly: true }), className)}
     >
       <span ref={scope} aria-hidden className="relative inline-flex">
         <Heart
           className={cn(
             'transition-[color,fill] duration-150 ease-out',
-            saved ? 'fill-current text-primary-soft-ink' : 'fill-transparent text-ink-2',
+            saved ? 'fill-current text-primary' : 'fill-transparent text-ink-2',
           )}
         />
       </span>

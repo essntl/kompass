@@ -94,7 +94,7 @@ export function AddMenu({ onNewEvent, onImport }: AddMenuProps) {
             exit={{ opacity: 0, scale: 0.98, transition: tween.fast }}
             style={{ transformOrigin: 'top right' }}
             data-surface="raised"
-            className="absolute top-full right-0 z-30 mt-2 flex w-72 max-w-[calc(100vw-32px)] flex-col rounded-lg bg-surface p-1.5 shadow-2"
+            className="absolute top-full right-0 z-30 mt-2 flex w-72 max-w-[calc(100vw-32px)] flex-col rounded-lg border border-line bg-surface p-1.5 shadow-2"
           >
             {ITEMS.map((item, index) => (
               <button
@@ -109,7 +109,7 @@ export function AddMenu({ onNewEvent, onImport }: AddMenuProps) {
               >
                 <span
                   aria-hidden
-                  className="grid size-9 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-soft-ink [&_svg]:size-5"
+                  className="grid size-9 shrink-0 place-items-center text-ink-2 [&_svg]:size-5"
                 >
                   <item.icon />
                 </span>

@@ -8,18 +8,13 @@ const STOPS = ['Vg1', 'Vg2', 'Læretid', 'Fagbrev'] as const;
 /** Card on /info that leads to the "Utdanningsveier" map, with a small route line as a teaser. */
 export function PathTeaser() {
   return (
-    <Card as={Link} to="/info/veier" tone="primary-soft" padding="lg" interactive className="flex flex-col gap-4">
+    <Card as={Link} to="/info/veier" padding="lg" interactive className="flex flex-col gap-5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="font-display text-heading font-semibold tracking-tight">Hvor kan yrkesfag ta deg?</p>
-          <p className="mt-0.5 text-small">Se veien fra Vg1 til fagbrev, og hva du kan gjøre etterpå.</p>
+          <p className="text-heading font-bold tracking-tight text-ink">Hvor kan yrkesfag ta deg?</p>
+          <p className="mt-0.5 text-small text-ink-2">Se veien fra Vg1 til fagbrev, og hva du kan gjøre etterpå.</p>
         </div>
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-ink"
-        >
-          <ArrowRight className="size-5" />
-        </span>
+        <ArrowRight aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
       </div>
 
       {/* Decorative preview: the text above already says where the link goes. */}
@@ -35,7 +30,7 @@ export function PathTeaser() {
                   index === STOPS.length - 1 ? 'bg-accent' : 'bg-surface',
                 )}
               />
-              <span className="text-caption font-semibold">{stop}</span>
+              <span className="text-caption font-semibold text-ink-2">{stop}</span>
             </li>
           ))}
         </ol>

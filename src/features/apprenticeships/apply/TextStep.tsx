@@ -1,4 +1,4 @@
-import { CircleStop, RotateCw, Sparkles, TriangleExclamationPoint } from 'lucide-react';
+import { CircleStop, PenLine, RotateCw, TriangleExclamationPoint } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button, DemoBadge, Textarea } from '@/components/ui';
 import { MIN_TEXT_LENGTH } from '../logic/application';
@@ -36,7 +36,7 @@ export function TextStep({ text, mock, status, error, showLengthHint, onChange, 
             Stopp
           </Button>
         ) : (
-          <Button variant="soft" icon={hasText ? <RotateCw /> : <Sparkles />} onClick={onGenerate}>
+          <Button variant="soft" icon={hasText ? <RotateCw /> : <PenLine />} onClick={onGenerate}>
             {hasText ? 'Lag på nytt' : 'Lag utkast med KI'}
           </Button>
         )}

@@ -1,7 +1,6 @@
 import {
   CalendarClock,
   CalendarDays,
-  Check,
   GraduationCap,
   MapPin,
   SearchX,
@@ -27,11 +26,14 @@ import { useApplicationFor, useListing } from '@/stores/apprenticeships';
 import { ApplySheet } from './apply/ApplySheet';
 import { SentApplicationSheet } from './apply/SentApplicationSheet';
 import { ApplyActions } from './components/ApplyActions';
+import { CompanyMark } from './components/CompanyMark';
 import { DeadlineBadge } from './components/DeadlineBadge';
+import { MatchSummary } from './components/MatchSummary';
 import { splitParagraphs } from './logic/application';
 import { formatPositions } from './logic/filters';
 import { placeLabel } from './logic/place';
 import { useApprenticeshipUi } from './store';
+import { useListingMatch } from './useMatches';
 
 export function ListingDetailPage() {
   const { listingId } = useParams();
@@ -57,6 +59,7 @@ function ListingDetail({ listing }: { listing: Listing }) {
   const isDesktop = useIsDesktop();
   const now = useNow(60_000);
   const application = useApplicationFor(listing.id);
+  const match = useListingMatch(listing, now);
   const hasDraft = useApprenticeshipUi((s) => {
     const draft = s.drafts[listing.id];
     return !!draft && (draft.text.trim().length > 0 || draft.entryIds.length > 0);
@@ -84,19 +87,14 @@ function ListingDetail({ listing }: { listing: Listing }) {
         <div className="flex min-w-0 flex-col gap-6">
           <Card padding="lg" className="flex flex-col gap-5">
             <div className="flex items-center gap-4">
-              <Avatar
-                name={listing.company}
-                initials={listing.logo.initials}
-                color={listing.logo.color}
-                shape="square"
-                size="xl"
-              />
+              <CompanyMark listing={listing} size="lg" />
               <div className="min-w-0">
-                <p className="text-heading font-semibold text-ink">{listing.company}</p>
+                <p className="text-heading font-bold tracking-tight text-ink">{listing.company}</p>
                 <p className="text-small text-ink-2">Publisert {formatDaysUntil(listing.postedAt, now)}</p>
               </div>
             </div>
-            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+            {match ? <MatchSummary match={match} className="border-t border-line pt-4" /> : null}
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-4">
               <Fact icon={<Wrench />} label="Lærefag">
                 {listing.trade}
               </Fact>
@@ -151,7 +149,7 @@ function ListingDetail({ listing }: { listing: Listing }) {
             <Card padding="lg" className="flex flex-col gap-4">
               <div>
                 <p className="text-small text-ink-2">Søknadsfrist</p>
-                <p className="text-heading font-semibold">{formatDate(listing.deadline)}</p>
+                <p className="text-title font-bold tracking-tight">{formatDate(listing.deadline)}</p>
                 <DeadlineBadge deadline={listing.deadline} withDate={false} now={now} className="mt-2" />
               </div>
               {actions('card')}
@@ -163,15 +161,16 @@ function ListingDetail({ listing }: { listing: Listing }) {
       {!isDesktop ? (
         <>
           {/*
-            The route hides the bottom nav (`handle.hideBottomNav`), so the action bar takes the
-            nav's place: same height, same insets, above the home indicator. This spacer keeps
-            the last section clear of it (with the page's own 32px bottom padding).
+            The route hides the bottom nav (`handle.hideBottomNav`), so the action bar docks
+            where the tab bar was: full width, hairline on top, above the home indicator.
+            The spacer keeps the last section clear of it.
           */}
-          <div aria-hidden className="h-[calc(var(--nav-height)+var(--nav-offset))] shrink-0" />
-          <div className="fixed inset-x-0 bottom-(--nav-offset) z-(--z-sticky) pr-[max(var(--nav-inset),var(--safe-right))] pl-[max(var(--nav-inset),var(--safe-left))]">
-            <div className="mx-auto max-w-(--content-max) rounded-full bg-surface p-1.5 shadow-2" data-surface="raised">
-              {actions('bar')}
-            </div>
+          <div aria-hidden className="h-[calc(60px+var(--safe-bottom))] shrink-0" />
+          <div
+            className="fixed inset-x-0 bottom-0 z-(--z-sticky) border-t border-line bg-surface pt-2 pr-[calc(var(--gutter)+var(--safe-right))] pb-[max(8px,var(--safe-bottom))] pl-[calc(var(--gutter)+var(--safe-left))]"
+            data-surface="raised"
+          >
+            <div className="mx-auto max-w-(--content-max)">{actions('bar')}</div>
           </div>
         </>
       ) : null}
@@ -191,14 +190,14 @@ function ListingDetail({ listing }: { listing: Listing }) {
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3">
-      <span aria-hidden className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-sm bg-surface-2 text-ink-2 [&_svg]:size-4">
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <dt className="text-small text-ink-2">{label}</dt>
-        <dd className="text-body font-medium text-ink">{children}</dd>
-      </div>
+    <div className="min-w-0">
+      <dt className="flex items-center gap-1.5 text-small text-ink-2">
+        <span aria-hidden className="inline-flex text-ink-3 [&_svg]:size-3.5">
+          {icon}
+        </span>
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-body font-semibold wrap-break-word text-ink">{children}</dd>
     </div>
   );
 }
@@ -210,7 +209,7 @@ function BulletSection({ title, items }: { title: string; items: string[] }) {
       <ul className="flex flex-col gap-2.5">
         {items.map((item) => (
           <li key={item} className="flex items-start gap-3 text-body text-ink">
-            <Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
+            <span aria-hidden className="mt-2.5 h-px w-3 shrink-0 bg-ink-3" />
             <span>{item}</span>
           </li>
         ))}

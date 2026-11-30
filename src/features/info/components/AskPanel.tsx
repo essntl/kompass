@@ -1,4 +1,4 @@
-import { Info, MessageSquarePlus, Sparkles } from 'lucide-react';
+import { Info, MessageSquarePlus } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Card, Chip, ChipGroup } from '@/components/ui';
@@ -87,15 +87,9 @@ export function AskPanel({ revealThread = false }: AskPanelProps) {
     <section aria-labelledby={headingId}>
       <Card padding="lg" className="flex flex-col gap-5 overflow-hidden">
         <div className="flex items-start gap-3">
-          <span
-            aria-hidden
-            className="grid size-11 shrink-0 place-items-center rounded-md bg-primary text-primary-ink"
-          >
-            <Sparkles className="size-5" />
-          </span>
           <div className="min-w-0 flex-1">
             {/* One title for the whole card, before and during a conversation. */}
-            <h2 id={headingId} className="font-display text-heading font-semibold tracking-tight text-ink">
+            <h2 id={headingId} className="text-heading font-bold tracking-tight text-ink">
               Hva lurer du på?
             </h2>
             {turns.length ? null : (

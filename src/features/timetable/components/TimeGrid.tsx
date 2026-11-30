@@ -83,8 +83,8 @@ export function TimeGrid({
                   </span>
                   <span
                     className={cn(
-                      'grid size-7 place-items-center rounded-full text-small font-semibold nums',
-                      isToday ? 'bg-primary text-primary-ink' : 'text-ink',
+                      'grid size-7 place-items-center rounded-full text-small font-bold nums',
+                      isToday ? 'bg-ink text-surface' : 'text-ink',
                     )}
                   >
                     {date.getDate()}
@@ -154,7 +154,7 @@ export function TimeGrid({
           ))}
           {showNowPill ? (
             <span
-              className="absolute right-0.5 z-10 -translate-y-1/2 rounded-full bg-accent px-1.5 text-caption font-semibold text-accent-ink nums"
+              className="absolute right-0.5 z-10 -translate-y-1/2 rounded-sm bg-primary px-1 text-caption font-semibold text-primary-ink nums"
               style={{ top: nowOffset }}
             >
               {formatTime(now)}
@@ -203,15 +203,15 @@ export function TimeGrid({
                     </div>
                   ))}
                   {isToday && showNow ? (
-                    // "Now" is the signal colour: a dark-amber line (visible on every fill,
-                    // in both themes) from a sun-yellow dot.
+                    // "Now" is emerald (identity v3): a line from a dot, ringed in the
+                    // surface colour so it reads on every block fill in both themes.
                     <div
                       aria-hidden
                       className="pointer-events-none absolute inset-x-0 z-10 flex items-center"
                       style={{ top: nowOffset }}
                     >
-                      <span className="-ml-1.5 size-3 shrink-0 -translate-y-1/2 rounded-full border-2 border-accent-soft-ink bg-accent" />
-                      <span className="h-0.5 flex-1 -translate-y-1/2 bg-accent-soft-ink" />
+                      <span className="-ml-1.5 size-3 shrink-0 -translate-y-1/2 rounded-full border-2 border-surface bg-primary" />
+                      <span className="h-0.5 flex-1 -translate-y-1/2 bg-primary" />
                     </div>
                   ) : null}
                 </div>

@@ -26,7 +26,7 @@ export function PdfReadingState({ fileName }: { fileName: string }) {
   return (
     <div aria-busy className="flex flex-col gap-4">
       <div className="flex items-start gap-3">
-        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-soft-ink [&_svg]:size-5">
+        <span aria-hidden className="mt-0.5 shrink-0 text-ink-2 [&_svg]:size-5">
           <ScanText />
         </span>
         <div className="min-w-0 flex-1">
@@ -48,7 +48,7 @@ export function PdfReadingState({ fileName }: { fileName: string }) {
         KI-en leser <span className="font-semibold text-ink">{fileName}</span>. Det tar vanligvis 10–30 sekunder.
       </p>
 
-      <Card tone="primary-soft">
+      <Card tone="sunken">
         <Skeleton className="h-7 w-36" />
         <Skeleton className="mt-2 h-4 w-52 max-w-full" />
       </Card>

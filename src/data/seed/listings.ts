@@ -1,10 +1,12 @@
 import { addDays } from 'date-fns';
-import type { ISODate, Listing, SubjectColor } from '@shared/types';
+import type { ISODate, Listing, Place, SubjectColor } from '@shared/types';
 import { toISODate } from '@/lib/date';
 
 /**
- * Twenty fictional apprenticeship listings. Every company name is invented for the demo.
- * Deadlines, posting dates and start dates are placed relative to "now" by `buildSeedListings`.
+ * Fictional apprenticeship listings across seven programmes, most of them in Oslo and
+ * Akershus. Every company name is invented for the demo; trade names come from
+ * `@shared/programmes`. Deadlines, posting dates and start dates are placed relative to
+ * "now" by `buildSeedListings` (one deadline has just passed, to show how that looks).
  */
 interface SeedListing {
   id: string;
@@ -14,7 +16,7 @@ interface SeedListing {
   title: string;
   location: string;
   county: string;
-  /** Days from "now" until the deadline (3–75). */
+  /** Days from "now" until the deadline (3–75; negative = already passed). */
   deadlineIn: number;
   postedDaysAgo: number;
   /** Start day in August, e.g. 10 → 10 August. */
@@ -36,6 +38,8 @@ const ELEKTRO = 'Elektro og datateknologi';
 const BYGG = 'Bygg- og anleggsteknikk';
 const MAT = 'Restaurant- og matfag';
 const HELSE = 'Helse- og oppvekstfag';
+const IT = 'Informasjonsteknologi og medieproduksjon';
+const SALG = 'Salg, service og reiseliv';
 
 const LISTINGS: SeedListing[] = [
   {
@@ -358,7 +362,7 @@ const LISTINGS: SeedListing[] = [
   {
     id: 'l-elvekjemi',
     company: 'Elvekjemi Industrier AS',
-    trade: 'Kjemiprosess',
+    trade: 'Fagoperatør i kjemisk prosessindustri',
     programme: TIF,
     title: 'Lærlinger i kjemiprosessfaget',
     location: 'Porsgrunn',
@@ -635,9 +639,9 @@ const LISTINGS: SeedListing[] = [
   {
     id: 'l-bolgeblikk',
     company: 'Bølgeblikk Ventilasjon AS',
-    trade: 'Ventilasjons- og blikkenslager',
+    trade: 'Blikkenslager',
     programme: BYGG,
-    title: 'Lærling i ventilasjons- og blikkenslagerfaget',
+    title: 'Lærling som blikkenslager',
     location: 'Oslo',
     county: 'Oslo',
     deadlineIn: 55,
@@ -656,7 +660,7 @@ const LISTINGS: SeedListing[] = [
       'Sikre arbeidsplassen ved arbeid i høyden',
     ],
     requirements: [
-      'Fullført Vg2 ventilasjon, membran og taktekking innen oppstart',
+      'Fullført Vg2 klima, energi og miljøteknikk innen oppstart',
       'Du tåler å jobbe ute i all slags vær',
       'Praktisk og nøyaktig',
     ],
@@ -674,7 +678,7 @@ const LISTINGS: SeedListing[] = [
   {
     id: 'l-tindalu',
     company: 'Tindalu Profiler AS',
-    trade: 'Produksjonsteknikk',
+    trade: 'Fagoperatør i produksjonsteknikk',
     programme: TIF,
     title: 'Lærling i produksjonsteknikkfaget',
     location: 'Kongsvinger',
@@ -829,7 +833,889 @@ const LISTINGS: SeedListing[] = [
     initials: 'SA',
     color: 1,
   },
+
+  // ---------------------------------------------------------------- phase 4: more programmes
+  // Oslo and Akershus, so several programmes have realistic hits close to home.
+  {
+    id: 'l-alnafjell',
+    company: 'Alnafjell Stål AS',
+    trade: 'Sveiser',
+    programme: TIF,
+    title: 'Sveiselærling til stålmontasje på Alnabru',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 16,
+    postedDaysAgo: 9,
+    startDay: 10,
+    positions: 2,
+    summary:
+      'Vi lager og monterer stålkonstruksjoner til næringsbygg i Oslo. To lærlinger får sveise fra første uke, tett på en erfaren sveiser.',
+    description:
+      'Alnafjell Stål har 28 ansatte og eget verksted på Alnabru. Vi lager bjelker, trapper, plattformer og rekkverk, og vi monterer det meste selv ute på byggeplassen.\n\nSom lærling starter du i verkstedet med MAG-sveising på stål. Etter hvert lærer du TIG på rustfritt og blir med montasjelaget ut. Vi betaler sveisesertifikatene underveis.',
+    tasks: [
+      'Sveise bjelker, trapper og rekkverk i stål',
+      'Kappe, bore og klargjøre profiler etter tegning',
+      'Hefte og rette opp konstruksjoner før sveising',
+      'Kontrollere egne sveiser visuelt og med mål',
+      'Være med på montasje på byggeplass',
+    ],
+    requirements: [
+      'Fullført Vg2 industriteknologi innen oppstart',
+      'Du liker praktisk arbeid og er nøyaktig',
+      'Du møter presis og følger sikkerhetsrutinene',
+    ],
+    offers: [
+      'Sveisesertifikater betalt av bedriften',
+      'Lønn etter tariff',
+      'Arbeidstøy, vernesko og sveisemaske',
+      'Kort vei fra T-banen og bussen på Alnabru',
+    ],
+    contactName: 'Sindre Aasen',
+    contactRole: 'Verksmester',
+    initials: 'AS',
+    color: 3,
+  },
+  {
+    id: 'l-stromtak',
+    company: 'Strømtak Elektro AS',
+    trade: 'Elektriker',
+    programme: ELEKTRO,
+    title: 'Elektrikerlærlinger til nybygg og service på Romerike',
+    location: 'Lillestrøm',
+    county: 'Akershus',
+    deadlineIn: 21,
+    postedDaysAgo: 12,
+    startDay: 17,
+    positions: 2,
+    summary:
+      'Installasjonsfirma med 30 ansatte på Strømmen. Vi tar inn to lærlinger som vil jobbe med alt fra boliger til butikker.',
+    description:
+      'Strømtak gjør elektriske installasjoner i nybygg, fornyer gamle anlegg og har serviceavtaler med butikker på Romerike. De fleste oppdragene er under en halvtime fra verkstedet.\n\nDu følger en fast montør det første året. Etter hvert får du ansvar for egne deler av jobben, og du tar kurs i elsikkerhet tidlig i læretiden.',
+    tasks: [
+      'Trekke kabel og montere rør og kanaler',
+      'Koble opp sikringsskap, lys og stikkontakter',
+      'Montere ladere for elbil',
+      'Måle og dokumentere anlegget før overlevering',
+      'Feilsøke på serviceoppdrag hos kunder',
+    ],
+    requirements: [
+      'Fullført Vg2 elenergi og ekom innen oppstart',
+      'Normalt fargesyn',
+      'Du er ryddig og hyggelig mot kunder',
+      'Lite fravær fra Vg1 og Vg2',
+    ],
+    offers: [
+      'Fast montør som følger deg opp',
+      'Lønn etter tariff',
+      'Verktøykasse, arbeidstøy og nettbrett',
+      'Lærlingtreff to ganger i halvåret',
+    ],
+    contactName: 'Kari Mørk',
+    contactRole: 'Lærlingansvarlig',
+    initials: 'ST',
+    color: 5,
+  },
+  {
+    id: 'l-fiberlinja',
+    company: 'Fiberlinja Nett AS',
+    trade: 'Telekommunikasjonsmontør',
+    programme: ELEKTRO,
+    title: 'Lærling i telekommunikasjonsmontørfaget',
+    location: 'Ski',
+    county: 'Akershus',
+    deadlineIn: 33,
+    postedDaysAgo: 7,
+    startDay: 10,
+    positions: 2,
+    summary:
+      'Vi bygger fibernett til boliger og bedrifter i Follo. Bli med og lær hvordan internett kommer fram til folk.',
+    description:
+      'Fiberlinja Nett har 45 ansatte og bygger og drifter fibernett i Nordre Follo, Ås og Vestby. Vi jobber både ute i grøfter og kummer og inne i tekniske rom.\n\nSom lærling lærer du å legge, skjøte og måle fiber og å koble opp utstyr hos kundene. Du kjører sammen med en erfaren montør, og vi hjelper deg med førerkort når du er gammel nok.',
+    tasks: [
+      'Legge og trekke fiberkabel i rør og kanaler',
+      'Skjøte fiber med skjøtemaskin',
+      'Måle og dokumentere kvaliteten på linjene',
+      'Montere og koble opp utstyr hos kunder',
+      'Finne og rette feil i nettet',
+    ],
+    requirements: [
+      'Fullført Vg2 datateknologi og elektronikk innen oppstart',
+      'Du liker å jobbe både ute og inne',
+      'Nøyaktig og tålmodig',
+      'Normalt fargesyn',
+    ],
+    offers: [
+      'Opplæring på moderne måle- og skjøteutstyr',
+      'Lønn etter tariff',
+      'Støtte til førerkort klasse B',
+      'Arbeidstøy for alle årstider',
+    ],
+    contactName: 'Henrik Bø',
+    contactRole: 'Fagleder',
+    initials: 'FN',
+    color: 7,
+  },
+  {
+    id: 'l-luftveien',
+    company: 'Luftveien Klima AS',
+    trade: 'Ventilasjonstekniker',
+    programme: ELEKTRO,
+    title: 'Lærling i ventilasjonsteknikk',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 40,
+    postedDaysAgo: 10,
+    startDay: 17,
+    positions: 1,
+    summary:
+      'Vi monterer og vedlikeholder ventilasjonsanlegg i skoler, kontorer og boligblokker. Én læreplass med oppmøte på Ulven.',
+    description:
+      'Luftveien Klima er 25 teknikere som monterer nye anlegg og tar service på gamle. Et godt ventilasjonsanlegg merker ingen, men alle merker det når det ikke virker.\n\nDu lærer å montere kanaler og aggregater, regulere luftmengder og feilsøke på styringer. Mye av arbeidet skjer i tekniske rom og på tak.',
+    tasks: [
+      'Montere kanaler, ventiler og aggregater',
+      'Måle og regulere luftmengder',
+      'Bytte filtre og ta service på anlegg',
+      'Feilsøke på enkle styringer',
+      'Fylle ut servicerapporter',
+    ],
+    requirements: [
+      'Fullført Vg2 kulde-, varmepumpe- og ventilasjonsteknikk innen oppstart',
+      'Du er praktisk og liker å skru',
+      'Du har ikke høydeskrekk',
+    ],
+    offers: [
+      'Fadder gjennom hele læretiden',
+      'Lønn etter tariff',
+      'Servicebil med verktøy når du har førerkort',
+      'Kurs i fallsikring',
+    ],
+    contactName: 'Jonas Engen',
+    contactRole: 'Serviceleder',
+    initials: 'LK',
+    color: 2,
+  },
+  {
+    id: 'l-gnistlia',
+    company: 'Gnistlia Elektro AS',
+    trade: 'Elektriker',
+    programme: ELEKTRO,
+    title: 'Elektrikerlærling til landbruk og bolig',
+    location: 'Jessheim',
+    county: 'Akershus',
+    deadlineIn: -4,
+    postedDaysAgo: 34,
+    startDay: 10,
+    positions: 1,
+    summary:
+      'Elektrofirma på Jessheim med oppdrag på gårder, i boliger og i lagerbygg rundt Gardermoen.',
+    description:
+      'Gnistlia Elektro er 14 ansatte. Vi har mange faste kunder i landbruket, og vi bygger anlegg i nye lagerbygg langs E6.\n\nLærlingen vår får en variert hverdag med både nyanlegg og feilsøking. Du er med i alle deler av jobben, fra befaring til sluttkontroll.',
+    tasks: [
+      'Installere strøm og lys i boliger og driftsbygninger',
+      'Montere tavler og styringer for vifter og pumper',
+      'Feilsøke på anlegg som har stoppet',
+      'Sluttkontroll og dokumentasjon',
+    ],
+    requirements: [
+      'Fullført Vg2 elenergi og ekom innen oppstart',
+      'Normalt fargesyn',
+      'Du er selvstendig og tar ansvar',
+    ],
+    offers: [
+      'Variert arbeid i et lite og trygt firma',
+      'Lønn etter tariff',
+      'Verktøy og arbeidstøy',
+      'Støtte til førerkort etter første år',
+    ],
+    contactName: 'Eirik Holm',
+    contactRole: 'Daglig leder',
+    initials: 'GE',
+    color: 4,
+  },
+  {
+    id: 'l-linjeverket',
+    company: 'Linjeverket Energi AS',
+    trade: 'Energimontør',
+    programme: ELEKTRO,
+    title: 'Lærling som energimontør i strømnettet',
+    location: 'Kløfta',
+    county: 'Akershus',
+    deadlineIn: 18,
+    postedDaysAgo: 9,
+    startDay: 17,
+    positions: 2,
+    summary:
+      'Vi bygger og vedlikeholder strømnettet på Øvre Romerike, fra nettstasjoner til luftlinjer. To læreplasser fra august.',
+    description:
+      'Linjeverket Energi har 60 montører som jobber for nettselskapene på Romerike. Vi bygger nye linjer og kabelanlegg, og vi rykker ut når strømmen går.\n\nSom lærling er du med på lag med erfarne montører. Du lærer å jobbe trygt med høyspent, og du tar kurs i førstehjelp og arbeid i høyden det første halvåret.',
+    tasks: [
+      'Bygge og vedlikeholde luftlinjer og kabelanlegg',
+      'Montere utstyr i nettstasjoner',
+      'Grave ned og skjøte kabel',
+      'Rydde og sikre arbeidsplassen',
+      'Være med på feilretting etter uvær',
+    ],
+    requirements: [
+      'Fullført Vg2 elenergi og ekom innen oppstart',
+      'Du liker å jobbe ute i all slags vær',
+      'Du har ikke høydeskrekk',
+      'Normalt fargesyn',
+    ],
+    offers: [
+      'Fast lag og fadder gjennom hele læretiden',
+      'Lønn etter tariff med tillegg for utrykning',
+      'Klær og verneutstyr for alle årstider',
+      'Støtte til førerkort klasse B',
+    ],
+    contactName: 'Sigrid Lunde',
+    contactRole: 'Opplæringsleder',
+    initials: 'LV',
+    color: 8,
+  },
+  {
+    id: 'l-heistaket',
+    company: 'Heistaket AS',
+    trade: 'Heismontør',
+    programme: ELEKTRO,
+    title: 'Heismontørlærling i Oslo vest',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 27,
+    postedDaysAgo: 4,
+    startDay: 10,
+    positions: 1,
+    summary:
+      'Vi monterer og tar service på heiser og rulletrapper i boligblokker, kontorbygg og kjøpesentre. Én læreplass med oppmøte på Skøyen.',
+    description:
+      'Heistaket har 35 ansatte og passer på over tusen heiser i Oslo og Bærum. Noen dager monterer vi en ny heis fra bunnen, andre dager finner vi feilen på en heis som har stoppet.\n\nDu følger en erfaren montør og lærer mekanikk, elektro og styring. Vi legger vekt på sikkerhet, og du får god tid til å lære hvert steg.',
+    tasks: [
+      'Montere nye heiser sammen med montøren din',
+      'Ta service og bytte slitedeler',
+      'Feilsøke på styring og elektrisk anlegg',
+      'Teste heiser før de tas i bruk',
+      'Skrive servicerapport på nettbrett',
+    ],
+    requirements: [
+      'Fullført Vg2 elenergi og ekom innen oppstart',
+      'Du liker både mekanikk og elektro',
+      'Du er nøyaktig og følger sikkerhetsregler',
+    ],
+    offers: [
+      'Fast montør som følger deg opp',
+      'Lønn etter tariff',
+      'Verktøy, arbeidstøy og nettbrett',
+      'Kort vei fra Skøyen stasjon',
+    ],
+    contactName: 'Tobias Aune',
+    contactRole: 'Servicesjef',
+    initials: 'HA',
+    color: 7,
+  },
+  {
+    id: 'l-vannvei',
+    company: 'Vannvei Rør AS',
+    trade: 'Rørlegger',
+    programme: BYGG,
+    title: 'Rørleggerlærling til bad og nybygg',
+    location: 'Bærum',
+    county: 'Akershus',
+    deadlineIn: 19,
+    postedDaysAgo: 6,
+    startDay: 17,
+    positions: 2,
+    summary:
+      'Rørleggerfirma på Bekkestua som pusser opp bad og legger rør i nye boliger. To lærlinger fra august.',
+    description:
+      'Vannvei Rør har 18 rørleggere og to servicebiler som rykker ut på lekkasjer. Mesteparten av jobbene er i Bærum og Oslo vest.\n\nSom lærling er du med på hele jobben: fra du river et gammelt bad til vannet er satt på igjen. Du lærer å lese tegninger, legge varmekabler og montere utstyr riktig og tett.',
+    tasks: [
+      'Legge vann- og avløpsrør i nye boliger',
+      'Montere servant, dusj, toalett og varmtvannsbereder',
+      'Pusse opp bad sammen med flislegger og elektriker',
+      'Finne og reparere lekkasjer',
+      'Dokumentere arbeidet med bilder og sjekklister',
+    ],
+    requirements: [
+      'Fullført Vg2 rørlegger innen oppstart',
+      'Du er nøyaktig og ryddig',
+      'Du er høflig når du jobber hjemme hos folk',
+    ],
+    offers: [
+      'Fast rørlegger som følger deg opp',
+      'Lønn etter tariff',
+      'Egen verktøykasse og arbeidstøy',
+      'Mulighet for fast jobb etter fagbrevet',
+    ],
+    contactName: 'Mona Haugen',
+    contactRole: 'Prosjektleder',
+    initials: 'VR',
+    color: 6,
+  },
+  {
+    id: 'l-steinbrua',
+    company: 'Steinbrua Anlegg AS',
+    trade: 'Anleggsmaskinfører',
+    programme: BYGG,
+    title: 'Lærling som anleggsmaskinfører',
+    location: 'Nordre Follo',
+    county: 'Akershus',
+    deadlineIn: 28,
+    postedDaysAgo: 14,
+    startDay: 10,
+    positions: 2,
+    summary:
+      'Entreprenør som graver tomter, legger vann og avløp og bygger veier i Follo. Vi søker to lærlinger som vil kjøre maskin.',
+    description:
+      'Steinbrua Anlegg har 60 ansatte og en maskinpark med gravemaskiner, hjullastere og dumpere. Basen vår ligger på Langhus.\n\nDu starter med mindre maskiner og jobber deg opp. Vi legger vekt på sikkerhet, så du lærer å planlegge jobben og samarbeide med de som jobber rundt maskinen.',
+    tasks: [
+      'Grave grøfter og tomter med gravemaskin',
+      'Flytte masse med hjullaster og dumper',
+      'Legge rør for vann og avløp sammen med rørlaget',
+      'Daglig sjekk og enkelt vedlikehold av maskinene',
+      'Sikre arbeidsplassen og følge arbeidsvarslingen',
+    ],
+    requirements: [
+      'Fullført Vg2 anleggsteknikk innen oppstart',
+      'Du er rolig og har god oversikt',
+      'Du liker å jobbe ute i all slags vær',
+    ],
+    offers: [
+      'Opplæring på moderne maskiner med GPS-styring',
+      'Lønn etter tariff',
+      'Arbeidstøy og vernesko',
+      'Støtte til førerkort klasse B og BE',
+    ],
+    contactName: 'Tor Gunnar Lie',
+    contactRole: 'Anleggsleder',
+    initials: 'SG',
+    color: 8,
+  },
+  {
+    id: 'l-penselstrok',
+    company: 'Penselstrøk Maleri AS',
+    trade: 'Maler',
+    programme: BYGG,
+    title: 'Malerlærling til oppussing i Oslo',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 47,
+    postedDaysAgo: 5,
+    startDay: 17,
+    positions: 1,
+    summary:
+      'Malerfirma på Sagene som pusser opp leiligheter, trappeoppganger og fasader. Én læreplass fra august.',
+    description:
+      'Penselstrøk har ti malere. Vi jobber mest i bygårder i indre Oslo, både inne og ute på fasader om sommeren.\n\nSom lærling lærer du å forberede underlaget skikkelig, for det er det som gir et pent resultat. Du lærer også tapetsering, sparkling og å velge riktig maling til jobben.',
+    tasks: [
+      'Vaske, sparkle og slipe vegger og tak',
+      'Male med pensel, rull og sprøyte',
+      'Tapetsere og sette opp vev',
+      'Dekke til og rydde etter seg hos kunden',
+    ],
+    requirements: [
+      'Fullført Vg2 overflateteknikk innen oppstart',
+      'Du er tålmodig og har sans for detaljer',
+      'Du er høflig mot kunder',
+    ],
+    offers: [
+      'Tett oppfølging i et lite firma',
+      'Lønn etter tariff',
+      'Arbeidstøy og verktøy',
+      'Kort reisevei med trikk og buss',
+    ],
+    contactName: 'Ali Rahimi',
+    contactRole: 'Malermester',
+    initials: 'PM',
+    color: 1,
+  },
+  {
+    id: 'l-kloverenga',
+    company: 'Kløverenga barnehage',
+    trade: 'Barne- og ungdomsarbeider',
+    programme: HELSE,
+    title: 'Lærling i barne- og ungdomsarbeiderfaget',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 11,
+    postedDaysAgo: 13,
+    startDay: 3,
+    positions: 2,
+    summary:
+      'Barnehage på Tøyen med seks avdelinger. Vi søker to lærlinger som liker å leke, synge og være ute.',
+    description:
+      'Kløverenga har 90 barn fra ett til seks år og et personale som snakker mange språk. Vi bruker nærområdet mye: parken, museet og biblioteket.\n\nSom lærling har du en fast veileder på avdelingen din. Du er med på alt fra måltider og påkledning til planlegging av turer og aktiviteter.',
+    tasks: [
+      'Leke med og ta vare på barna gjennom dagen',
+      'Planlegge og lede aktiviteter og turer',
+      'Hjelpe barna med måltider, påkledning og hvile',
+      'Snakke med foreldre ved levering og henting',
+      'Dokumentere og delta på avdelingsmøter',
+    ],
+    requirements: [
+      'Fullført Vg2 barne- og ungdomsarbeiderfag innen oppstart',
+      'Du er tålmodig, blid og til å stole på',
+      'God muntlig norsk',
+      'Politiattest må legges fram før oppstart',
+    ],
+    offers: [
+      'Fast veileder og veiledning hver uke',
+      'Lønn etter tariff',
+      'Kurs i førstehjelp for barn',
+      'Et stort og inkluderende personale',
+    ],
+    contactName: 'Linda Ødegård',
+    contactRole: 'Styrer',
+    initials: 'KL',
+    color: 3,
+  },
+  {
+    id: 'l-lindelokka',
+    company: 'Lindeløkka helsehus',
+    trade: 'Helsefagarbeider',
+    programme: HELSE,
+    title: 'Helsefagarbeiderlærling til korttidsavdeling',
+    location: 'Lørenskog',
+    county: 'Akershus',
+    deadlineIn: 30,
+    postedDaysAgo: 9,
+    startDay: 17,
+    positions: 2,
+    summary:
+      'Helsehus på Fjellhamar med korttids- og rehabiliteringsplasser. To lærlinger får jobbe tett med sykepleiere og fysioterapeuter.',
+    description:
+      'Pasientene hos oss kommer ofte rett fra sykehuset og skal bli sterke nok til å flytte hjem igjen. Det gir mye variasjon og mange gode samtaler.\n\nSom lærling går du i turnus med veilederen din. Du lærer stell, observasjon og dokumentasjon, og du er med når pasientene trener.',
+    tasks: [
+      'Hjelpe pasienter med stell, måltider og trening',
+      'Måle blodtrykk, puls og temperatur',
+      'Observere og rapportere endringer',
+      'Dokumentere i journalsystemet',
+      'Samarbeide med pårørende og andre yrkesgrupper',
+    ],
+    requirements: [
+      'Fullført Vg2 helsearbeiderfag innen oppstart',
+      'Du er omsorgsfull og ser folk',
+      'God muntlig og skriftlig norsk',
+      'Politiattest må legges fram før oppstart',
+    ],
+    offers: [
+      'Fast veileder i hele læretiden',
+      'Lønn etter tariff med tillegg for kveld og helg',
+      'Kurs i forflytning og legemiddelhåndtering',
+      'Buss fra Lillestrøm og Oslo til døra',
+    ],
+    contactName: 'Hege Ruud',
+    contactRole: 'Avdelingssykepleier',
+    initials: 'LH',
+    color: 5,
+  },
+  {
+    id: 'l-ostvei',
+    company: 'Østvei Ambulanse AS',
+    trade: 'Ambulansearbeider',
+    programme: HELSE,
+    title: 'Lærling i ambulansefaget',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 52,
+    postedDaysAgo: 4,
+    startDay: 10,
+    positions: 1,
+    summary:
+      'Vi kjører pasienttransport og ambulanseoppdrag i Oslo og nabokommunene. Én læreplass for deg som er rolig når det står på.',
+    description:
+      'Østvei Ambulanse har stasjon på Bryn og 40 ansatte. Vi kjører både planlagte turer og akutte oppdrag på oppdrag fra AMK.\n\nSom lærling er du alltid på bil med en erfaren ambulansearbeider. Du lærer undersøkelse, behandling og kommunikasjon, og du får øvelseskjøring på bane.',
+    tasks: [
+      'Undersøke og gi førstehjelp til pasienter',
+      'Flytte og transportere pasienter trygt',
+      'Sjekke og fylle opp utstyret i bilen',
+      'Rapportere til lege og sykehus',
+      'Øve på utrykningskjøring',
+    ],
+    requirements: [
+      'Fullført Vg2 ambulansefag innen oppstart',
+      'Du er fylt 18 år og har førerkort klasse B',
+      'God fysisk form',
+      'Politiattest må legges fram før oppstart',
+    ],
+    offers: [
+      'Fast makker og veileder',
+      'Lønn etter tariff med tillegg',
+      'Uniform og verneutstyr',
+      'Kurs i utrykningskjøring',
+    ],
+    contactName: 'Daniel Strand',
+    contactRole: 'Stasjonsleder',
+    initials: 'ØA',
+    color: 4,
+  },
+  {
+    id: 'l-surdeigsbua',
+    company: 'Surdeigsbua bakeri',
+    trade: 'Baker',
+    programme: MAT,
+    title: 'Bakerlærling til håndverksbakeri',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 15,
+    postedDaysAgo: 8,
+    startDay: 3,
+    positions: 1,
+    summary:
+      'Lite bakeri på Bjølsen som baker surdeigsbrød, boller og kanelsnurrer hver natt. Vi søker én lærling.',
+    description:
+      'Surdeigsbua har to utsalg og et bakeri med steinovn. Alt lages fra bunnen, og surdeigen vår er over ti år gammel.\n\nBakere begynner tidlig. Du jobber fra klokka fire om morgenen og er ferdig tidlig på dagen. Du lærer deig, heving og steking, og etter hvert får du lage egne produkter.',
+    tasks: [
+      'Veie opp og blande deiger',
+      'Forme brød, rundstykker og boller',
+      'Heve og steke i stein- og dampovn',
+      'Holde bakeriet rent etter hygienerutinene',
+      'Hjelpe til i utsalget i helgene',
+    ],
+    requirements: [
+      'Fullført Vg2 baker og konditor innen oppstart',
+      'Du er morgenfrisk',
+      'Du liker å jobbe med hendene og i team',
+    ],
+    offers: [
+      'Opplæring i tradisjonell baking med surdeig',
+      'Lønn etter tariff med tillegg for natt',
+      'Fri de fleste ettermiddager',
+      'Brød med hjem hver dag',
+    ],
+    contactName: 'Ingrid Vik',
+    contactRole: 'Bakermester',
+    initials: 'SU',
+    color: 7,
+  },
+  {
+    id: 'l-kanelsvingen',
+    company: 'Konditori Kanelsvingen',
+    trade: 'Konditor',
+    programme: MAT,
+    title: 'Konditorlærling i Asker sentrum',
+    location: 'Asker',
+    county: 'Akershus',
+    deadlineIn: 36,
+    postedDaysAgo: 11,
+    startDay: 10,
+    positions: 1,
+    summary:
+      'Konditori med kafé som lager kaker, sjokolade og bakst til selskaper. Én læreplass for deg som liker presisjon.',
+    description:
+      'Kanelsvingen har 12 ansatte, og vi lager alt fra hverdagskaker til bryllupskaker i flere etasjer. Før jul lager vi også konfekt og pepperkakehus.\n\nSom lærling lærer du bunner, kremer, glasurer og dekor. Du får prøve deg i kaféen også, så du ser hva kundene liker.',
+    tasks: [
+      'Bake kakebunner, terter og wienerbrød',
+      'Lage kremer, fyll og glasurer',
+      'Dekorere kaker etter bestilling',
+      'Temperere sjokolade og lage konfekt',
+      'Følge rutinene for hygiene og allergener',
+    ],
+    requirements: [
+      'Fullført Vg2 baker og konditor innen oppstart',
+      'Du er nøyaktig og kreativ',
+      'Du kan jobbe noen lørdager',
+    ],
+    offers: [
+      'Opplæring hos en erfaren konditormester',
+      'Lønn etter tariff',
+      'Arbeidsklær og personalrabatt',
+      'Gåavstand fra Asker stasjon',
+    ],
+    contactName: 'Marianne Kolstad',
+    contactRole: 'Konditormester',
+    initials: 'KK',
+    color: 6,
+  },
+  {
+    id: 'l-brygga',
+    company: 'Brygga Spiseri',
+    trade: 'Servitør',
+    programme: MAT,
+    title: 'Servitørlærling til restaurant ved sjøen',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 44,
+    postedDaysAgo: 6,
+    startDay: 3,
+    positions: 2,
+    summary:
+      'Restaurant på Aker Brygge med 120 plasser og stor uteservering. To lærlinger i servitørfaget fra august.',
+    description:
+      'Brygga Spiseri har lunsj, middag og selskaper hele året. Om sommeren har vi plass til 200 gjester ute.\n\nSom lærling lærer du å ta imot gjester, anbefale mat og drikke og holde orden på bordene dine. Du får opplæring i vinkunnskap når du er gammel nok.',
+    tasks: [
+      'Ta imot gjester og ta opp bestillinger',
+      'Servere mat og drikke',
+      'Dekke bord og gjøre klart til selskaper',
+      'Samarbeide med kjøkkenet om tempo og bestillinger',
+      'Ta betalt og gjøre opp kassen',
+    ],
+    requirements: [
+      'Fullført Vg2 kokk- og servitørfag innen oppstart',
+      'Du er blid og liker å snakke med folk',
+      'Du kan jobbe kveld og helg',
+    ],
+    offers: [
+      'Opplæring i service, mat og drikke',
+      'Lønn etter tariff med tillegg for kveld og helg',
+      'Personalmat og uniform',
+      'Et ungt og sosialt arbeidsmiljø',
+    ],
+    contactName: 'Jakob Lund',
+    contactRole: 'Restaurantsjef',
+    initials: 'BS',
+    color: 2,
+  },
+  {
+    id: 'l-nettverkstedet',
+    company: 'Nettverkstedet Drift AS',
+    trade: 'IT-driftstekniker',
+    programme: IT,
+    title: 'Lærling i IT-driftsfaget',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 13,
+    postedDaysAgo: 10,
+    startDay: 10,
+    positions: 2,
+    summary:
+      'Vi drifter PC-er, nettverk og skytjenester for 80 små og mellomstore bedrifter. To lærlinger får plass i Nydalen.',
+    description:
+      'Nettverkstedet har 35 ansatte og en egen brukerstøtte som svarer kundene hver dag. Kundene er alt fra tannleger til regnskapsbyråer.\n\nSom lærling starter du i brukerstøtten og lærer hvordan kundene jobber. Etter hvert setter du opp maskiner, nettverk og brukere, og du er med ut når noe må fikses på stedet.',
+    tasks: [
+      'Svare på henvendelser fra brukere på telefon og chat',
+      'Sette opp PC-er, mobiler og skrivere',
+      'Opprette brukere og gi tilgang i skytjenester',
+      'Montere og konfigurere nettverksutstyr',
+      'Dokumentere løsninger i kunnskapsbasen',
+    ],
+    requirements: [
+      'Fullført Vg2 informasjonsteknologi innen oppstart',
+      'Du forklarer ting enkelt og er tålmodig',
+      'Du er nysgjerrig og liker å finne feil',
+    ],
+    offers: [
+      'Sertifiseringer betalt av bedriften',
+      'Lønn etter tariff',
+      'Bærbar PC og mobil',
+      'Kort vei fra T-banen i Nydalen',
+    ],
+    contactName: 'Sofie Berg',
+    contactRole: 'Driftsleder',
+    initials: 'ND',
+    color: 1,
+  },
+  {
+    id: 'l-kodeloypa',
+    company: 'Kodeløypa AS',
+    trade: 'IT-utvikler',
+    programme: IT,
+    title: 'Lærling som IT-utvikler',
+    location: 'Bærum',
+    county: 'Akershus',
+    deadlineIn: 39,
+    postedDaysAgo: 3,
+    startDay: 17,
+    positions: 1,
+    summary:
+      'Programvareselskap på Fornebu som lager apper for bookingsystemer. Én læreplass i et team med åtte utviklere.',
+    description:
+      'Kodeløypa lager apper og nettsider som frisører, treningssentre og verksteder bruker for å ta imot bestillinger. Vi jobber i små team og slipper nye versjoner hver uke.\n\nSom lærling får du en fast mentor. Du starter med små feilrettinger og tester, og etter et halvt år lager du egne funksjoner som kundene bruker.',
+    tasks: [
+      'Programmere nye funksjoner sammen med teamet',
+      'Skrive tester og rette feil',
+      'Gå gjennom kode med de andre utviklerne',
+      'Være med på planlegging og demo av nye versjoner',
+    ],
+    requirements: [
+      'Fullført Vg2 informasjonsteknologi innen oppstart',
+      'Du har programmert litt på egen hånd eller på skolen',
+      'Du spør når du står fast',
+    ],
+    offers: [
+      'Fast mentor og tid til læring hver uke',
+      'Lønn etter tariff',
+      'Bærbar PC etter eget valg',
+      'Kantine og treningsrom',
+    ],
+    contactName: 'Martin Aas',
+    contactRole: 'Teamleder',
+    initials: 'KO',
+    color: 8,
+  },
+  {
+    id: 'l-blankark',
+    company: 'Blankark Kommunikasjon AS',
+    trade: 'Mediedesigner',
+    programme: IT,
+    title: 'Lærling i mediedesign',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 58,
+    postedDaysAgo: 2,
+    startDay: 10,
+    positions: 1,
+    summary:
+      'Byrå på Vulkan som lager logoer, nettsider og innhold til sosiale medier. Vi søker én lærling med godt øye for form.',
+    description:
+      'Blankark er 15 designere, tekstforfattere og fotografer. Kundene er alt fra kulturhus til matprodusenter.\n\nSom lærling er du med i prosjektene fra start: du lytter til kunden, lager skisser og ferdigstiller filer til trykk og skjerm. Du får også lære foto og enkel film.',
+    tasks: [
+      'Lage skisser og ferdige design i designprogrammer',
+      'Tilpasse innhold til nett, trykk og sosiale medier',
+      'Være med på fotografering og redigering',
+      'Klargjøre trykkfiler',
+    ],
+    requirements: [
+      'Fullført Vg2 medieproduksjon innen oppstart',
+      'En liten mappe med ting du har laget',
+      'Du tåler å få tilbakemeldinger',
+    ],
+    offers: [
+      'Lisenser til alle programmene vi bruker',
+      'Lønn etter tariff',
+      'Egen veileder blant designerne',
+      'Fleksibel arbeidstid',
+    ],
+    contactName: 'Julie Nygård',
+    contactRole: 'Kreativ leder',
+    initials: 'BK',
+    color: 6,
+  },
+  {
+    id: 'l-turbua',
+    company: 'Turbua Sport AS',
+    trade: 'Salgsmedarbeider',
+    programme: SALG,
+    title: 'Lærling i salgsfaget i sportsbutikk',
+    location: 'Oslo',
+    county: 'Oslo',
+    deadlineIn: 24,
+    postedDaysAgo: 7,
+    startDay: 3,
+    positions: 2,
+    summary:
+      'Sportsbutikk på Storo med ski, sykkel og friluftsutstyr. To lærlinger som liker å være aktive og hjelpe kunder.',
+    description:
+      'Turbua har 20 ansatte og eget sykkel- og skiverksted i butikken. Mange av kundene er på vei til marka, og de vil ha gode råd.\n\nSom lærling lærer du salg, vareplassering og lager. Du får kurs hos leverandørene, så du kan anbefale riktig utstyr.',
+    tasks: [
+      'Hjelpe kunder med å finne riktig utstyr',
+      'Ta betalt og håndtere bytte og retur',
+      'Ta imot varer og fylle på i butikken',
+      'Bygge kampanjer og vareplassering',
+      'Hjelpe til i ski- og sykkelverkstedet',
+    ],
+    requirements: [
+      'Fullført Vg2 salg, service og reiseliv innen oppstart',
+      'Du liker å snakke med folk',
+      'Du kan jobbe noen kvelder og lørdager',
+    ],
+    offers: [
+      'Leverandørkurs og produktopplæring',
+      'Lønn etter tariff',
+      'God personalrabatt',
+      'Kort vei fra T-banen og trikken på Storo',
+    ],
+    contactName: 'Mats Hagen',
+    contactRole: 'Butikksjef',
+    initials: 'TS',
+    color: 3,
+  },
+  {
+    id: 'l-avgang',
+    company: 'Avgang Reiseservice AS',
+    trade: 'Reiselivsmedarbeider',
+    programme: SALG,
+    title: 'Lærling i reiselivsfaget på Gardermoen',
+    location: 'Gardermoen',
+    county: 'Akershus',
+    deadlineIn: 62,
+    postedDaysAgo: 5,
+    startDay: 10,
+    positions: 2,
+    summary:
+      'Vi tar imot grupper, organiserer transport og hjelper reisende på flyplassen. To læreplasser fra august.',
+    description:
+      'Avgang Reiseservice har 30 ansatte og jobber for reisebyråer, hoteller og arrangører. Vi møter grupper på flyplassen og sørger for at de kommer dit de skal.\n\nSom lærling lærer du kundeservice, planlegging og bestilling. Du får bruke engelsk mye, og etter hvert får du ansvar for egne grupper.',
+    tasks: [
+      'Ta imot reisende og grupper på flyplassen',
+      'Bestille transport, hotell og aktiviteter',
+      'Svare på spørsmål fra kunder på telefon og e-post',
+      'Lage reiseplaner og oppdatere dem ved forsinkelser',
+    ],
+    requirements: [
+      'Fullført Vg2 salg, service og reiseliv innen oppstart',
+      'Du snakker godt norsk og engelsk',
+      'Du holder hodet kaldt når planene endrer seg',
+    ],
+    offers: [
+      'Variert arbeid med folk fra hele verden',
+      'Lønn etter tariff med skifttillegg',
+      'Uniform',
+      'Rabatt på reiser',
+    ],
+    contactName: 'Amina Yusuf',
+    contactRole: 'Driftsleder',
+    initials: 'AR',
+    color: 5,
+  },
 ];
+
+/**
+ * Where each listing is, for the distance from home. Real places; town centres or the
+ * area the listing names (e.g. "Grorud", "Nydalen"), not exact addresses.
+ */
+const LISTING_PLACES: Record<string, Place> = {
+  'l-granbru': { label: 'Kjeller, Lillestrøm', lat: 59.9727, lon: 11.0398 },
+  'l-jernspira': { label: 'Holmen, Drammen', lat: 59.7362, lon: 10.2258 },
+  'l-rullebakken': { label: 'Grorud, Oslo', lat: 59.9615, lon: 10.881 },
+  'l-lysloypa': { label: 'Hasle, Oslo', lat: 59.9248, lon: 10.8005 },
+  'l-tellverk': { label: 'Helsfyr, Oslo', lat: 59.9126, lon: 10.8003 },
+  'l-blikkfjord': { label: 'Fredrikstad', lat: 59.2181, lon: 10.9298 },
+  'l-saltstra': { label: 'Grünerløkka, Oslo', lat: 59.923, lon: 10.759 },
+  'l-nordpall': { label: 'Vestby', lat: 59.604, lon: 10.747 },
+  'l-elvekjemi': { label: 'Herøya, Porsgrunn', lat: 59.119, lon: 9.638 },
+  'l-kvistfri': { label: 'Asker', lat: 59.8333, lon: 10.4352 },
+  'l-rorkraft': { label: 'Forus, Stavanger', lat: 58.893, lon: 5.724 },
+  'l-kranfot': { label: 'Lørenskog', lat: 59.9262, lon: 10.957 },
+  'l-stillevika': { label: 'Sandvika, Bærum', lat: 59.8907, lon: 10.5249 },
+  'l-dypvik': { label: 'Ågotnes, Øygarden', lat: 60.4085, lon: 5.014 },
+  'l-mjosfres': { label: 'Raufoss', lat: 60.7262, lon: 10.613 },
+  'l-bolgeblikk': { label: 'Ensjø, Oslo', lat: 59.9135, lon: 10.7865 },
+  'l-tindalu': { label: 'Kongsvinger', lat: 60.1906, lon: 11.9975 },
+  'l-skrogvik': { label: 'Ålesund', lat: 62.4722, lon: 6.1495 },
+  'l-tungdrift': { label: 'Tiller, Trondheim', lat: 63.3585, lon: 10.377 },
+  'l-sloyfe': { label: 'Kongsberg', lat: 59.6689, lon: 9.6502 },
+  'l-alnafjell': { label: 'Alnabru, Oslo', lat: 59.9312, lon: 10.8436 },
+  'l-stromtak': { label: 'Strømmen, Lillestrøm', lat: 59.9463, lon: 11.0083 },
+  'l-fiberlinja': { label: 'Ski, Nordre Follo', lat: 59.7195, lon: 10.8355 },
+  'l-luftveien': { label: 'Ulven, Oslo', lat: 59.9242, lon: 10.8195 },
+  'l-gnistlia': { label: 'Jessheim, Ullensaker', lat: 60.142, lon: 11.1745 },
+  'l-linjeverket': { label: 'Kløfta, Ullensaker', lat: 60.074, lon: 11.1386 },
+  'l-heistaket': { label: 'Skøyen, Oslo', lat: 59.9225, lon: 10.679 },
+  'l-vannvei': { label: 'Bekkestua, Bærum', lat: 59.9185, lon: 10.588 },
+  'l-steinbrua': { label: 'Langhus, Nordre Follo', lat: 59.7555, lon: 10.842 },
+  'l-penselstrok': { label: 'Sagene, Oslo', lat: 59.9378, lon: 10.7545 },
+  'l-kloverenga': { label: 'Tøyen, Oslo', lat: 59.915, lon: 10.772 },
+  'l-lindelokka': { label: 'Fjellhamar, Lørenskog', lat: 59.9335, lon: 10.984 },
+  'l-ostvei': { label: 'Bryn, Oslo', lat: 59.9093, lon: 10.817 },
+  'l-surdeigsbua': { label: 'Bjølsen, Oslo', lat: 59.9405, lon: 10.761 },
+  'l-kanelsvingen': { label: 'Asker sentrum', lat: 59.8338, lon: 10.4345 },
+  'l-brygga': { label: 'Aker Brygge, Oslo', lat: 59.9103, lon: 10.7275 },
+  'l-nettverkstedet': { label: 'Nydalen, Oslo', lat: 59.9495, lon: 10.7655 },
+  'l-kodeloypa': { label: 'Fornebu, Bærum', lat: 59.8965, lon: 10.626 },
+  'l-blankark': { label: 'Vulkan, Oslo', lat: 59.9225, lon: 10.7515 },
+  'l-turbua': { label: 'Storo, Oslo', lat: 59.9465, lon: 10.7775 },
+  'l-avgang': { label: 'Gardermoen, Ullensaker', lat: 60.1939, lon: 11.1004 },
+};
+
+/**
+ * The place of a listing, for distances. `Listing` has no coordinates (shared type), so
+ * they live here keyed by id; persisted listings keep their ids, so this always resolves.
+ */
+export function listingPlace(listingId: string): Place | undefined {
+  return LISTING_PLACES[listingId];
+}
+
+/** Number of seed listings (also the length of `buildSeedListings()`). */
+export const SEED_LISTING_COUNT = LISTINGS.length;
 
 /** Listings the student has saved on first launch (one with a deadline this week). */
 export const SEED_SAVED_LISTING_IDS: string[] = ['l-granbru', 'l-tellverk'];
@@ -840,7 +1726,7 @@ function startDateFor(deadline: Date, day: number): ISODate {
   return toISODate(new Date(year, 7, day));
 }
 
-/** The 20 listings with deadlines 3–75 days after `now`, soonest deadline first. */
+/** The seed listings dated from `now` (open deadlines 3–75 days ahead, one just passed). */
 export function buildSeedListings(now: Date = new Date()): Listing[] {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return LISTINGS.map((item) => {

@@ -86,8 +86,9 @@ export function EventBlock({
       : firstWord(event.title)
     : (subject?.name ?? event.title);
   const showName = !!compact && fitsCompactColumn(name, nameMaxChars);
-  // Classes show their subject's glyph; the other kinds their own icon (colour is never
-  // the only signal). An absent class shows the absence icon.
+  // Compact week blocks show the subject's glyph (the key under the grid names them); full
+  // blocks name the subject in text and need no glyph. Other kinds always show their own
+  // icon (colour is never the only signal). An absent class shows the absence icon.
   const Glyph = event.kind === 'class' && !absent ? subjectGlyph(subject?.name ?? event.title) : null;
   const icon = (size: string) =>
     Glyph ? (
@@ -105,8 +106,7 @@ export function EventBlock({
       onClick={() => onOpen(event)}
       onKeyDown={onArrowKeys}
       className={cn(
-        'group absolute flex overflow-hidden text-left',
-        short || compact ? 'rounded-sm' : 'rounded-md',
+        'group absolute flex overflow-hidden rounded-sm text-left',
         'transition-[scale,filter] duration-150 ease-out active:scale-[0.97]',
         'focus-visible:z-10 focus-visible:outline-offset-1',
         look.fill,
@@ -115,10 +115,12 @@ export function EventBlock({
       )}
     >
       {absent ? <span aria-hidden className={cn('absolute inset-0', ABSENT_HATCH)} /> : null}
+      {/* The colour rail (identity v3): the block's subject or kind, as on a printed timetable. */}
+      <span aria-hidden className={cn('relative w-0.75 shrink-0', look.bar)} />
       <span
         className={cn(
           'relative flex min-w-0 flex-1 flex-col',
-          compact ? 'px-1 py-1' : short ? 'justify-center px-2.5' : 'px-3 py-2',
+          compact ? 'px-1 py-1' : short ? 'justify-center px-2' : 'px-2.5 py-1.5',
           absent && 'opacity-80',
         )}
       >
@@ -152,7 +154,9 @@ export function EventBlock({
         ) : (
           <>
             <span className="flex min-w-0 items-start gap-1.5 text-small font-semibold">
-              <span className="inline-flex h-5 items-center">{icon('size-4')}</span>
+              {event.kind !== 'class' || absent ? (
+                <span className="inline-flex h-5 items-center">{icon('size-4')}</span>
+              ) : null}
               <span className={cn('min-w-0 break-words', short ? 'truncate' : 'line-clamp-2', absent && 'line-through')}>
                 {name}
               </span>
@@ -172,7 +176,7 @@ export function EventBlock({
               </span>
             ) : null}
             {absent && heightPx >= 72 ? (
-              <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-surface px-2 text-caption font-semibold text-danger-soft-ink">
+              <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-sm bg-surface px-1.5 text-caption font-semibold text-danger-soft-ink">
                 <UserX aria-hidden className="size-3" />
                 Fravær
               </span>
@@ -181,7 +185,7 @@ export function EventBlock({
         )}
       </span>
       {absent && !compact && heightPx < 72 ? (
-        <span className="relative mr-1.5 self-center rounded-full bg-surface px-2 text-caption font-semibold text-danger-soft-ink">
+        <span className="relative mr-1.5 self-center rounded-sm bg-surface px-1.5 text-caption font-semibold text-danger-soft-ink">
           Fravær
         </span>
       ) : null}

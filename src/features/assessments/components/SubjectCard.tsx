@@ -22,10 +22,10 @@ export function SubjectCard({ summary, now }: SubjectCardProps) {
 
   return (
     <Card as="section" aria-labelledby={headingId} className="flex h-full flex-col gap-4">
-      <div className="flex items-start gap-3">
-        <SubjectIcon name={subject.name} color={subject.color} />
+      <div className="flex gap-3">
+        <SubjectIcon name={subject.name} color={subject.color} size="lg" />
         <div className="min-w-0 flex-1">
-          <h3 id={headingId} className="text-heading font-semibold text-ink">
+          <h3 id={headingId} className="text-heading font-bold tracking-tight text-ink">
             {subject.name}
           </h3>
           <p className="mt-0.5 text-small text-ink-2">
@@ -36,7 +36,7 @@ export function SubjectCard({ summary, now }: SubjectCardProps) {
         <div className="shrink-0 text-right">
           {average !== null ? (
             <>
-              <p className="nums font-display text-title font-semibold text-ink">
+              <p className="nums text-title font-bold tracking-tight text-ink">
                 <span className="sr-only">Snitt så langt: </span>
                 {formatAverage(average)}
               </p>
@@ -67,7 +67,7 @@ export function SubjectCard({ summary, now }: SubjectCardProps) {
                 </span>
                 {status === 'assessed' ? (
                   a.result?.grade !== undefined ? (
-                    <span className="nums grid size-8 shrink-0 place-items-center rounded-sm bg-surface-2 text-small font-semibold text-ink">
+                    <span className="nums grid min-w-6 shrink-0 place-items-center text-body font-bold text-ink">
                       <span className="sr-only">Karakter </span>
                       {a.result.grade}
                     </span>

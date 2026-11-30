@@ -1,6 +1,6 @@
 import type { Subject } from '@shared/types';
 import { CalendarPlus, Check, ChevronRight, MapPin, UserX } from 'lucide-react';
-import { Badge, ButtonLink, Card, cn, EmptyState, Section, SubjectIcon } from '@/components/ui';
+import { Badge, ButtonLink, cn, Panel, SubjectRail, TimeColumn } from '@/components/ui';
 import { formatTime, relativeDay } from '@/lib/date';
 import { useSubjectMap } from '@/stores/timetable';
 import { dayIsOver, type DayClass, type DayOverview } from '../logic/schedule';
@@ -8,21 +8,24 @@ import { dayIsOver, type DayClass, type DayOverview } from '../logic/schedule';
 export interface TodayClassesProps {
   overview: DayOverview | null;
   now: Date;
+  className?: string;
 }
 
-function headingFor(overview: DayOverview | null, now: Date): string {
+export function headingFor(overview: DayOverview | null, now: Date): string {
   if (!overview || overview.isToday) return 'Dagens timer';
   // "Timer i morgen", "Timer på mandag", "Timer man. 23. nov."
   return `Timer ${relativeDay(overview.date, now)}`;
 }
 
-/** A compact timeline of the day: done, now and later, in subject colours. */
-export function TodayClasses({ overview, now }: TodayClassesProps) {
+/** The day as a timetable: time column, subject rail, name and room (identity v3). */
+export function TodayClasses({ overview, now, className }: TodayClassesProps) {
   const subjects = useSubjectMap();
 
   return (
-    <Section
+    <Panel
+      className={className}
       title={headingFor(overview, now)}
+      padding={overview ? 'none' : 'md'}
       action={
         <ButtonLink to="/timeplan" variant="ghost" size="sm" iconRight={<ChevronRight />}>
           Timeplan
@@ -30,44 +33,37 @@ export function TodayClasses({ overview, now }: TodayClassesProps) {
       }
     >
       {!overview ? (
-        <Card>
-          <EmptyState
-            size="compact"
-            icon={<CalendarPlus />}
-            title="Ingen timer"
-            description="Når timeplanen er lagt inn, ser du dagens timer her."
-          />
-        </Card>
+        <p className="flex items-start gap-2 text-small text-ink-2">
+          <CalendarPlus aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />
+          Når timeplanen er lagt inn, ser du dagens timer her.
+        </p>
       ) : (
-        <Card padding="none" className="overflow-hidden">
+        <>
           {overview.isToday ? null : (
-            <p className="border-b border-line px-4 py-2.5 text-small text-ink-2">
-              Ingen timer i dag. Slik ser neste skoledag ut.
-            </p>
+            <p className="px-4 pb-2 text-small text-ink-2">Ingen timer i dag. Slik ser neste skoledag ut.</p>
           )}
           {overview.isToday && dayIsOver(overview) ? (
-            <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-small text-ink-2">
+            <p className="flex items-center gap-2 px-4 pb-2 text-small text-ink-2">
               <Check aria-hidden className="size-4 shrink-0 text-success" />
               Ferdig for i dag.
             </p>
           ) : null}
-          <ol className="py-1.5">
-            {overview.classes.map((item, index) => (
+          <ol className="flex flex-col divide-y divide-line border-t border-line">
+            {overview.classes.map((item) => (
               <ClassRow
                 key={item.event.id}
                 item={item}
                 subject={item.event.subjectId ? subjects.get(item.event.subjectId) : undefined}
-                last={index === overview.classes.length - 1}
               />
             ))}
           </ol>
-        </Card>
+        </>
       )}
-    </Section>
+    </Panel>
   );
 }
 
-function ClassRow({ item, subject, last }: { item: DayClass; subject: Subject | undefined; last: boolean }) {
+function ClassRow({ item, subject }: { item: DayClass; subject: Subject | undefined }) {
   const { event, status, absent } = item;
   const done = status === 'done';
   const ongoing = status === 'ongoing' && !absent;
@@ -76,27 +72,22 @@ function ClassRow({ item, subject, last }: { item: DayClass; subject: Subject | 
 
   return (
     <li
-      className={cn('relative flex items-center gap-3 px-4', ongoing && 'bg-primary-soft/60')}
+      className={cn('flex min-h-15 items-stretch gap-3 px-4 py-2.5', ongoing && 'bg-primary-soft/50')}
       aria-current={status === 'ongoing' ? 'time' : undefined}
     >
-      {/* Time column */}
-      <div className={cn('w-11 shrink-0 text-small nums', done ? 'text-ink-3' : 'text-ink-2')}>
-        <time dateTime={event.start} className={cn('block font-semibold', !done && 'text-ink')}>
-          {formatTime(event.start)}
-        </time>
-        <time dateTime={event.end} className="block text-caption">
-          {formatTime(event.end)}
-        </time>
-      </div>
+      <span className={cn('w-11 shrink-0 self-center', done ? 'text-ink-3' : 'text-ink')}>
+        <TimeColumn
+          start={formatTime(event.start)}
+          end={formatTime(event.end)}
+          startDateTime={event.start}
+          endDateTime={event.end}
+        />
+      </span>
 
-      {/* Every subject has a face (§12 rule 3); finished and skipped ones fade back. */}
-      <SubjectIcon
-        name={name}
-        color={subject?.color ?? 7}
-        className={cn('transition-opacity duration-200', (done || absent) && 'opacity-45')}
-      />
+      {/* The subject's colour rail (§13 rule 4); finished and skipped ones fade back. */}
+      <SubjectRail color={subject?.color ?? 7} muted={done || absent} />
 
-      <div className={cn('flex min-h-16 min-w-0 flex-1 flex-col justify-center py-2.5', !last && 'border-b border-line')}>
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
         <div className="flex items-center gap-2">
           <p
             className={cn(
@@ -112,9 +103,10 @@ function ClassRow({ item, subject, last }: { item: DayClass; subject: Subject | 
               Fravær
             </Badge>
           ) : ongoing ? (
-            <Badge tone="accent" icon={<span className="size-1.5 rounded-full bg-accent-soft-ink" />}>
+            <span className="flex items-center gap-1.5 text-small font-semibold text-primary">
+              <span aria-hidden className="size-1.5 rounded-full bg-primary" />
               Nå
-            </Badge>
+            </span>
           ) : done ? (
             <span className="flex items-center gap-1 text-caption text-ink-3">
               <Check aria-hidden className="size-3.5" />
@@ -123,7 +115,7 @@ function ClassRow({ item, subject, last }: { item: DayClass; subject: Subject | 
           ) : null}
         </div>
         {place ? (
-          <p className="mt-0.5 flex items-center gap-1 truncate text-small text-ink-2">
+          <p className="flex items-center gap-1 truncate text-small text-ink-2">
             {event.location ? <MapPin aria-hidden className="size-3.5 shrink-0" /> : null}
             <span className="truncate">{place}</span>
           </p>

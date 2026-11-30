@@ -111,7 +111,7 @@ export function AssessmentsPage() {
               <Card className="flex flex-col gap-1.5">
                 <p className="flex items-baseline justify-between gap-3">
                   <span className="text-small text-ink-2">Snitt i alle fag så langt</span>
-                  <span className="nums font-display text-title font-semibold tracking-tight text-ink">
+                  <span className="nums text-title font-bold tracking-tight text-ink">
                     {summary.average === null ? '–' : formatAverage(summary.average)}
                   </span>
                 </p>

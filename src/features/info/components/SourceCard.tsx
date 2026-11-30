@@ -42,7 +42,7 @@ export function SourceCard({ title, url, publisher, why, clamp = false, tone = '
       className="group flex h-full items-start gap-3"
     >
       <div className="min-w-0 flex-1">
-        <p className="flex min-w-0 items-center gap-1.5 text-caption font-semibold text-primary-soft-ink">
+        <p className="flex min-w-0 items-center gap-1.5 text-caption font-semibold text-ink-2">
           <Globe aria-hidden className="size-3.5 shrink-0" />
           <span className="truncate">{namesSite ? publisher : domain}</span>
         </p>
@@ -53,12 +53,10 @@ export function SourceCard({ title, url, publisher, why, clamp = false, tone = '
         {owner ? <p className="text-small text-ink-2">{owner}</p> : null}
         {why ? <p className={cn('mt-1.5 text-small text-ink-2', clamp && 'line-clamp-3')}>{why}</p> : null}
       </div>
-      <span
+      <ArrowUpRight
         aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-ink transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-      >
-        <ArrowUpRight className="size-4" />
-      </span>
+        className="mt-0.5 size-4 shrink-0 text-ink-3 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      />
     </Card>
   );
 }

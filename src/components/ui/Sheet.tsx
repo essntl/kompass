@@ -63,7 +63,7 @@ function SheetHeader({
   return (
     <div className="flex shrink-0 items-start gap-3 pt-1 pr-2 pb-3 pl-4 desktop:pt-4 desktop:pr-3 desktop:pl-6">
       <div className="min-w-0 flex-1 pt-2">
-        <Title className="font-display text-heading font-semibold text-ink">{title}</Title>
+        <Title className="text-heading font-bold tracking-tight text-ink">{title}</Title>
         {description ? (
           <Description className="mt-1 text-small text-ink-2">{description}</Description>
         ) : null}
@@ -112,11 +112,11 @@ function MobileSheet({
           className={cn(
             'fixed inset-x-0 bottom-0 z-50 flex flex-col outline-none',
             'max-h-[calc(100dvh-var(--safe-top)-16px)]',
-            'rounded-t-xl border-t border-line bg-surface text-ink shadow-3',
+            'rounded-t-xl bg-surface text-ink shadow-3',
             className,
           )}
         >
-          <div aria-hidden className="mx-auto mt-2.5 h-1.25 w-10 shrink-0 rounded-full bg-line-strong" />
+          <div aria-hidden className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-line-strong" />
           <SheetHeader
             title={title}
             description={description}

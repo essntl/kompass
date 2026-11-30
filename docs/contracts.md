@@ -205,6 +205,7 @@ Hooks from A1: `useMediaQuery(query)`, `useIsDesktop()` (≥1024px), `useAiStatu
 | `/info`, `/info/...` | info | Info-hjørnet |
 | `/portefolje`, `/portefolje/:entryId` | portfolio | Portefølje |
 | `/laerlingplass`, `/laerlingplass/:listingId` | apprenticeships | Lærlingplass |
+| `/videre-utdanning` (`?vis=lagret\|veier`), `/videre-utdanning/:studyId` | studies | Videre utdanning |
 | `/innstillinger` | settings | Innstillinger |
 | `/mer` | app shell | Mer |
 
@@ -494,3 +495,253 @@ Mindvalley (calm stat tiles), Speak (soft white cards on a tinted ground).
    Colour means something every time it appears. Motion stays as in §4.
 
 Dark theme keeps the same identity: emerald and yellow lighten, grounds stay deep green-black.
+
+## 13. Identity v3 – "Rutetavle" (replaces the visual rules in §12; §4 hard rules still apply)
+
+Users said the design looks AI-generated. The tells: a coloured hero block with a decorative
+watermark and a translucent card inside it, every surface a large soft-shadowed rounded card,
+a pastel icon tile on every row, pills everywhere, a floating pill navigation, and a trendy
+display font. Kompass should instead read like a good timetable or departure board: designed
+around information, with typography doing the work.
+
+References (Mobbin): Runna (colour rail per item, label/value rows), Asana home (flat cards,
+date above the greeting, plain rows with right-aligned dates), Tiimo and timespent (the date as
+a typographic page header), Transit (departure options as a list with a leg bar), and for edit
+mode Deel, Evernote, Sonos and Klarna (drag handle, remove, "add widget", reset).
+
+1. **One typeface.** Figtree everywhere (`font-display` maps to Figtree). Headings 700 with
+   slightly tight tracking. All times and numbers `tabular-nums`.
+2. **Flat surfaces.** White on a neutral (not tinted) ground, 1px hairline border, no shadow
+   on resting cards. Radius sm 6, md 10, lg 12, xl 16 (sheets).
+3. **Type carries hierarchy.** No coloured hero blocks, no compass watermark, no nested
+   translucent cards. The brand mark is a logo only. One emphasis per card, made with size and
+   weight, with colour only where it means something.
+4. **Subjects are marked by a colour rail** (3–4px) next to the name, as on a timetable. No
+   pastel icon tiles in lists. Icons only where they carry meaning (actions, transport,
+   status).
+5. **Controls.** Buttons and inputs use radius md. Fully round is for filter chips and
+   avatars only. Status is text plus icon; a tinted background only for warnings and urgency.
+6. **Navigation.** Mobile: a docked full-width tab bar with a hairline on top; the active item
+   is primary-coloured and bold. No floating pill.
+7. **Less text.** No filler subtitles, no sparkle icons, no kicker that repeats the value
+   under it.
+8. **Colour.** Emerald = actions and "now". Yellow/amber = urgency and warnings only.
+
+### As built (v3)
+
+Tokens: neutral ground `bg` #f6f6f4 / dark #0f1110 (no green tint), white `surface` with
+`border-line`, radius sm 6 · md 10 · lg 12 · xl 16, `text-display` 30. `font-display` is
+Figtree (Bricolage is no longer loaded; do not use `font-display` in new code). `shadow-1` is
+only for small raised controls (switch/segmented thumb), never for cards. `--card-edge` is
+always `var(--line)`. Mobile tab bar is docked: `--shell-bottom` = `--nav-height` (56) +
+`--safe-bottom`; `--nav-offset`/`--nav-inset` are 0. A docked bottom action bar (listing
+detail, portfolio selection) copies the tab bar: `fixed bottom-0 border-t border-line
+bg-surface`, padding `max(8px, var(--safe-bottom))`.
+
+Kit changes (props unchanged): `Card tone="primary"` is now a plain white card (no fill);
+`Badge` primary/success/info are coloured text with icon, accent/danger keep a tint, neutral is
+a hairline tag; buttons and suggestion chips are radius md, filter chips stay round and turn
+ink-filled when selected; `Tabs` underline is ink; `SubjectIcon` renders a colour rail (its
+`name`/`variant` props are ignored); `EmptyState` shows a plain icon, no circle; inputs are
+white with `border-line-strong`. `PageHeader` has `eyebrow?` (small line above the title, for
+the date). `CompassRose` is deleted.
+
+Building blocks for new screens (all from `@/components/ui`):
+
+| Block | Use | Props |
+|---|---|---|
+| `Panel` | Standard card with title row: every home widget, any titled group. | `title`, `meta?` (quiet text right), `action?` (one small control right), `footer?` (row under a hairline, e.g. a "Se alle"-link), `padding?: 'md' \| 'none'` (`none` for `RowList`), `tone?: 'default' \| 'sunken'`, `headingLevel?: 2 \| 3`, plus `<section>` attributes. |
+| `RowList` | `ul`/`ol` of rows divided by hairlines; wraps each child in `<li>`. | `ordered?`, `aria-label?`, `className?` (add `border-t border-line` directly under a Panel title). |
+| `ListRow` | One row: time column, rail, title + one quiet line, right-aligned value. Departures, classes, reminders, listings. | `title`, `subtitle?`, `meta?`, `time?`, `rail?: RailColor`, `leading?` (icon/avatar), `trailing?`, `chevron?` (default on for `to`), `to?` / `href?` (new tab) / `onClick?`, `muted?`, `current?` (emerald wash for "now"), `clampTitle?`. |
+| `TimeColumn` | Start over end time for the `time` slot. | `start`, `end?`, `startDateTime?`, `endDateTime?`. |
+| `SubjectRail` | The 4px colour rail; stretches to the row. | `color: RailColor` (subject 1–8 or `primary \| accent \| danger \| info \| success \| neutral \| none`), `muted?`. `railClass(color)` returns the static bg class. |
+| `Stat` | Label over a big tabular value (Runna-style stat). | `label`, `value`, `unit?`, `hint?`, `size?: 'sm' \| 'md' \| 'lg'` (lg = `text-hero`), `tone?: 'default' \| 'primary' \| 'warning' \| 'danger'`. |
+| `StatusText` | Status as text + icon. | `tone?: 'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'`, `icon?` (null hides), `emphasis?` (tinted block, warnings only). |
+
+Patterns: one big number per screen in `text-hero font-bold nums`, its label above in
+`text-small font-semibold text-ink-2`. Section/card titles `font-bold tracking-tight`. Icons in
+rows are plain `text-ink-2/3` line icons, never on a coloured tile. Labels/value facts are a
+`dl` with a small icon in the `dt`. The page's most important card is marked by size, not
+colour.
+
+## 14. Phase 4: four features
+
+Spec: the product owner's description is quoted in each agent brief and is binding. Shared
+shapes below are fixed so the workstreams can run in parallel. Optional fields may be added.
+
+### Shared foundation (built first)
+
+- `shared/programmes.ts`: `ProgrammeArea { id; name; level: 'Vg2'; trades: string[] }`,
+  `EducationProgramme { id; name; areas: ProgrammeArea[] }`, `EDUCATION_PROGRAMMES` (the
+  Norwegian yrkesfag programmes with their Vg2 areas and trades),
+  `findProgramme(id)`, `findArea(id)`, `tradesFor(programmeId, areaId?)`. `Listing.trade`
+  values use exactly these trade names.
+- `src/data/seed/schools.ts`: `UpperSecondarySchool { id; name; place: Place; county;
+  programmeIds: string[] }`, real schools with correct coordinates; Kuben is the default.
+- `StudentProfile` gains `programmeId: string`, `areaId: string | null`,
+  `schoolId: string | null`. `programme` (the name) stays and is kept in sync.
+  Store actions `setProgramme(programmeId, areaId)` and `setSchoolById(id)` (also sets
+  `school` and `schoolName`).
+- Saved places in `useSettingsStore`: `places: SavedPlace[]`
+  (`{ id; name; icon: PlaceIcon; place: Place }`), `defaultPlaceId`,
+  `weekdayRules: WeekdayRule[]` (`{ weekday: 1-7 (Mon=1); placeId; weeks: 'all' | 'even' |
+  'odd' }`), actions `addPlace`, `updatePlace`, `removePlace`, `setDefaultPlace`,
+  `setWeekdayRules`; pure `placeForDate(state, date): SavedPlace | null` (rule for that
+  weekday and week parity, otherwise the default). `home` stays and always equals the default
+  place's `place`; `setHome` updates the default place.
+- `WidgetSize = 'small' | 'large'` in `shared/types.ts`.
+- Widget stubs with fixed signatures: `TravelWidget({ size })` in
+  `src/features/travel/widgets/TravelWidget.tsx` (owner B) and `SavedStudiesWidget({ size })`
+  in `src/features/studies/widgets/SavedStudiesWidget.tsx` (owner D).
+- Stores, each part of `resetDemoData()`: `useHomeLayoutStore` (`kompass:home`, owner A),
+  `useTravelStore` (`kompass:travel`, owner B), `useStudiesStore` (`kompass:studies`,
+  owner D: at least `savedIds: string[]`, `toggleSaved(id)`).
+- Settings page sections: `ProfileSection` (`src/features/settings/components/`, owner C) and
+  `PlacesSection` (`src/features/travel/settings/`, owner B).
+
+### As built (foundation)
+
+- `@shared/programmes`: also `areasFor(programmeId)` (own areas, then crossovers),
+  `findProgrammeByName(name)`, `programmeOfArea(areaId)`, `programmeOfTrade(trade)`.
+  `EducationProgramme` has optional `crossAreaIds` (kryssløp) and `directTrades` (lærefag
+  straight after Vg1). Ids: programmes use vilbli codes (`ba el fd hs dt im na rm sr tp`),
+  areas `<programmeId>-<slug>` (e.g. `tp-industriteknologi`). Trade names are vilbli's
+  occupation titles ("Industrimekaniker", "Fagoperatør i kjemisk prosessindustri").
+  `tradesFor(id)` without an area = own areas + direct trades, no crossovers.
+- `@/data/seed/schools`: `SCHOOLS`, `DEFAULT_SCHOOL_ID` (`'kuben'`), `findSchool`,
+  `findSchoolByName`, `schoolsOffering(programmeId)`.
+- Types in `shared/types.ts`: `SavedPlace`, `PlaceIcon` (`home | family | dorm | work | sport
+  | pin`), `Weekday`, `WeekParity`, `WeekdayRule`, `WidgetSize`.
+- `useSettingsStore`: `defaultPlaceId: string | null`; `addPlace` returns the new place.
+  Seed places `place-home` "Hjemme" (default), `place-pappa` "Pappa" (rule: odd-week Fridays),
+  `place-jobb` "Jobb". `setHome(null)` removes the default place. `setSchool` (typed by hand)
+  clears `profile.schoolId`. Persist version 3; `migrateSettings` is exported and tested.
+- `@/lib/places` (also re-exported from `@/stores/settings`): `placeForDate`, `ruleForDate`,
+  `defaultPlace`, `weekParity` (ISO week), `isoWeekday`, `matchesParity`.
+- `useHomeLayoutStore`: `widgets: { id: HomeWidgetId; size }[]`, `setLayout`, `addWidget`,
+  `removeWidget`, `setWidgetSize`, `moveWidget`, `reset`; `HOME_WIDGET_IDS`,
+  `DEFAULT_HOME_LAYOUT`.
+- `useTravelStore`: `overrides: Record<ISODate, { placeId?; leaveSchoolAt? }>`,
+  `setOverride`, `clearOverride`, `pruneBefore`, `reset`; hook `useDayOverride(date)`.
+- `useStudiesStore`: `savedIds`, `toggleSaved` (newest first), `reset`; `useIsStudySaved(id)`.
+
+### Ownership
+
+| Stream | Owns |
+|---|---|
+| A – Home | `src/features/dashboard/**`, `src/stores/homeLayout.ts`, `src/data/seed/school.ts` (absence summary, exams, year plan) |
+| B – Travel | `src/features/travel/**`, `src/stores/travel.ts`, `server/routes/entur.ts`, `server/lib/entur.ts`, the Entur types in `shared/` |
+| C – Profile and apprenticeships | `src/features/settings/**`, `src/features/apprenticeships/**`, `src/data/seed/listings.ts`, `src/stores/apprenticeships.ts` |
+| D – Videre utdanning | `src/features/studies/**`, `src/stores/studies.ts`, `src/data/seed/studies.ts`, `src/app/navigation.ts`, `src/app/router.tsx` |
+
+### As built (D – Videre utdanning)
+
+- Routes `/videre-utdanning` (tabs in `?vis=`: Tilbud, `lagret`, `veier`) and
+  `/videre-utdanning/:studyId`. Nav: desktop sidebar "Veien videre" after Lærlingplass; mobile
+  first item on "Mer" (the bottom bar is unchanged).
+- Scale: the average and every demo cut-off are on the 1–6 grade scale, one decimal. The UI
+  says so in one line ("Ekte opptak … regner om til poeng"). `null` cut-off = no limit last year.
+- Status (`assessStudy` in `features/studies/logic/status.ts`, pure and tested): requirements
+  not met → "Utenfor" with the reason ("Krever påbygg", "Krever Vg1 …", "Krever relevant
+  fagbrev"); no cut-off → "Innenfor"; average (rounded as shown) within ±0.5 → "Nært"; more
+  above → "Innenfor"; more below → "Utenfor"; no average → "Ukjent". Each status has its own
+  icon, word and colour. Y-veien studies are open to the listed programmes without påbygg.
+- "Ditt snitt" = mean of graded assessments (`averageGrade`), or a typed average when there are
+  no grades or the student chose to type one. "Hva om?" (slider + "Hva om jeg tar påbygg?") is
+  not persisted; "Tilbake til ditt snitt" clears it.
+- `useStudiesStore` (v2): `savedIds`, `manualAverage`, `preferManual`, `filters` (persisted);
+  `whatIfAverage`, `whatIfPabygg` (memory only); `toggleSaved`, `setManualAverage`,
+  `setPreferManual`, `setFilters`, `resetFilters`, `setWhatIfAverage`, `setWhatIfPabygg`,
+  `resetWhatIf`, `reset`. `migrateStudies` upgrades v1.
+- Seed `@/data/seed/studies`: `STUDIES` (Vg2/Vg3 at the real schools, fagskole, Y-veien,
+  høyere utdanning), `STUDY_SOURCES` (generic vilbli.no / samordnaopptak.no / utdanning.no
+  pages, all opened 2026-11-27), `findStudy`, `findStudySource`. All demo data.
+- `SavedStudiesWidget({ size })`: small = 2 rows, status word only; large = 4 rows with
+  institution and status detail; empty state links to the page. Always uses "Ditt snitt".
+
+### As built (B – Travel: flexible trip home, saved places)
+
+- Destination (`features/travel/lib/destination.ts`, pure, tested): the trip home goes to the
+  one-day choice (`DayOverride.placeId`) → the weekday rule (`placeForDate`) → the default.
+  The weekday rule also decides where the day starts; a one-day choice only changes the trip
+  home. Picking the place that applies anyway clears the override (`destinationPatch`).
+- Leave time (`lib/leaveTime.ts`): `DayOverride.leaveSchoolAt` (`HH:mm`). Quick choices ±30 min
+  / ±1 t from the end of the last class, or a time of one's own, never before the first class.
+  Classes that start after an early leave time are skipped (and the trip to them). Leaving at
+  the normal end clears the override.
+- Trip home (`planDay`): from the (overridden) leave time, or from now once that has passed
+  today, with `includeCancelled: true`; `PlannedTrip.pattern` is the lead, `alternatives` the
+  next departures (cancelled ones included, marked). A home trip is "gone" only when all of
+  its departures have left. `useDailyPlan` keeps its signature; `useDailyPlanDetails` adds
+  `destination`, `firstClassStart`, `lastClassEnd`, `leaveSchoolAt`.
+- Departure board (`lib/departures.ts`): `buildDepartureBoard(patterns, { mode, time, now,
+  limit })` → departures in order, the lead (first usable one not beaten by a later one that
+  arrives earlier with no more changes; arrive-by: the latest that arrives in time) and a
+  `notice` when the departure the timetable suggests is cancelled or delayed out of the lead.
+  Changes = rides − 1 (`null` = on foot). Delays = first ride expected vs aimed departure.
+- Entur: `TripsRequest.includeCancelled` → `trip(includeRealtimeCancellations: true)`; a ride
+  is cancelled when `fromEstimatedCall.cancellation`, `toEstimatedCall.cancellation` or
+  `datedServiceJourney.tripAlteration == cancellation` (verified live 2026-11-27). New optional
+  fields `TripLeg.cancelled`, `TripPattern.{aimedStartTime, aimedEndTime, cancelled}`.
+  `TripsRequest.live` (from-now lookups, `dateTime` floored to the minute) uses a 30 s cache.
+- UI: "Hjem til" chips under the day picker (one tap = one-day choice, "Angre", "Bruk som
+  standard", rule shown as "Pappa – annenhver fredag", "Endre steder" → `/innstillinger#steder`).
+  `HomeTripCard`: lead in large type, "Jeg drar nå" (live, polled each minute), "Velg
+  tidspunkt" (dra/fremme kl.), "Ferdig tidligere" / "Blir lenger" sheets, temporary choices in
+  a dashed frame with a way back, 3–5 departure rows that open to `TripTimeline`.
+  `PlacesSection`: places (name, icon, address, default) and weekday rules (day + all/even/odd
+  weeks). `TravelWidget`: "Gå hjemmefra kl." before school, "Neste avgang hjem" after, small =
+  2 next departures, large = 3 plus line badges.
+
+### As built (A – Home)
+
+- Widgets: `src/features/dashboard/widgets/`. `catalog.ts` (titles, descriptions, groups, size
+  hints; pure) + `registry.tsx` (`WIDGETS[id]`: icon, `Component({ size })`, `Preview`). Sizes
+  per id live in `WIDGET_SIZE_RULES` (`@/stores/homeLayout`); every widget is small or large
+  except `quick-links` (large only). Small = one answer in large type; large = the list.
+  Small widgets with nothing else interactive are one tap target (`WidgetPanel to`).
+- `useHomeLayoutStore` v2: default = next-class (L), travel (S), today (L), reminders (S);
+  v1 is migrated to that default. Extra: `moveWidgetBy`, `allowedSize`, `cleanLayout` (also
+  fixes sizes), `addToLayout`, `moveByInLayout`, `hiddenWidgetIds`, `isDefaultLayout`.
+- Grid: `packWidgets(widgets, columns)` (2 columns < 1024px, 3 on desktop). Small = 1 column,
+  large = 2; the last widget of a short row widens, nothing is reordered.
+- Edit mode ("Tilpass"): a list, edits apply and persist at once, "Ferdig" leaves the mode,
+  "Tilbakestill" restores the default with an undo toast. Reorder: drag handle (mouse/touch,
+  motion `Reorder`), ↑/↓ buttons, or Space + arrows on a focused row. Polite live region.
+- Demo data without another source: `src/data/seed/school.ts` – `buildSchoolYear(now)`
+  (Oslo-style årsplan for the school year containing `now`), `buildSeedExams(now)`,
+  `buildSeedAbsence(now)`. Derived from the clock, not persisted, so "Tilbakestill
+  demodata" needs nothing extra. The absence widget adds absences reported in the app.
+
+### As built (C – Profile pickers and tailored apprenticeships)
+
+- Matching: `src/features/apprenticeships/logic/match.ts` (pure, tested). Trade in the chosen
+  Vg2 area → "Passer for deg"; own programme's other areas, direct trades, kryssløp →
+  "Passer delvis" (own areas and direct trades count as strong while no area is chosen);
+  other programmes → no label. Strong becomes partial when home is more than 60 km away
+  (haversine, `FAR_KM`) or the deadline has passed. Reason line `trade · N km hjemmefra ·
+  frist om N dager`. Sort "Passer best" (`SortKey 'match'`, the default) via `compareMatches`.
+- Listing coordinates: `listingPlace(id)` in `src/data/seed/listings.ts` (keyed by id, since
+  `Listing` has no place). 39 seed listings, 7 programmes; `SEED_LISTING_COUNT`.
+  `kompass:apprenticeships` is v2: `migrateApprenticeships` merges new seed listings in and
+  keeps the dates of listings already stored.
+- Tailored view: chips `{ programme, area }` persisted in `kompass:apprenticeships-ui` (v2)
+  with the profile key; `resolveTailor` turns tailoring back on for a different profile.
+  `groupListings` puts listings outside the path under "Andre læreplasser" in "Se alle".
+- Pickers: `ProgrammeSheet` (programme → Vg2 area, two steps, saves the programme at once),
+  `SchoolSheet`, `SearchList` (combobox + listbox), `PickerField` in
+  `src/features/settings/components/`; option data in `settings/logic/picker.ts`. The free
+  text school/address fields are gone from Innstillinger.
+
+### After QA (phase 4)
+
+- Travel: the lead departure is beaten by a later one that arrives earlier with no more
+  changes, or at least 10 min earlier per extra change. One-day choices are worded with
+  `oneDayWord` ("i dag", "i morgen", "ons. 2. des."). Messages use one route,
+  `meldinger/:threadId?`. Scroll positions from a fresh page load are never reused.
+- Videre utdanning: a fifth status, "Senere" ("Etter Vg2", "Etter fagbrev", "Etter påbygg"), for
+  offers the student cannot apply for yet at their level. "Beste treff" ranks offers open now
+  by closeness to the student's path, then later steps, then other programmes.
+- Apprenticeships: 41 seed listings (store version 3). Expired listings are hidden in the
+  tailored view and shown last under "Se alle".
+- Home: on mobile "Tilpass" sits on the date line and "Meld fravær" under the greeting.

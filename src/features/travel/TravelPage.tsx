@@ -12,7 +12,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   Button,
@@ -31,15 +31,18 @@ import { fade } from '@/lib/motion';
 import { useNow } from '@/lib/timetable';
 import { useSettingsStore } from '@/stores/settings';
 import { useTimetableStore } from '@/stores/timetable';
+import { useTravelStore } from '@/stores/travel';
 import { DayPicker } from './components/DayPicker';
+import { DestinationBar } from './components/DestinationBar';
+import { HomeTripCard } from './components/HomeTripCard';
 import { TravelSkeleton } from './components/TravelSkeleton';
 import { TripPlanCard } from './components/TripPlanCard';
 import { WalkSpeedControl } from './components/WalkSpeedControl';
-import { defaultTravelDay, travelDays } from './lib/days';
+import { defaultTravelDay, oneDayWord, travelDays } from './lib/days';
 import { capitalize } from './lib/format';
 import { arrangeTrips } from './lib/leadTrip';
 import { samePlace, tripsInOrder } from './lib/planDay';
-import { useDailyPlanDetails, type DailyPlan } from './useDailyPlan';
+import { useDailyPlanDetails, type DailyPlan, type DailyPlanDetails } from './useDailyPlan';
 
 const DAY_PARAM = 'dag';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -48,19 +51,27 @@ export function TravelPage() {
   const now = useNow(30_000);
   const events = useTimetableStore((s) => s.events);
   const todayKey = todayISO();
+  const todayLeave = useTravelStore((s) => s.overrides[todayKey]?.leaveSchoolAt ?? null);
+  const pruneBefore = useTravelStore((s) => s.pruneBefore);
+  // One-day choices for days that have passed are of no use any more.
+  useEffect(() => pruneBefore(todayKey), [pruneBefore, todayKey]);
   // Recomputed when the timetable or the day changes, not on every clock tick.
   const days = useMemo(() => travelDays(events, new Date()), [events, todayKey]);
   const [params, setParams] = useSearchParams();
   const requested = params.get(DAY_PARAM);
   const date: ISODate =
-    requested && ISO_DATE.test(requested) ? requested : defaultTravelDay(days, events, now);
+    requested && ISO_DATE.test(requested) ? requested : defaultTravelDay(days, events, now, todayLeave);
   // A day from a link may not be in the picker (e.g. a weekend): show it anyway.
   const pickerDays = days.some((d) => d.date === date)
     ? days
     : [...days, { date, label: capitalize(formatDayLong(date)), hasClasses: true }];
 
-  const { plan, updatedAt, refreshFailed } = useDailyPlanDetails(date);
+  const details = useDailyPlanDetails(date);
+  const { plan, updatedAt: planUpdatedAt, refreshFailed } = details;
   const canRefresh = plan.status === 'ready' || plan.status === 'error';
+  // While "Jeg drar nå" polls, the list is newer than the plan: show when it was fetched.
+  const [liveUpdatedAt, setLiveUpdatedAt] = useState<number | null>(null);
+  const updatedAt = liveUpdatedAt !== null ? Math.max(liveUpdatedAt, planUpdatedAt ?? 0) : planUpdatedAt;
 
   const subtitle = (
     <>
@@ -83,7 +94,22 @@ export function TravelPage() {
     );
   // Where "the school day is over" points to: the next day after this one with classes.
   const nextSchoolDay = pickerDays.find((d) => d.date > date && d.hasClasses)?.date ?? null;
-  const contentProps = { plan, date, dayLabel, now, events, nextSchoolDay, onPickDay: pickDay };
+  const dayWord = relativeDay(date, now);
+  const onlyDayWord = oneDayWord(date, now);
+  const contentProps = {
+    plan,
+    details,
+    date,
+    dayLabel,
+    dayWord,
+    onlyDayWord,
+    onLiveUpdated: setLiveUpdatedAt,
+    now,
+    events,
+    nextSchoolDay,
+    onPickDay: pickDay,
+  };
+  const showDestinations = plan.status !== 'missing_address' && plan.status !== 'no_classes';
 
   return (
     <Page width="wide">
@@ -108,6 +134,7 @@ export function TravelPage() {
           }
         />
         <DayPicker days={pickerDays} value={date} onChange={pickDay} />
+        {showDestinations ? <DestinationBar date={date} destination={details.destination} dayWord={onlyDayWord} /> : null}
       </div>
 
       {refreshFailed && plan.status === 'ready' ? (
@@ -167,9 +194,15 @@ interface PlanContentProps {
    */
   part: 'main' | 'side';
   plan: DailyPlan;
+  details: DailyPlanDetails;
   date: ISODate;
   /** "I dag", "I morgen", "Ons. 25. nov." – the hero's context line. */
   dayLabel: string;
+  /** "i dag", "i morgen", "på fredag" – running text. */
+  dayWord: string;
+  /** "i dag", "i morgen", "fre. 4. des." – for one-day choices ("Bare …"). */
+  onlyDayWord: string;
+  onLiveUpdated: (updatedAt: number | null) => void;
   now: Date;
   events: CalendarEvent[];
   /** The next day with classes after `date`, for "the school day is over". */
@@ -177,8 +210,22 @@ interface PlanContentProps {
   onPickDay: (date: ISODate) => void;
 }
 
-function PlanContent({ part, plan, date, dayLabel, now, events, nextSchoolDay, onPickDay }: PlanContentProps) {
-  const home = useSettingsStore((s) => s.home);
+function PlanContent({
+  part,
+  plan,
+  details,
+  date,
+  dayLabel,
+  dayWord,
+  onlyDayWord,
+  onLiveUpdated,
+  now,
+  events,
+  nextSchoolDay,
+  onPickDay,
+}: PlanContentProps) {
+  const places = useSettingsStore((s) => s.places);
+  const defaultPlaceId = useSettingsStore((s) => s.defaultPlaceId);
   const school = useSettingsStore((s) => s.school);
   const schoolName = useSettingsStore((s) => s.schoolName);
   const passedHeadingId = useId();
@@ -202,7 +249,7 @@ function PlanContent({ part, plan, date, dayLabel, now, events, nextSchoolDay, o
           icon={<MapPinOff />}
           title="Legg inn adressene dine"
           description="Vi trenger hjemmeadressen og adressen til skolen for å finne reisen."
-          action={<ButtonLink to="/innstillinger">Gå til innstillinger</ButtonLink>}
+          action={<ButtonLink to="/innstillinger#steder">Legg inn adresse</ButtonLink>}
         />
       );
     case 'error':
@@ -211,8 +258,11 @@ function PlanContent({ part, plan, date, dayLabel, now, events, nextSchoolDay, o
       break;
   }
 
+  const destination = details.destination.place;
   const nameOf = (place: Place) => {
-    if (home && samePlace(place, home)) return 'Hjemme';
+    if (destination && samePlace(place, destination.place)) return destination.name;
+    const saved = places.find((p) => samePlace(place, p.place));
+    if (saved) return saved.name;
     if (school && samePlace(place, school)) return schoolName || place.label;
     return place.label;
   };
@@ -226,19 +276,39 @@ function PlanContent({ part, plan, date, dayLabel, now, events, nextSchoolDay, o
     if (trip.purpose === 'to_school') {
       return `Til ${nameOf(trip.to) === schoolName ? 'skolen' : (title ?? nameOf(trip.to))}`;
     }
-    return trip.purpose === 'between' ? `Videre til ${title ?? nameOf(trip.to)}` : 'Hjem';
+    if (trip.purpose === 'between') return `Videre til ${title ?? nameOf(trip.to)}`;
+    return destination && destination.id !== defaultPlaceId ? `Hjem til ${destination.name}` : 'Hjem';
   };
-  const cardFor = (trip: PlannedTrip, tone: 'primary' | 'default', context?: string) => (
-    <TripPlanCard
-      trip={trip}
-      fromName={nameOf(trip.from)}
-      toName={nameOf(trip.to)}
-      eventTitle={eventTitle(trip)}
-      now={tripNow}
-      tone={tone}
-      context={context}
-    />
-  );
+  const cardFor = (trip: PlannedTrip, tone: 'primary' | 'default', context?: string) =>
+    trip.purpose === 'home' && details.firstClassStart && details.lastClassEnd ? (
+      <HomeTripCard
+        trip={trip}
+        date={date}
+        now={tripNow}
+        dayWord={dayWord}
+        onlyDayWord={onlyDayWord}
+        onLiveUpdated={onLiveUpdated}
+        tone={tone}
+        context={context}
+        destinationName={destination?.name ?? nameOf(trip.to)}
+        toDefaultPlace={!destination || destination.id === defaultPlaceId}
+        fromName={nameOf(trip.from)}
+        toName={nameOf(trip.to)}
+        firstClassStart={details.firstClassStart}
+        lastClassEnd={details.lastClassEnd}
+        leaveSchoolAt={details.leaveSchoolAt}
+      />
+    ) : (
+      <TripPlanCard
+        trip={trip}
+        fromName={nameOf(trip.from)}
+        toName={nameOf(trip.to)}
+        eventTitle={eventTitle(trip)}
+        now={tripNow}
+        tone={tone}
+        context={context}
+      />
+    );
 
   if (part === 'main') {
     if (lead) {
@@ -250,13 +320,7 @@ function PlanContent({ part, plan, date, dayLabel, now, events, nextSchoolDay, o
     if (isToday && passed.length > 0) {
       return <DayOver nextSchoolDay={nextSchoolDay} now={now} onPickDay={onPickDay} />;
     }
-    return (
-      <EmptyState
-        icon={<House />}
-        title="Ingen reise trengs"
-        description="Timene denne dagen er der du bor."
-      />
-    );
+    return <EmptyState icon={<House />} title="Ingen reise trengs" description="Timene denne dagen er der du bor." />;
   }
 
   return (
@@ -375,12 +439,7 @@ function PlanError({ plan }: { plan: DailyPlan }) {
   }
   if (error?.code === 'OFFLINE') {
     return (
-      <ErrorState
-        icon={<WifiOff />}
-        title="Ingen forbindelse"
-        description={error.message}
-        onRetry={plan.refresh}
-      />
+      <ErrorState icon={<WifiOff />} title="Ingen forbindelse" description={error.message} onRetry={plan.refresh} />
     );
   }
   return (

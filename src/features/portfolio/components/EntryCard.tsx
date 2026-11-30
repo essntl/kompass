@@ -1,7 +1,7 @@
 import type { PortfolioEntry, Subject } from '@shared/types';
 import { useRef, type MouseEvent } from 'react';
 import { Link } from 'react-router';
-import { Card, cn, SubjectIcon } from '@/components/ui';
+import { Card, cn, SubjectRail } from '@/components/ui';
 import { formatDayShort } from '@/lib/date';
 import { launchFlight, RADII } from '../photoFlight';
 import { EntryPhoto } from './EntryPhoto';
@@ -37,20 +37,17 @@ export function EntryCard({ entry, subject, selecting, selected, blocked, onTogg
           alt=""
           subject={subject}
         />
-        {subject ? (
-          <SubjectIcon
-            name={subject.name}
-            color={subject.color}
-            size="sm"
-            className="absolute bottom-2.5 left-2.5 shadow-1"
-          />
-        ) : null}
         {selecting ? <SelectionMark selected={selected} className="absolute top-2.5 right-2.5" /> : null}
       </div>
       <div className="flex flex-col gap-1 p-3 desktop:p-4">
         <p className="line-clamp-2 font-semibold text-ink">{entry.title}</p>
         {/* Tags live on the entry page; on a narrow card they only truncated into noise. */}
-        {subject ? <p className="text-small leading-snug text-ink-2 break-words">{subject.name}</p> : null}
+        {subject ? (
+          <p className="flex gap-2 text-small leading-snug text-ink-2 break-words">
+            <SubjectRail color={subject.color} className="min-h-4" />
+            <span className="min-w-0">{subject.name}</span>
+          </p>
+        ) : null}
         <p className="text-small text-ink-2">
           <time dateTime={entry.date}>{formatDayShort(entry.date)}</time>
         </p>

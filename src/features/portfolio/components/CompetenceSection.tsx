@@ -1,5 +1,5 @@
 import type { CompetenceDescription, PortfolioEntry } from '@shared/types';
-import { Award, Check, Copy, Info, Lightbulb, Pencil, RotateCw, Sparkles } from 'lucide-react';
+import { Award, Check, Copy, Info, Lightbulb, Pencil, PenLine, RotateCw } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useId, useState } from 'react';
 import {
@@ -74,7 +74,7 @@ function CompetenceEmpty({ onGenerate }: { onGenerate: () => void }) {
           hvilke kompetansemål det kan passe til.
         </p>
       </div>
-      <Button icon={<Sparkles />} onClick={onGenerate}>
+      <Button icon={<PenLine />} onClick={onGenerate}>
         Lag kompetansebeskrivelse
       </Button>
     </div>
@@ -190,7 +190,7 @@ function CompetenceResult({
               {competence.skills.map((skill) => (
                 <li
                   key={skill}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-small font-semibold text-primary-soft-ink"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-sm border border-line px-2.5 py-1 text-small font-semibold text-ink"
                 >
                   <Check aria-hidden className="size-3.5 shrink-0" />
                   {skill}

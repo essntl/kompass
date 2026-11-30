@@ -16,13 +16,13 @@ export function SettingsGroup({ title, footer, variant = 'form', className, chil
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className={cn('flex flex-col gap-2', className)}>
-      <h2 id={headingId} className="font-display text-heading font-semibold tracking-tight text-ink">
+      <h2 id={headingId} className="text-heading font-bold tracking-tight text-ink">
         {title}
       </h2>
       <div
         className={cn(
-          // Same surface as `Card`: borderless white with shadow-1, a hairline in dark.
-          'rounded-lg border border-(--card-edge) bg-surface shadow-1',
+          // Same surface as `Card`: white with a hairline, no shadow (identity v3).
+          'rounded-lg border border-line bg-surface',
           variant === 'form' ? 'flex flex-col gap-5 p-4' : 'flex flex-col divide-y divide-line',
         )}
       >

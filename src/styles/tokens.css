@@ -2,10 +2,11 @@
  * Kompass design tokens – the single source of truth for colour, type, radius,
  * elevation and motion. Owned by the orchestrator (see docs/contracts.md §4).
  *
- * Direction: "Kurs" (identity v2, see docs/contracts.md §12). A bright, calm ground,
- * fresh emerald as the primary and sun yellow as the one signal colour: the two colours
- * of the compass needle. Soft white cards without borders, round shapes, and colour
- * spent on subjects, transport modes and status rather than on chrome.
+ * Direction: "Rutetavle" (identity v3, see docs/contracts.md §13). A neutral paper-grey
+ * ground, flat white surfaces with a 1px hairline, one typeface (Figtree), and type that
+ * carries the hierarchy, like a good timetable or departure board. Emerald is for actions
+ * and "now", amber only for urgency and warnings. Colour is spent on subjects (as a rail),
+ * transport modes and status, never on chrome.
  *
  * Rules:
  *  - Components use the semantic Tailwind utilities generated below
@@ -23,56 +24,56 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* grounds */
-  --bg: #f4f6f1;
+  /* grounds: a neutral, very slightly warm paper grey; cards are white with a hairline */
+  --bg: #f6f6f4;
   --surface: #ffffff;
-  --surface-2: #e9ede4;
-  --overlay: rgb(20 32 29 / 0.42);
+  --surface-2: #efefec;
+  --overlay: rgb(17 19 18 / 0.44);
 
   /* text */
-  --ink: #10201c;
-  --ink-2: #43524c;
-  --ink-3: #586660;
-  --line: #e2e6dc;
-  --line-strong: #c6ccbf;
+  --ink: #151817;
+  --ink-2: #4a504d;
+  --ink-3: #5e6461;
+  --line: #e4e4e0;
+  --line-strong: #cbccc7;
 
   /* brand */
-  --primary: #08806a;
-  --primary-hover: #066b59;
+  --primary: #087a65;
+  --primary-hover: #066756;
   --primary-ink: #ffffff;
-  --primary-soft: #d8f2e8;
-  --primary-soft-ink: #06594a;
+  --primary-soft: #e3f1ec;
+  --primary-soft-ink: #065746;
 
-  /* the one hero card per screen: emerald in both themes, never the bright dark-theme primary */
-  --hero: #08806a;
-  --hero-hover: #066b59;
+  /* kept for older call sites; identity v3 has no coloured hero blocks */
+  --hero: #087a65;
+  --hero-hover: #066756;
   --hero-ink: #ffffff;
 
-  --accent: #ffc233;
-  --accent-ink: #2a1e00;
-  --accent-soft: #fff0c2;
+  --accent: #f5b31d;
+  --accent-ink: #261b00;
+  --accent-soft: #fdf0cc;
   --accent-soft-ink: #6b4a00;
 
   /* status */
-  --danger: #b93a2b;
-  --danger-soft: #f8e2dd;
+  --danger: #b5382a;
+  --danger-soft: #f9e4e0;
   --danger-soft-ink: #8a2418;
   --success: #2b7a4b;
-  --success-soft: #dcefe3;
+  --success-soft: #e0f0e5;
   --success-soft-ink: #1d5a36;
-  --info: #23629f;
-  --info-soft: #dde9f5;
+  --info: #2462a0;
+  --info-soft: #e2ecf6;
   --info-soft-ink: #1a4c7d;
 
-  /* categorical subject palette: solid = bars/dots, soft = card fills, ink = text on soft */
-  --subj-1: #0e9f88;  --subj-1-soft: #d5f3ec;  --subj-1-ink: #0a5a4d;  /* teal */
-  --subj-2: #e08a00;  --subj-2-soft: #ffeecb;  --subj-2-ink: #7a4a00;  /* amber */
-  --subj-3: #e5593f;  --subj-3-soft: #fde3dc;  --subj-3-ink: #8f2f1d;  /* coral */
-  --subj-4: #2f7de1;  --subj-4-soft: #dcebfc;  --subj-4-ink: #1a4c8a;  /* blue */
-  --subj-5: #5aa62b;  --subj-5-soft: #e4f4d8;  --subj-5-ink: #36651a;  /* green */
-  --subj-6: #d6497f;  --subj-6-soft: #fbdfea;  --subj-6-ink: #8a2650;  /* rose */
-  --subj-7: #5b7080;  --subj-7-soft: #e2e9ee;  --subj-7-ink: #364854;  /* slate */
-  --subj-8: #a06a2c;  --subj-8-soft: #f3e6d3;  --subj-8-ink: #5f3f14;  /* ochre */
+  /* categorical subject palette: solid = rails/bars/dots, soft = fills, ink = text on soft */
+  --subj-1: #0e9f88;  --subj-1-soft: #dcf3ee;  --subj-1-ink: #0a5a4d;  /* teal */
+  --subj-2: #e08a00;  --subj-2-soft: #fdefd2;  --subj-2-ink: #7a4a00;  /* amber */
+  --subj-3: #e5593f;  --subj-3-soft: #fce5df;  --subj-3-ink: #8f2f1d;  /* coral */
+  --subj-4: #2f7de1;  --subj-4-soft: #e0ecfb;  --subj-4-ink: #1a4c8a;  /* blue */
+  --subj-5: #5aa62b;  --subj-5-soft: #e7f3dd;  --subj-5-ink: #36651a;  /* green */
+  --subj-6: #d6497f;  --subj-6-soft: #fae2eb;  --subj-6-ink: #8a2650;  /* rose */
+  --subj-7: #66788a;  --subj-7-soft: #e6eaee;  --subj-7-ink: #364854;  /* slate */
+  --subj-8: #a06a2c;  --subj-8-soft: #f3e8d8;  --subj-8-ink: #5f3f14;  /* ochre */
 
   /* calendar event kinds that are not classes */
   --event-absence: var(--danger);
@@ -96,61 +97,65 @@
   --mode-bicycle: #52646e;
   --mode-other: #52646e;
 
-  /* elevation – shadow-1 is the resting card, 2 and 3 are for things that float */
-  --shadow-1: 0 1px 2px rgb(16 32 28 / 0.04), 0 6px 16px -10px rgb(16 32 28 / 0.1);
-  --shadow-2: 0 6px 20px -6px rgb(20 32 29 / 0.14), 0 2px 6px rgb(20 32 29 / 0.05);
-  --shadow-3: 0 20px 48px -12px rgb(20 32 29 / 0.24);
+  /*
+   * Elevation. Resting cards have no shadow (a hairline does the work). shadow-1 is only
+   * for small raised controls (switch thumb, segmented thumb); 2 and 3 for things that float.
+   */
+  --shadow-1: 0 1px 2px rgb(17 19 18 / 0.08);
+  --shadow-2: 0 8px 24px -8px rgb(17 19 18 / 0.16), 0 1px 3px rgb(17 19 18 / 0.06);
+  --shadow-3: 0 24px 56px -16px rgb(17 19 18 / 0.28);
 
-  --focus-ring: #08806a;
+  --focus-ring: #087a65;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0d1412;
-  --surface: #151e1b;
-  --surface-2: #1d2925;
-  --overlay: rgb(0 0 0 / 0.6);
+  /* neutral near-black, not tinted green */
+  --bg: #0f1110;
+  --surface: #171a19;
+  --surface-2: #1f2321;
+  --overlay: rgb(0 0 0 / 0.62);
 
-  --ink: #ecf1ee;
-  --ink-2: #b1bcb7;
-  --ink-3: #8a9792;
-  --line: #26332f;
-  --line-strong: #364540;
+  --ink: #eceeed;
+  --ink-2: #b4b9b7;
+  --ink-3: #8e9491;
+  --line: #282c2a;
+  --line-strong: #3a3f3d;
 
-  --primary: #56c7b1;
-  --primary-hover: #6fd4c0;
-  --primary-ink: #06211c;
-  --primary-soft: #16332d;
-  --primary-soft-ink: #8fe0cf;
+  --primary: #4cc0a8;
+  --primary-hover: #66cdb8;
+  --primary-ink: #05201b;
+  --primary-soft: #15302a;
+  --primary-soft-ink: #8fdfcd;
 
   --hero: #0b5d4e;
   --hero-hover: #0d6a59;
   --hero-ink: #eafbf5;
 
-  --accent: #ffcc4d;
-  --accent-ink: #2a1d00;
-  --accent-soft: #3a2c0d;
-  --accent-soft-ink: #f8cf7c;
+  --accent: #f7c04a;
+  --accent-ink: #261b00;
+  --accent-soft: #352a10;
+  --accent-soft-ink: #f5cf80;
 
   --danger: #ef7b6b;
-  --danger-soft: #3b1c18;
+  --danger-soft: #3a1d19;
   --danger-soft-ink: #f6a99d;
   --success: #62c088;
-  --success-soft: #16301f;
+  --success-soft: #15301f;
   --success-soft-ink: #93d9ae;
   --info: #6aa9e6;
-  --info-soft: #152a40;
+  --info-soft: #152a3f;
   --info-soft-ink: #a3caf2;
 
-  --subj-1: #4fc3ae;  --subj-1-soft: #14332d;  --subj-1-ink: #8fe0cf;
-  --subj-2: #f0ad3d;  --subj-2-soft: #3a2b0e;  --subj-2-ink: #f6cd85;
-  --subj-3: #ee8a72;  --subj-3-soft: #3d1f18;  --subj-3-ink: #f6b3a2;
-  --subj-4: #6fa9e4;  --subj-4-soft: #162b41;  --subj-4-ink: #a8cdf3;
-  --subj-5: #8cc56a;  --subj-5-soft: #1f3316;  --subj-5-ink: #b6dd9e;
-  --subj-6: #e88aae;  --subj-6-soft: #3b1a28;  --subj-6-ink: #f3b4cb;
-  --subj-7: #9aaeb9;  --subj-7-soft: #222d33;  --subj-7-ink: #c3d1d9;
-  --subj-8: #cfae69;  --subj-8-soft: #322813;  --subj-8-ink: #e3cc9b;
+  --subj-1: #4fc3ae;  --subj-1-soft: #14312b;  --subj-1-ink: #8fe0cf;
+  --subj-2: #f0ad3d;  --subj-2-soft: #36290f;  --subj-2-ink: #f6cd85;
+  --subj-3: #ee8a72;  --subj-3-soft: #3a1f19;  --subj-3-ink: #f6b3a2;
+  --subj-4: #6fa9e4;  --subj-4-soft: #172a3e;  --subj-4-ink: #a8cdf3;
+  --subj-5: #8cc56a;  --subj-5-soft: #1f3117;  --subj-5-ink: #b6dd9e;
+  --subj-6: #e88aae;  --subj-6-soft: #381b27;  --subj-6-ink: #f3b4cb;
+  --subj-7: #9aaeb9;  --subj-7-soft: #232a2e;  --subj-7-ink: #c3d1d9;
+  --subj-8: #cfae69;  --subj-8-soft: #302714;  --subj-8-ink: #e3cc9b;
 
   --mode-foot: #8a9792;
   --mode-bus: #f0635a;
@@ -162,11 +167,11 @@
   --mode-bicycle: #9aaeb9;
   --mode-other: #9aaeb9;
 
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-2: 0 8px 24px -8px rgb(0 0 0 / 0.55);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 10px 28px -8px rgb(0 0 0 / 0.6);
   --shadow-3: 0 24px 56px -12px rgb(0 0 0 / 0.7);
 
-  --focus-ring: #56c7b1;
+  --focus-ring: #4cc0a8;
 }
 
 /*
@@ -234,7 +239,7 @@
 
 @theme {
   /* type */
-  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* one type scale, used everywhere: text-caption … text-display */
@@ -248,16 +253,16 @@
   --text-heading--line-height: 1.625rem;
   --text-title: 1.5rem;
   --text-title--line-height: 1.875rem;
-  --text-display: 2rem;
+  --text-display: 1.875rem;
   --text-display--line-height: 2.25rem;
   --text-hero: 2.75rem;
   --text-hero--line-height: 2.875rem;
 
-  /* one radius scale: sm = chips/inputs, md = buttons, lg = cards, xl = sheets */
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  /* one radius scale (identity v3): sm = tags, md = buttons/inputs, lg = cards, xl = sheets */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 
   /* motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -274,7 +279,7 @@
   --dur-slow: 320ms;
 
   /* layout constants shared by the shell and pages */
-  --nav-height: 64px; /* bottom navigation, without the safe-area inset */
+  --nav-height: 56px; /* docked tab bar, without the safe-area inset */
   --sidebar-width: 264px;
   --content-max: 720px; /* reading width for single-column pages */
   --tap: 44px; /* minimum touch target */

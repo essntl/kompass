@@ -152,7 +152,7 @@ export function PathMap({
               'relative flex min-h-16 flex-col items-center justify-center rounded-lg border-2 px-2 py-2 text-center',
               'transition-[scale,background-color,border-color,color] duration-200 ease-out active:scale-[0.97]',
               isSelected
-                ? 'border-primary bg-primary text-primary-ink shadow-1'
+                ? 'border-primary bg-primary text-primary-ink'
                 : isOnPath
                   ? 'border-primary bg-primary-soft text-primary-soft-ink hover:bg-primary-soft-hover'
                   : 'border-transparent bg-surface-2 text-ink hover:border-line-strong',

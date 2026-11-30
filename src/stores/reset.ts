@@ -1,11 +1,14 @@
 import { clearPhotos } from '@/lib/photos';
 import { useApprenticeshipStore } from './apprenticeships';
 import { useAssessmentStore } from './assessments';
+import { useHomeLayoutStore } from './homeLayout';
 import { useMessagesStore } from './messages';
 import { kompassStorageKeys, removeStorageKey } from './persist';
 import { usePortfolioStore } from './portfolio';
 import { useSettingsStore } from './settings';
+import { useStudiesStore } from './studies';
 import { useTimetableStore } from './timetable';
+import { useTravelStore } from './travel';
 
 /** Storage keys of the stores this function resets in place. */
 const CORE_KEYS = new Set([
@@ -15,6 +18,9 @@ const CORE_KEYS = new Set([
   'kompass:portfolio',
   'kompass:apprenticeships',
   'kompass:assessments',
+  'kompass:home',
+  'kompass:travel',
+  'kompass:studies',
 ]);
 
 /**
@@ -32,6 +38,9 @@ export async function resetDemoData(): Promise<void> {
   usePortfolioStore.getState().reset();
   useApprenticeshipStore.getState().reset();
   useAssessmentStore.getState().reset();
+  useHomeLayoutStore.getState().reset();
+  useTravelStore.getState().reset();
+  useStudiesStore.getState().reset();
 
   for (const key of kompassStorageKeys()) {
     if (!CORE_KEYS.has(key)) removeStorageKey(key);

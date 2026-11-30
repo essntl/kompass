@@ -10,7 +10,7 @@ export function SelectionMark({ selected, className }: { selected: boolean; clas
     <span
       aria-hidden
       className={cn(
-        'grid size-7 place-items-center rounded-full border-2 shadow-1',
+        'grid size-7 place-items-center rounded-full border-2',
         'transition-[background-color,border-color,scale] duration-150 ease-out',
         selected
           ? 'scale-100 border-primary bg-primary text-primary-ink'

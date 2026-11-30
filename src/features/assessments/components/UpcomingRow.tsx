@@ -33,7 +33,7 @@ export function UpcomingRow({ assessment, subject, now }: UpcomingRowProps) {
 
   return (
     <div className={cn('relative flex items-start gap-3 px-4 py-3.5', ROW_INTERACTIVE)}>
-      <SubjectIcon name={subject.name} color={subject.color} className="mt-0.5" />
+      <SubjectIcon name={subject.name} color={subject.color} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-3">
           <h3 className="min-w-0 flex-1 font-semibold text-ink">

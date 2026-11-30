@@ -14,7 +14,7 @@ import {
 } from './navigation';
 import { useNavBadges } from './useNavBadges';
 
-/** Desktop navigation (≥1024px): brand, all nine destinations, and the student's name. */
+/** Desktop navigation (≥1024px): brand, all ten destinations, and the student's name. */
 export function Sidebar() {
   const { pathname } = useLocation();
   const badges = useNavBadges();
@@ -60,14 +60,14 @@ export function Sidebar() {
   );
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-(--sidebar-width) flex-col border-r border-(--card-edge) bg-bg">
+    <aside className="fixed inset-y-0 left-0 z-30 flex w-(--sidebar-width) flex-col border-r border-line bg-surface">
       <Link
         to="/"
         aria-label="Kompass, til Hjem"
-        className="mx-3 mt-5 mb-3 flex h-14 items-center gap-3 rounded-full px-3 focus-visible:-outline-offset-2"
+        className="mx-3 mt-5 mb-4 flex h-12 items-center gap-2.5 rounded-md px-3 focus-visible:-outline-offset-2"
       >
-        <BrandMark className="size-10" />
-        <span className="font-display text-title font-bold tracking-tight text-ink">
+        <BrandMark className="size-8" />
+        <span className="text-heading font-bold tracking-tight text-ink">
           Kompass
         </span>
       </Link>
@@ -85,13 +85,13 @@ export function Sidebar() {
             animate={{ y: pill.top }}
             transition={spring.indicator}
             style={{ height: pill.height }}
-            className="pointer-events-none absolute inset-x-3 top-0 rounded-full bg-primary-soft"
+            className="pointer-events-none absolute inset-x-3 top-0 rounded-md bg-surface-2"
           />
         ) : null}
         <ul className="relative flex flex-col gap-0.5">{SIDEBAR_PRIMARY_NAV.map(renderItem)}</ul>
         <p
           id="sidebar-future"
-          className="px-4 pt-7 pb-2 text-caption font-semibold tracking-wide text-ink-3 uppercase"
+          className="px-3 pt-6 pb-1.5 text-small font-semibold text-ink-3"
         >
           Veien videre
         </p>
@@ -101,9 +101,9 @@ export function Sidebar() {
         <ul className="relative mt-auto flex flex-col gap-0.5 pt-6">{renderItem(SETTINGS_NAV)}</ul>
       </nav>
 
-      <div className="mx-3 mb-3 flex flex-col gap-3 rounded-lg border border-(--card-edge) bg-surface p-3 shadow-1">
+      <div className="flex flex-col gap-3 border-t border-line px-6 py-4">
         <div className="flex items-center gap-3">
-          <Avatar name={profile.name} color={1} />
+          <Avatar name={profile.name} color={1} size="sm" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-small font-semibold text-ink">{profile.name}</p>
             <p className="truncate text-caption text-ink-2">
@@ -134,19 +134,23 @@ function SidebarItem({
       aria-current={active ? 'page' : undefined}
       aria-label={hasBadge ? `${item.label}, ${badge} nye` : undefined}
       className={cn(
-        'group relative flex h-11 items-center gap-3 rounded-full px-4 text-body select-none',
+        'group relative flex h-10 items-center gap-3 rounded-md px-3 text-body select-none',
         'transition-[color,background-color] duration-150 focus-visible:-outline-offset-2',
         active
-          ? 'font-semibold text-primary-soft-ink'
-          : 'font-medium text-ink-2 hover:bg-ink/5 hover:text-ink',
+          ? 'font-semibold text-ink'
+          : 'font-medium text-ink-2 hover:bg-surface-hover hover:text-ink',
       )}
     >
-      <Icon aria-hidden strokeWidth={active ? 2.25 : 2} className="relative size-5 shrink-0" />
+      <Icon
+        aria-hidden
+        strokeWidth={active ? 2.25 : 2}
+        className={cn('relative size-5 shrink-0', active ? 'text-primary' : 'text-ink-3')}
+      />
       <span className="relative min-w-0 flex-1 truncate">{item.label}</span>
       {hasBadge ? (
         <span
           aria-hidden
-          className="nums relative grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-caption font-bold text-accent-ink"
+          className="nums relative grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-caption font-bold text-primary-ink"
         >
           {badge > 99 ? '99+' : badge}
         </span>

@@ -1,6 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import fixture from './__fixtures__/entur-trip.json';
-import { mapMode, normalizeGeocode, normalizeTripPatterns, type EnturTripResponse } from './entur';
+import {
+  clearEnturCaches,
+  isLegCancelled,
+  mapMode,
+  normalizeGeocode,
+  normalizeTripPatterns,
+  planTrips,
+  type EnturLeg,
+  type EnturTripResponse,
+} from './entur';
 
 // Recorded from the live Journey Planner v3 API with TRIP_QUERY (2026-11-16), two patterns.
 const response = fixture as EnturTripResponse;
@@ -120,6 +129,103 @@ describe('normalizeTripPatterns', () => {
     // No duration from Entur: computed from the expected times.
     expect(pattern.duration).toBe(330);
     expect(pattern.walkDistance).toBe(411);
+  });
+});
+
+describe('cancellations and delays', () => {
+  const bus = (overrides: Partial<EnturLeg> = {}): EnturLeg => ({
+    mode: 'bus',
+    aimedStartTime: '2026-11-27T14:32:00+01:00',
+    expectedStartTime: '2026-11-27T14:36:00+01:00',
+    aimedEndTime: '2026-11-27T14:50:00+01:00',
+    expectedEndTime: '2026-11-27T14:54:00+01:00',
+    realtime: true,
+    distance: 4000,
+    duration: 1080,
+    fromPlace: { name: 'Kabelgata' },
+    toPlace: { name: 'Alexander Kiellands plass' },
+    line: { publicCode: '31' },
+    fromEstimatedCall: { cancellation: false, destinationDisplay: { frontText: 'Snarøya' } },
+    toEstimatedCall: { cancellation: false },
+    datedServiceJourney: { tripAlteration: 'planned' },
+    ...overrides,
+  });
+  const response = (leg: EnturLeg): EnturTripResponse => ({
+    data: {
+      trip: {
+        tripPatterns: [
+          {
+            aimedStartTime: leg.aimedStartTime,
+            expectedStartTime: leg.expectedStartTime,
+            aimedEndTime: leg.aimedEndTime,
+            expectedEndTime: leg.expectedEndTime,
+            legs: [leg],
+          },
+        ],
+      },
+    },
+  });
+
+  it('keeps the timetabled start and end next to the expected ones', () => {
+    const [pattern] = normalizeTripPatterns(response(bus()));
+    expect(pattern).toMatchObject({
+      startTime: '2026-11-27T14:36:00+01:00',
+      aimedStartTime: '2026-11-27T14:32:00+01:00',
+      aimedEndTime: '2026-11-27T14:50:00+01:00',
+    });
+    expect(pattern.cancelled).toBeUndefined();
+    expect(pattern.legs[0].cancelled).toBeUndefined();
+  });
+
+  it('marks a ride cancelled when the boarding or alighting call is cancelled', () => {
+    expect(isLegCancelled(bus({ fromEstimatedCall: { cancellation: true } }))).toBe(true);
+    expect(isLegCancelled(bus({ toEstimatedCall: { cancellation: true } }))).toBe(true);
+    expect(isLegCancelled(bus({ datedServiceJourney: { tripAlteration: 'cancellation' } }))).toBe(true);
+    expect(isLegCancelled(bus({ fromEstimatedCall: null, toEstimatedCall: null, datedServiceJourney: null }))).toBe(false);
+
+    const [pattern] = normalizeTripPatterns(response(bus({ fromEstimatedCall: { cancellation: true } })));
+    expect(pattern.cancelled).toBe(true);
+    expect(pattern.legs[0].cancelled).toBe(true);
+  });
+
+  it('never marks a walking leg cancelled', () => {
+    const walk = bus({ mode: 'foot', line: null, fromEstimatedCall: { cancellation: true } });
+    expect(normalizeTripPatterns(response(walk))[0].legs[0].cancelled).toBeUndefined();
+  });
+});
+
+describe('planTrips', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearEnturCaches();
+  });
+
+  const request = {
+    from: { label: 'Kuben', lat: 59.927336, lon: 10.816307 },
+    to: { label: 'Hjemme', lat: 59.93343, lon: 10.763308 },
+    dateTime: '2026-11-27T14:32:00.000Z',
+    arriveBy: false,
+    walkSpeed: 1.3,
+  };
+
+  it('asks Entur for cancelled trips only when asked to, and caches per flag', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(fixture), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await planTrips(request);
+    await planTrips(request);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const firstBody = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(firstBody.variables.includeCancelled).toBe(false);
+    expect(firstBody.query).toContain('includeRealtimeCancellations: $includeCancelled');
+
+    await planTrips({ ...request, includeCancelled: true, live: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const secondBody = JSON.parse((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body as string);
+    expect(secondBody.variables.includeCancelled).toBe(true);
+    // The live answer is cached too, for a shorter time.
+    await planTrips({ ...request, includeCancelled: true, live: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
 

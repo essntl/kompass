@@ -8,7 +8,8 @@ export interface BrandMarkProps {
 }
 
 /**
- * The Kompass mark: a compass needle on a spruce tile, north tip in hi-vis amber.
+ * The Kompass mark: a compass needle on an emerald tile, north tip in amber. A logo only
+ * (identity v3): it is never used as decoration behind content.
  * Same drawing as public/icon.svg, but coloured from the theme tokens.
  */
 export function BrandMark({ className, title }: BrandMarkProps) {
@@ -20,21 +21,12 @@ export function BrandMark({ className, title }: BrandMarkProps) {
       aria-hidden={title ? undefined : true}
       className={cn('size-9 shrink-0', className)}
     >
-      <rect width="512" height="512" rx="120" fill="var(--primary)" />
-      <circle
-        cx="256"
-        cy="256"
-        r="156"
-        fill="none"
-        stroke="var(--primary-ink)"
-        strokeOpacity="0.3"
-        strokeWidth="22"
-      />
+      <rect width="512" height="512" rx="112" fill="var(--primary)" />
       <g transform="rotate(38 256 256)">
-        <path d="M256 92 320 256H192Z" fill="var(--accent)" />
-        <path d="M256 420 192 256h128Z" fill="var(--primary-ink)" />
+        <path d="M256 76 326 256H186Z" fill="var(--accent)" />
+        <path d="M256 436 186 256h140Z" fill="var(--primary-ink)" />
       </g>
-      <circle cx="256" cy="256" r="24" fill="var(--primary)" />
+      <circle cx="256" cy="256" r="22" fill="var(--primary)" />
     </svg>
   );
 }

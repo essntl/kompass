@@ -182,7 +182,7 @@ export function TimetablePage() {
           {view === 'dag' ? (
             // The strip shows weekday and date; this names the full day once, and announces it.
             <h2
-              className="min-w-0 text-right font-display text-body font-semibold break-words text-ink desktop:text-heading"
+              className="min-w-0 text-right text-body font-semibold break-words text-ink desktop:text-heading"
               aria-live="polite"
               aria-atomic="true"
             >
@@ -190,7 +190,7 @@ export function TimetablePage() {
               <span className="max-[439.98px]:hidden">{label.title}</span>
             </h2>
           ) : (
-            <div className="flex items-center gap-0.5 rounded-full bg-surface-2 p-0.5">
+            <div className="flex items-center gap-0.5 rounded-md border border-line bg-surface p-0.5">
               <IconButton
                 size="sm"
                 label={view === 'uke' ? 'Forrige uke' : 'Forrige to uker'}
@@ -219,7 +219,7 @@ export function TimetablePage() {
           <WeekStrip selected={anchor} today={today} events={events} onSelect={setAnchor} />
         ) : (
           <div className="flex min-w-0 items-baseline gap-2" aria-live="polite" aria-atomic="true">
-            <h2 className="min-w-0 font-display text-heading font-semibold break-words text-ink">
+            <h2 className="min-w-0 text-heading font-semibold break-words text-ink">
               {label.title}
             </h2>
             <p className="shrink-0 text-small text-ink-2 nums">{label.detail}</p>

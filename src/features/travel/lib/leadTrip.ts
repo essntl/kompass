@@ -17,10 +17,18 @@ export interface TripArrangement {
  * True when the trip is behind the student. A trip with a route is gone once its departure
  * has left; one without a route (nothing found) once the class it was for has started.
  * A trip home without a route is never gone: the "no trip home" warning still matters.
+ * A trip home with departures is gone once all of them have left.
  */
 export function isTripGone(trip: PlannedTrip, now: Date): boolean {
+  if (trip.purpose === 'home') {
+    // The trip home is a list of departures: it is gone only when every one of them has
+    // left (until the next refresh brings later ones). Without a route it never is.
+    if (!trip.pattern) return false;
+    return [trip.pattern, ...trip.alternatives].every(
+      (pattern) => pattern.cancelled || Date.parse(pattern.startTime) < now.getTime() - GONE_AFTER_MS,
+    );
+  }
   if (trip.pattern) return Date.parse(trip.pattern.startTime) < now.getTime() - GONE_AFTER_MS;
-  if (trip.purpose === 'home') return false;
   return parseLocal(trip.targetTime).getTime() < now.getTime();
 }
 

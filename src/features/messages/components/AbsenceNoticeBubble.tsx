@@ -43,8 +43,7 @@ export function AbsenceNoticeBubble({
   return (
     <div
       className={cn(
-        'w-full max-w-[85%] overflow-hidden bg-surface shadow-1 desktop:max-w-sm',
-        'group-data-[variant=pane]/chat:shadow-none group-data-[variant=pane]/chat:ring-1 group-data-[variant=pane]/chat:ring-line',
+        'w-full max-w-[85%] overflow-hidden border border-line bg-surface desktop:max-w-sm',
         corners,
       )}
     >

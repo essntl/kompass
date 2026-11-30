@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { AbsenceRecord, Assessment, CalendarEvent, Listing, Message } from '@shared/types';
-import { buildReminders, isUrgent, reminderWhen, type ReminderSources } from './reminders';
+import type { Reminder } from '@shared/types';
+import {
+  buildReminders,
+  isUrgent,
+  mostUrgentReminder,
+  rankReminders,
+  reminderWhen,
+  type ReminderSources,
+} from './reminders';
 
 const now = new Date(2026, 10, 16, 7, 30); // Monday
 
@@ -241,5 +249,51 @@ describe('reminder labels', () => {
     const test = { ...deadline, kind: 'assessment' as const };
     expect(isUrgent({ ...test, due: '2026-11-17T12:00' }, now)).toBe(true);
     expect(isUrgent({ ...test, due: '2026-11-18T12:00' }, now)).toBe(false);
+  });
+});
+
+describe('most urgent reminder', () => {
+  const r = (id: string, kind: Reminder['kind'], due?: string): Reminder => ({
+    id,
+    kind,
+    title: id,
+    href: '/',
+    ...(due ? { due } : {}),
+  });
+
+  it('puts urgent deadlines and assessments before unread messages', () => {
+    const list = [
+      r('message', 'message', '2026-11-15T14:00'),
+      r('event', 'event', '2026-11-17T18:00'),
+      r('deadline-soon', 'deadline', '2026-11-20'),
+      r('test-tomorrow', 'assessment', '2026-11-17T12:00'),
+    ];
+    expect(rankReminders(list, now).map((x) => x.id)).toEqual([
+      'deadline-soon',
+      'test-tomorrow',
+      'message',
+      'event',
+    ]);
+    expect(mostUrgentReminder(list, now)?.id).toBe('deadline-soon');
+  });
+
+  it('prefers an unread message over things further ahead, and reported absence comes last', () => {
+    const list = [
+      r('absence', 'absence', '2026-11-16'),
+      r('test-next-week', 'assessment', '2026-11-20T12:00'),
+      r('message', 'message', '2026-11-16T07:00'),
+    ];
+    expect(rankReminders(list, now).map((x) => x.id)).toEqual(['message', 'test-next-week', 'absence']);
+  });
+
+  it('keeps the due order within a tier and returns null for nothing', () => {
+    const list = buildReminders(
+      sources({
+        listings: [listing('l-a', 'Alfa', '2026-12-10'), listing('l-b', 'Beta', '2026-12-01')],
+        savedIds: ['l-a', 'l-b'],
+      }),
+    );
+    expect(rankReminders(list, now).map((x) => x.id)).toEqual(['deadline-l-b', 'deadline-l-a']);
+    expect(mostUrgentReminder([], now)).toBeNull();
   });
 });

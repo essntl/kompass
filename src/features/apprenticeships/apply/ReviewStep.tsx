@@ -1,8 +1,9 @@
 import { Info, Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Listing, PortfolioEntry } from '@shared/types';
-import { Avatar, Button, Card } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { formatDate } from '@/lib/date';
+import { CompanyMark } from '../components/CompanyMark';
 import { EntryThumb } from '../components/EntryThumb';
 import { splitParagraphs } from '../logic/application';
 
@@ -19,7 +20,7 @@ export function ReviewStep({ listing, entries, text, onEditEntries, onEditText }
   return (
     <div className="flex flex-col gap-4">
       <Card tone="sunken" className="flex items-center gap-3">
-        <Avatar name={listing.company} initials={listing.logo.initials} color={listing.logo.color} shape="square" />
+        <CompanyMark listing={listing} />
         <div className="min-w-0">
           <p className="truncate font-semibold">{listing.title}</p>
           <p className="truncate text-small text-ink-2">

@@ -173,21 +173,15 @@ export function PortfolioPage() {
               as="button"
               type="button"
               interactive
-              tone="primary"
               onClick={() => (draft ? setApplicationOpen(true) : beginSelection())}
             >
               <span className="flex items-center gap-3">
-                <span
-                  aria-hidden
-                  className="grid size-11 shrink-0 place-items-center rounded-md bg-hero-ink/15 text-hero-ink [&_svg]:size-5"
-                >
-                  <FileText />
-                </span>
+                <FileText aria-hidden className="size-5 shrink-0 self-start text-primary" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-semibold">
+                  <span className="font-semibold text-ink">
                     {draft ? 'Fortsett på søknadsteksten' : 'Lag søknadstekst'}
                   </span>
-                  <span className="text-small opacity-90">
+                  <span className="text-small text-ink-2">
                     {status === 'streaming'
                       ? 'Utkastet skrives nå.'
                       : draft
@@ -195,7 +189,7 @@ export function PortfolioPage() {
                         : 'Velg det beste du har gjort, så skriver vi et utkast til en lærlingsøknad.'}
                   </span>
                 </span>
-                <ChevronRight aria-hidden className="size-5 shrink-0 opacity-85" />
+                <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-3" />
               </span>
             </Card>
           )}

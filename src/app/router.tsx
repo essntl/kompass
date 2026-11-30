@@ -6,6 +6,7 @@ import { routes as infoRoutes } from '@/features/info/routes';
 import { routes as messageRoutes } from '@/features/messages/routes';
 import { routes as portfolioRoutes } from '@/features/portfolio/routes';
 import { routes as settingsRoutes } from '@/features/settings/routes';
+import { routes as studiesRoutes } from '@/features/studies/routes';
 import { routes as timetableRoutes } from '@/features/timetable/routes';
 import { routes as travelRoutes } from '@/features/travel/routes';
 import { AppShell } from './AppShell';
@@ -33,6 +34,7 @@ const featureRoutes: RouteObject[] = [
   ...assessmentRoutes,
   ...infoRoutes,
   ...portfolioRoutes,
+  ...studiesRoutes,
   ...apprenticeshipRoutes,
   ...settingsRoutes,
 ];

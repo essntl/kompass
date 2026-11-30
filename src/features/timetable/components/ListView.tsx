@@ -1,8 +1,8 @@
 import type { CalendarEvent, ISODate, Subject } from '@shared/types';
 import { CalendarPlus, ChevronRight, UserX } from 'lucide-react';
-import { Badge, Button, cn, EmptyState, Stagger, StaggerItem, SubjectIcon } from '@/components/ui';
+import { Badge, Button, cn, EmptyState, Stagger, StaggerItem, SubjectRail } from '@/components/ui';
 import { teacherForEvent } from '@/lib/absence';
-import { addDaysISO, formatDayLong, formatTimeRange, formatWeekday, relativeDay, toDate, toISODate } from '@/lib/date';
+import { addDaysISO, formatDayLong, formatTime, formatWeekday, relativeDay, toDate, toISODate } from '@/lib/date';
 import { isAbsentFrom } from '@/lib/timetable';
 import { useMessagesStore } from '@/stores/messages';
 import { eventAppearance } from '../logic/appearance';
@@ -53,26 +53,24 @@ export function ListView({ from, events, subjects, now, onOpenEvent, onAdd }: Li
         const date = toDate(day);
         return (
           <StaggerItem key={day} as="li">
-            {/* Day heading: the date as a big number, the weekday and month beside it. */}
-            <h2 className="mb-2.5 flex items-center gap-3 px-1">
+            {/* Day heading as a timetable header: the date number large, weekday and month beside it. */}
+            <h2 className="mb-2 flex items-baseline gap-2.5 px-1">
               <span
                 aria-hidden
                 className={cn(
-                  'grid size-10 shrink-0 place-items-center rounded-full font-display text-heading font-semibold nums',
-                  isToday ? 'bg-primary text-primary-ink' : 'bg-surface-2 text-ink',
+                  'w-8 shrink-0 text-title font-bold tracking-tight nums',
+                  isToday ? 'text-primary' : 'text-ink',
                 )}
               >
                 {date.getDate()}
               </span>
-              <span className="min-w-0">
-                <span className="block text-body leading-tight font-semibold text-ink">
-                  {upperFirst(formatWeekday(day))}
-                  {isNear ? <span className="font-normal text-ink-2"> · {relative}</span> : null}
-                </span>{' '}
-                <span className="block text-caption text-ink-2">{formatDayLong(day).replace(/^\S+\s/, '')}</span>
+              <span className="min-w-0 text-body font-semibold text-ink">
+                {upperFirst(formatWeekday(day))}
+                {isNear ? <span className={cn('font-semibold', isToday ? 'text-primary' : 'text-ink-2')}> · {relative}</span> : null}{' '}
+                <span className="font-normal text-ink-2">{formatDayLong(day).replace(/^\S+\s/, '')}</span>
               </span>
             </h2>
-            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg bg-surface shadow-1">
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
               {dayEvents.map((event) => {
                 const subject = event.subjectId ? subjects.get(event.subjectId) : undefined;
                 const absent = event.kind === 'class' && isAbsentFrom(event, events);
@@ -86,23 +84,20 @@ export function ListView({ from, events, subjects, now, onOpenEvent, onAdd }: Li
                       type="button"
                       onClick={() => onOpenEvent(event)}
                       aria-label={eventAriaLabel(event, { subject, absent })}
-                      className="flex min-h-18 w-full items-center gap-3 px-4 py-3 text-left transition-[background-color] duration-150 hover:bg-surface-hover focus-visible:-outline-offset-2"
+                      className="flex min-h-16 w-full items-stretch gap-3 px-4 py-3 text-left transition-[background-color] duration-150 hover:bg-surface-hover focus-visible:-outline-offset-2"
                     >
-                      {event.kind === 'class' ? (
-                        <SubjectIcon
-                          name={subject?.name ?? event.title}
-                          color={subject?.color ?? 7}
-                          className={cn(absent && 'opacity-50')}
-                        />
-                      ) : (
-                        <span
-                          aria-hidden
-                          className={cn('grid size-10 shrink-0 place-items-center rounded-md', look.fill, look.ink)}
-                        >
-                          <KindIcon kind={event.kind} className="size-5" />
-                        </span>
-                      )}
-                      <span className={cn('min-w-0 flex-1', absent && 'opacity-75')}>
+                      <span className="w-11 shrink-0 self-center text-small font-semibold text-ink nums">
+                        {event.allDay ? (
+                          <span className="text-caption font-semibold text-ink-2">Hele dagen</span>
+                        ) : (
+                          <>
+                            <time dateTime={event.start} className="block">{formatTime(event.start)}</time>
+                            <time dateTime={event.end} className="block text-caption font-normal text-ink-2">{formatTime(event.end)}</time>
+                          </>
+                        )}
+                      </span>
+                      <span aria-hidden className={cn('w-1 shrink-0 rounded-full', look.bar, absent && 'opacity-35')} />
+                      <span className={cn('min-w-0 flex-1 self-center', absent && 'opacity-75')}>
                         {/* Two lines before clipping: long subject names ("Yrkesfaglig fordypning") stay readable. */}
                         <span
                           className={cn(
@@ -112,19 +107,18 @@ export function ListView({ from, events, subjects, now, onOpenEvent, onAdd }: Li
                         >
                           {subject?.name ?? event.title}
                         </span>
-                        <span className="block text-small font-medium text-ink-2 nums">
-                          {event.allDay ? 'Hele dagen' : formatTimeRange(event.start, event.end)}
-                        </span>
                         {meta ? <span className="block truncate text-small text-ink-2">{meta}</span> : null}
                       </span>
                       {absent ? (
-                        <Badge tone="danger" icon={<UserX />}>
+                        <Badge tone="danger" icon={<UserX />} className="self-center">
                           Fravær
                         </Badge>
                       ) : event.kind !== 'class' ? (
-                        <Badge tone={KIND_TONE[event.kind]}>{KIND_LABEL[event.kind]}</Badge>
+                        <Badge tone={KIND_TONE[event.kind]} icon={<KindIcon kind={event.kind} />} className="self-center">
+                          {KIND_LABEL[event.kind]}
+                        </Badge>
                       ) : null}
-                      <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-3" />
+                      <ChevronRight aria-hidden className="size-4 shrink-0 self-center text-ink-3" />
                     </button>
                   </li>
                 );

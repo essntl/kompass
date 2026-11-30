@@ -5,24 +5,25 @@ export type CardTone = 'default' | 'sunken' | 'primary' | 'primary-soft' | 'acce
 export type CardPadding = 'none' | 'md' | 'lg';
 
 const TONES: Record<CardTone, string> = {
-  /*
-   * White surface with a soft resting shadow on the tinted ground. The edge is
-   * `--card-edge`: transparent in light, a hairline in dark and on white surfaces
-   * (see global.css), so both themes keep a readable outline.
-   */
-  default: 'border-(--card-edge) bg-surface text-ink shadow-1',
+  /* Flat white surface with a 1px hairline on the neutral ground. No resting shadow. */
+  default: 'border-line bg-surface text-ink',
   sunken: 'border-transparent bg-surface-2 text-ink',
-  /** Solid brand fill for the one hero card on a page. */
-  primary: 'border-transparent bg-hero-fill text-hero-ink',
+  /*
+   * Identity v3 has no coloured hero blocks (§13 rule 3). `primary` is kept for
+   * compatibility and is now the same white card as `default`: the page's main card is
+   * marked by its larger type, not by colour. Text stays ink, so children need no special
+   * colours.
+   */
+  primary: 'border-line bg-surface text-ink',
   'primary-soft': 'border-transparent bg-primary-soft text-primary-soft-ink',
-  /** Soft amber: heads-up content ("Du rekker ikke første time"). */
+  /** Soft amber: warnings and urgency only ("Du rekker ikke første time"). */
   accent: 'border-transparent bg-accent-soft text-accent-soft-ink',
 };
 
 const INTERACTIVE: Record<CardTone, string> = {
   default: 'hover:bg-surface-hover',
   sunken: 'hover:bg-surface-hover',
-  primary: 'hover:bg-hero-fill-hover',
+  primary: 'hover:bg-surface-hover',
   'primary-soft': 'hover:bg-primary-soft-hover',
   accent: 'hover:border-accent',
 };
@@ -34,7 +35,7 @@ type CardOwnProps<T extends ElementType> = {
   as?: T;
   /** Adds hover and press feedback. Combine with `as={Link}` / `as="button"`. */
   interactive?: boolean;
-  /** md = 16px (default), lg = 20px (hero cards), none = you handle it. */
+  /** md = 16px (default), lg = 20px (the main card of a page), none = you handle it. */
   padding?: CardPadding;
   tone?: CardTone;
   className?: string;
@@ -44,7 +45,7 @@ type CardOwnProps<T extends ElementType> = {
 export type CardProps<T extends ElementType = 'div'> = CardOwnProps<T> &
   Omit<ComponentPropsWithRef<T>, keyof CardOwnProps<T>>;
 
-/** Soft, borderless surface (identity v2, docs/contracts.md §12 rule 4). */
+/** Flat hairline surface (identity v3, docs/contracts.md §13 rule 2). */
 export function Card<T extends ElementType = 'div'>({
   as,
   interactive = false,
@@ -59,13 +60,13 @@ export function Card<T extends ElementType = 'div'>({
     <Component
       className={cn(
         'block border',
-        padding === 'lg' ? 'rounded-xl' : 'rounded-lg',
+        'rounded-lg',
         TONES[tone],
         PADDING[padding],
         interactive &&
           cn(
             'w-full cursor-pointer text-left',
-            'transition-[scale,background-color,border-color] duration-150 ease-out active:scale-[0.98]',
+            'transition-[scale,background-color,border-color] duration-150 ease-out active:scale-[0.985]',
             INTERACTIVE[tone],
           ),
         className,

@@ -1,7 +1,7 @@
 import { useReducedMotion } from 'motion/react';
 import { useRef } from 'react';
 import { useSearchParams } from 'react-router';
-import { Card, CompassRose, Page, PageHeader, useIsDesktop } from '@/components/ui';
+import { Card, Page, PageHeader, useIsDesktop } from '@/components/ui';
 import { PathDetail } from './components/PathDetail';
 import { PathMap } from './components/PathMap';
 import { useSettingsStore } from '@/stores/settings';
@@ -44,9 +44,8 @@ export function PathsPage() {
         back="/info"
       />
 
-      <Card padding="none" className="relative isolate flex flex-col gap-6 overflow-hidden p-4 desktop:p-6">
-        <CompassRose className="absolute -top-16 -right-16 -z-10 size-52 text-primary opacity-10" />
-        <p className="max-w-md pr-10 text-small text-ink-2">
+      <Card padding="none" className="flex flex-col gap-6 overflow-hidden p-4 desktop:p-6">
+        <p className="max-w-md text-small text-ink-2">
           {selected
             ? 'Den vanlige veien til steget du valgte, er markert med tall. Trykk på det igjen for å se din egen vei.'
             : `Den vanlige veien på ${programmeName} er markert med tall: Vg1, Vg2, læretid og fagbrev. Trykk på et steg for å lese mer.`}{' '}

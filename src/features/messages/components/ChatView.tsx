@@ -154,7 +154,7 @@ export function ChatView({ threadId, variant, onReportAbsence }: ChatViewProps) 
             {items.map((item) =>
               item.type === 'day' ? (
                 <li key={item.key} className="mt-5 mb-1 flex justify-center first:mt-2">
-                  <span className="rounded-full bg-surface-2 px-3 py-1 text-caption font-semibold text-ink-2 group-data-[variant=page]/chat:bg-surface group-data-[variant=page]/chat:shadow-1">
+                  <span className="px-3 py-1 text-caption font-semibold text-ink-2">
                     {item.label}
                   </span>
                 </li>

@@ -3,11 +3,11 @@ import {
   CalendarCheck,
   ChevronDown,
   Download,
+  FileText,
   FileUp,
   MapPin,
   Repeat,
   RotateCw,
-  Sparkles,
   TriangleExclamationPoint,
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
@@ -317,8 +317,8 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     >
       {result ? (
         <div className="flex flex-col gap-4">
-          <Card tone="primary-soft">
-            <p className="font-display text-title font-semibold nums">{result.events.length} hendelser</p>
+          <Card tone="sunken">
+            <p className="text-title font-bold tracking-tight nums">{result.events.length} hendelser</p>
             <p className="mt-1 text-small">
               {classCount} timer
               {first && last ? ` · ${formatDate(first.start)} – ${formatDate(last.start)}` : null}
@@ -335,7 +335,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
                 </div>
               ) : null}
               <p className="flex items-start gap-2 text-ink">
-                <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-2" />
+                <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-2" />
                 <span>Lest med KI fra PDF. Sjekk at timene stemmer før du importerer.</span>
               </p>
               <p className="flex items-start gap-2 text-ink-2">

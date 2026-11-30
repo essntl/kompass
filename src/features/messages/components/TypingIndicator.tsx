@@ -23,7 +23,7 @@ export function TypingIndicator({
       className="mt-3 flex items-end gap-2"
     >
       {teacherColor !== undefined ? <Avatar name={teacherName} color={teacherColor} size="sm" className="-ml-1" /> : null}
-      <div className="relative flex h-10 items-center gap-1 rounded-lg rounded-bl-sm bg-surface px-4 shadow-1 group-data-[variant=pane]/chat:bg-surface-2 group-data-[variant=pane]/chat:shadow-none">
+      <div className="relative flex h-10 items-center gap-1 rounded-lg rounded-bl-sm border border-line bg-surface px-4 group-data-[variant=pane]/chat:border-transparent group-data-[variant=pane]/chat:bg-surface-2">
         <span className="sr-only">{teacherName} skriver</span>
         {[0, 1, 2].map((i) => (
           <motion.span

@@ -1,5 +1,6 @@
 import type { Listing } from '@shared/types';
 import { daysUntil } from '@/lib/date';
+import { compareMatches, inScope, type ListingMatch, type TailorScope } from './match';
 
 /**
  * Pure search, filter and sort for the listings page. Everything here is
@@ -7,7 +8,7 @@ import { daysUntil } from '@/lib/date';
  */
 
 export type DeadlineBucket = 'week' | 'month' | 'all';
-export type SortKey = 'deadline' | 'newest' | 'company';
+export type SortKey = 'match' | 'deadline' | 'newest' | 'company';
 
 export interface ListingFilters {
   query: string;
@@ -26,7 +27,7 @@ export const DEFAULT_FILTERS: ListingFilters = {
   counties: [],
   deadline: 'all',
   savedOnly: false,
-  sort: 'deadline',
+  sort: 'match',
 };
 
 export const DEADLINE_LABELS: Record<DeadlineBucket, string> = {
@@ -36,6 +37,7 @@ export const DEADLINE_LABELS: Record<DeadlineBucket, string> = {
 };
 
 export const SORT_LABELS: Record<SortKey, string> = {
+  match: 'Passer best',
   deadline: 'Frist først',
   newest: 'Nyeste',
   company: 'Bedrift A–Å',
@@ -86,6 +88,8 @@ export function inDeadlineBucket(listing: Listing, bucket: DeadlineBucket, now: 
 export interface FilterContext {
   savedIds: readonly string[];
   now: Date;
+  /** Match per listing id; needed for the "Passer best" order (falls back to deadline). */
+  matches?: ReadonlyMap<string, ListingMatch>;
 }
 
 export function filterListings(
@@ -109,12 +113,24 @@ const byDeadline = (a: Listing, b: Listing) => a.deadline.localeCompare(b.deadli
 
 /**
  * Sorts a copy. Listings whose deadline has passed always sink to the bottom, except in
- * A–Å order where the student is looking for a name.
+ * A–Å order where the student is looking for a name. "Passer best" (`match`) uses
+ * `compareMatches` and falls back to deadline order without matches.
  */
-export function sortListings(listings: readonly Listing[], sort: SortKey, now: Date): Listing[] {
+export function sortListings(
+  listings: readonly Listing[],
+  sort: SortKey,
+  now: Date,
+  matches?: ReadonlyMap<string, ListingMatch>,
+): Listing[] {
   const expired = (l: Listing) => (daysUntil(l.deadline, now) < 0 ? 1 : 0);
   return [...listings].sort((a, b) => {
     switch (sort) {
+      case 'match': {
+        const ma = matches?.get(a.id);
+        const mb = matches?.get(b.id);
+        const byMatch = ma && mb ? compareMatches(ma, mb) : 0;
+        return byMatch || expired(a) - expired(b) || byDeadline(a, b) || byCompany(a, b);
+      }
       case 'company':
         return byCompany(a, b) || byDeadline(a, b);
       case 'newest':
@@ -131,7 +147,56 @@ export function applyListingFilters(
   filters: ListingFilters,
   context: FilterContext,
 ): Listing[] {
-  return sortListings(filterListings(listings, filters, context), filters.sort, context.now);
+  return sortListings(filterListings(listings, filters, context), filters.sort, context.now, context.matches);
+}
+
+export interface GroupedListings {
+  /** The listings of the view: the tailored scope, or the student's path under "Se alle". */
+  main: Listing[];
+  /** Only under "Se alle" with a programme: listings outside the path ("Andre læreplasser"). */
+  others: Listing[];
+  /**
+   * Tailored view only: listings in scope that match the filters but whose deadline has
+   * passed. They are left out of `main` and shown under "Se alle".
+   */
+  expiredHidden: number;
+}
+
+/**
+ * The "Alle" tab. The tailored scope narrows first, then the ordinary filters and the
+ * sort apply. The tailored view leaves out listings whose deadline has passed (counted in
+ * `expiredHidden`): it answers "what can I apply for". Under "Se alle" (`scope: 'all'`)
+ * expired listings stay (sorted last) and listings outside the path are not hidden but
+ * moved to `others`, so they always come last whatever the sort. Without matches (no
+ * programme in the profile) everything is in `main`. The saved view ignores the scope:
+ * a saved listing is always shown.
+ */
+export function groupListings(
+  listings: readonly Listing[],
+  filters: ListingFilters,
+  context: FilterContext & { scope: TailorScope },
+): GroupedListings {
+  const { scope, matches, now } = context;
+  if (filters.savedOnly || !matches) {
+    return { main: applyListingFilters(listings, filters, context), others: [], expiredHidden: 0 };
+  }
+  if (scope !== 'all') {
+    const scoped = applyListingFilters(
+      listings.filter((l) => inScope(matches.get(l.id), scope)),
+      filters,
+      context,
+    );
+    const open = scoped.filter((l) => daysUntil(l.deadline, now) >= 0);
+    return { main: open, others: [], expiredHidden: scoped.length - open.length };
+  }
+  const all = applyListingFilters(listings, filters, context);
+  const onPath = (l: Listing) => (matches.get(l.id)?.level ?? 'none') !== 'none';
+  return { main: all.filter(onPath), others: all.filter((l) => !onPath(l)), expiredHidden: 0 };
+}
+
+/** The note under the tailored list: "Fristen har gått ut for 1 læreplass til." */
+export function formatExpiredHidden(count: number): string {
+  return `Fristen har gått ut for ${count} ${count === 1 ? 'læreplass' : 'læreplasser'} til.`;
 }
 
 // ---------------------------------------------------------------- facets and counts

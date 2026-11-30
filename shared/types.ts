@@ -157,6 +157,12 @@ export interface TripLeg {
   headsign?: string;
   intermediateStops?: number;
   situations: TripSituation[];
+  /**
+   * True when real-time data (or the timetable) says this ride does not run: the boarding
+   * or alighting call is cancelled, or the whole service journey is. Only set for transit
+   * legs, and only when the request asked for cancelled trips (`includeCancelled`).
+   */
+  cancelled?: boolean;
 }
 
 export interface TripPattern {
@@ -169,6 +175,11 @@ export interface TripPattern {
   /** Metres walked in total. */
   walkDistance: number;
   legs: TripLeg[];
+  /** Timetabled start and end of the whole trip (before real-time changes). */
+  aimedStartTime?: ISOInstant;
+  aimedEndTime?: ISOInstant;
+  /** True when at least one of the rides is cancelled: the trip cannot be taken. */
+  cancelled?: boolean;
 }
 
 export type TripPurpose = 'to_school' | 'home' | 'between';
@@ -217,9 +228,48 @@ export interface StudentProfile {
   name: string;
   /** e.g. "Vg1". */
   year: string;
-  /** Education programme, e.g. "Teknologi- og industrifag". */
+  /**
+   * Education programme name, e.g. "Teknologi- og industrifag". Kept in sync with
+   * `programmeId` by `setProgramme`; free text only for a programme not in the catalogue.
+   */
   programme: string;
+  /** `EducationProgramme.id` from `@shared/programmes`, e.g. "tp". Empty when unknown. */
+  programmeId: string;
+  /** `ProgrammeArea.id` of the chosen (or wanted) Vg2 area, e.g. "tp-industriteknologi". */
+  areaId: string | null;
+  /** `UpperSecondarySchool.id` from `src/data/seed/schools.ts`; null for a school typed in. */
+  schoolId: string | null;
 }
+
+// ---------------------------------------------------------------- saved places
+
+/** Semantic icon of a saved place; the UI maps it to a lucide icon. */
+export type PlaceIcon = 'home' | 'family' | 'dorm' | 'work' | 'sport' | 'pin';
+
+export interface SavedPlace {
+  id: string;
+  /** e.g. "Hjemme", "Pappa", "Hybel", "Jobb". */
+  name: string;
+  icon: PlaceIcon;
+  place: Place;
+}
+
+/** ISO weekday: 1 = Monday … 7 = Sunday. */
+export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/** Which ISO weeks a rule applies to (week parity, as in "every other week at Pappa"). */
+export type WeekParity = 'all' | 'even' | 'odd';
+
+/** "On this weekday (in these weeks) my day starts and ends at this place." */
+export interface WeekdayRule {
+  weekday: Weekday;
+  placeId: string;
+  weeks: WeekParity;
+}
+
+// ---------------------------------------------------------------- home widgets
+
+export type WidgetSize = 'small' | 'large';
 
 // ---------------------------------------------------------------- portfolio
 

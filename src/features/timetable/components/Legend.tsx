@@ -1,14 +1,14 @@
 import type { Subject } from '@shared/types';
 import { CalendarDays, Flag, GraduationCap, UserX } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { cn, SubjectIcon } from '@/components/ui';
+import { cn, subjectGlyph, SubjectRail } from '@/components/ui';
 import { ABSENT_HATCH } from '../logic/appearance';
 import { spokenSubjectName } from '../logic/labels';
 
 function Item({ swatch, icon, label }: { swatch: string; icon: ReactNode; label: string }) {
   return (
     <li className="flex items-center gap-1.5">
-      <span aria-hidden className={cn('size-3 shrink-0 rounded-full border border-line', swatch)} />
+      <span aria-hidden className={cn('h-3 w-1 shrink-0 rounded-full', swatch)} />
       <span aria-hidden className="inline-flex text-ink-2 [&_svg]:size-3.5">
         {icon}
       </span>
@@ -31,7 +31,7 @@ export function Legend({ subjects }: LegendProps) {
   const kinds = (
     <ul aria-label="Forklaring" className="flex flex-wrap gap-x-4 gap-y-2 text-caption text-ink-2">
       {withSubjects ? null : (
-        <Item swatch="bg-subj-1" icon={<GraduationCap />} label="Time (farge og ikon per fag)" />
+        <Item swatch="bg-subj-1" icon={<GraduationCap />} label="Time (farge per fag)" />
       )}
       <Item swatch="bg-info" icon={<CalendarDays />} label="Annet" />
       <Item swatch="bg-accent" icon={<Flag />} label="Søknadsfrist" />
@@ -48,9 +48,12 @@ export function Legend({ subjects }: LegendProps) {
       <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5">
         {subjects.map((subject) => {
           const short = spokenSubjectName(subject.name);
+          // The compact week blocks show this glyph, so the key pairs it with the name.
+          const Glyph = subjectGlyph(subject.name);
           return (
             <li key={subject.id} className="flex min-w-0 items-center gap-2">
-              <SubjectIcon name={subject.name} color={subject.color} size="sm" />
+              <SubjectRail color={subject.color} className="min-h-8" />
+              <Glyph aria-hidden className="size-4 shrink-0 text-ink-2" />
               <span className="flex min-w-0 flex-col">
                 <span className="text-small leading-5 font-semibold text-ink">{short}</span>
                 {short === subject.name ? null : (

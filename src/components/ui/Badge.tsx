@@ -4,13 +4,18 @@ import { cn } from '@/lib/cn';
 
 export type BadgeTone = 'neutral' | 'primary' | 'accent' | 'danger' | 'success' | 'info';
 
+/*
+ * Identity v3 (§13 rule 5): status is text plus icon. Only warnings and urgency
+ * (accent, danger) get a tinted background; neutral is a quiet hairline tag; primary,
+ * success and info are coloured text with their icon and no fill.
+ */
 const TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-surface-2 text-ink-2',
-  primary: 'bg-primary-soft text-primary-soft-ink',
-  accent: 'bg-accent-soft text-accent-soft-ink',
-  danger: 'bg-danger-soft text-danger-soft-ink',
-  success: 'bg-success-soft text-success-soft-ink',
-  info: 'bg-info-soft text-info-soft-ink',
+  neutral: 'border border-line px-1.5 text-ink-2',
+  primary: 'text-primary-soft-ink',
+  accent: 'bg-accent-soft px-1.5 text-accent-soft-ink',
+  danger: 'bg-danger-soft px-1.5 text-danger-soft-ink',
+  success: 'text-success-soft-ink',
+  info: 'text-info-soft-ink',
 };
 
 export interface BadgeProps extends ComponentPropsWithRef<'span'> {
@@ -24,7 +29,7 @@ export function Badge({ tone = 'neutral', icon, className, children, ...rest }: 
   return (
     <span
       className={cn(
-        'inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 align-middle',
+        'inline-flex h-6 shrink-0 items-center gap-1 rounded-sm align-middle',
         'text-caption font-semibold whitespace-nowrap [&_svg]:size-3.5',
         TONES[tone],
         className,
@@ -32,7 +37,7 @@ export function Badge({ tone = 'neutral', icon, className, children, ...rest }: 
       {...rest}
     >
       {icon ? (
-        <span aria-hidden className="-ml-0.5 inline-flex shrink-0">
+        <span aria-hidden className="inline-flex shrink-0">
           {icon}
         </span>
       ) : null}

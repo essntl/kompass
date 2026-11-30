@@ -65,8 +65,8 @@ export function MessageRow({
                   )
                 : cn(
                     // White on the page, a neutral tint inside the white desktop pane.
-                    'rounded-lg rounded-bl-sm bg-surface text-ink shadow-1',
-                    'group-data-[variant=pane]/chat:bg-surface-2 group-data-[variant=pane]/chat:shadow-none',
+                    'rounded-lg rounded-bl-sm border border-line bg-surface text-ink',
+                    'group-data-[variant=pane]/chat:border-transparent group-data-[variant=pane]/chat:bg-surface-2',
                     !firstInGroup && 'rounded-tl-sm',
                   ),
             )}

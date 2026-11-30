@@ -41,7 +41,6 @@ import {
   ChipGroup,
   cn,
   Collapse,
-  CompassRose,
   ConfirmDialog,
   DemoBadge,
   EmptyState,
@@ -62,7 +61,13 @@ import {
   Stagger,
   StaggerItem,
   subjectColor,
-  SubjectIcon,
+  SubjectRail,
+  Panel,
+  RowList,
+  ListRow,
+  TimeColumn,
+  Stat,
+  StatusText,
   Switch,
   TabPanel,
   Tabs,
@@ -146,13 +151,13 @@ function FoundationsSection() {
       <Card className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
           <BrandMark />
-          <span className="font-display text-title font-semibold tracking-tight">Kompass</span>
+          <span className="text-title font-bold tracking-tight">Kompass</span>
         </div>
-        <p className="font-display text-hero font-semibold tracking-tight">
+        <p className="text-hero font-bold tracking-tight">
           <time>08:15</time>
         </p>
-        <p className="font-display text-display font-semibold tracking-tight">text-display · 32</p>
-        <p className="font-display text-title font-semibold tracking-tight">text-title · 24</p>
+        <p className="text-display font-bold tracking-tight">text-display · 30</p>
+        <p className="text-title font-bold tracking-tight">text-title · 24</p>
         <p className="text-heading font-semibold">text-heading · 19 · Første time i dag</p>
         <p className="text-body">text-body · 16 · Du har norsk i rom B204 med Kari Haugen.</p>
         <p className="text-small text-ink-2">text-small · 14 · text-ink-2 · Oppdatert for 2 minutter siden</p>
@@ -165,7 +170,6 @@ function FoundationsSection() {
         <Swatch className="bg-surface-2" name="surface-2" />
         <Swatch className="bg-primary" name="primary" />
         <Swatch className="bg-primary-soft" name="primary-soft" />
-        <Swatch className="bg-hero-fill" name="hero" />
         <Swatch className="bg-accent" name="accent" />
         <Swatch className="bg-accent-soft" name="accent-soft" />
         <Swatch className="bg-danger-soft" name="danger-soft" />
@@ -208,40 +212,69 @@ const GALLERY_SUBJECTS: Array<{ name: string; color: SubjectColor }> = [
 
 function BrandSection() {
   return (
-    <Section title="Identitet">
-      <Demo label="SubjectIcon – soft (standard), med navnet i tekst">
+    <Section title="Identitet – Rutetavle">
+      <Demo label="SubjectRail – fagets fargeskinne ved navnet (SubjectIcon gir det samme)">
         <ul className="grid w-full grid-cols-1 gap-3 desktop:grid-cols-2">
           {GALLERY_SUBJECTS.map((subject) => (
-            <li key={subject.name} className="flex items-center gap-3">
-              <SubjectIcon name={subject.name} color={subject.color} />
-              <span className="font-semibold text-ink">{subject.name}</span>
+            <li key={subject.name} className="flex min-h-8 gap-3">
+              <SubjectRail color={subject.color} />
+              <span className="self-center font-semibold text-ink">{subject.name}</span>
             </li>
           ))}
         </ul>
       </Demo>
-      <Demo label="SubjectIcon – størrelser sm / md / lg og variant solid">
-        <SubjectIcon name="Matematikk" color={4} size="sm" />
-        <SubjectIcon name="Matematikk" color={4} size="md" />
-        <SubjectIcon name="Matematikk" color={4} size="lg" />
-        <SubjectIcon name="Naturfag" color={5} size="sm" variant="solid" />
-        <SubjectIcon name="Naturfag" color={5} size="md" variant="solid" />
-        <SubjectIcon name="Naturfag" color={5} size="lg" variant="solid" />
-        <span className="text-small text-ink-2">Ukjent fag:</span>
-        <SubjectIcon name="Valgfag" color={7} />
-      </Demo>
-      <Demo label="CompassRose – stort og svakt bak heltekortet, maks én gang per skjerm">
-        <Card
-          tone="primary"
-          padding="lg"
-          className="relative isolate w-full overflow-hidden desktop:max-w-[420px]"
+      <Demo label="Panel + RowList + ListRow med tidskolonne og skinne">
+        <Panel
+          title="Dagens timer"
+          padding="none"
+          className="w-full desktop:max-w-[420px]"
+          action={
+            <ButtonLink to="/timeplan" variant="ghost" size="sm">
+              Timeplan
+            </ButtonLink>
+          }
         >
-          <CompassRose className="absolute -top-14 -right-14 -z-10 size-52 text-hero-ink opacity-12" />
-          <p className="text-small font-semibold opacity-90">Neste time</p>
-          <p className="mt-1 font-display text-hero font-bold tracking-tight">om 12 min</p>
-        </Card>
-        <div className="flex items-center gap-4">
-          <CompassRose className="size-24 text-ink" />
-          <CompassRose className="size-24 text-primary" />
+          <RowList className="border-t border-line">
+            <ListRow
+              time={<TimeColumn start="08:15" end="09:45" />}
+              rail={1}
+              title="Produksjon og tjenester"
+              subtitle="Verksted 2"
+              muted
+            />
+            <ListRow
+              time={<TimeColumn start="10:00" end="11:30" />}
+              rail={4}
+              title="Matematikk 1P-Y"
+              subtitle="B204"
+              current
+              trailing={<span className="font-semibold text-primary">Nå</span>}
+            />
+            <ListRow
+              time={<TimeColumn start="12:15" end="13:45" />}
+              rail={3}
+              title="Norsk"
+              subtitle="B110"
+              to="/timeplan"
+            />
+          </RowList>
+        </Panel>
+      </Demo>
+      <Demo label="Stat – etikett og verdi">
+        <div className="flex gap-8">
+          <Stat label="Gå hjemmefra" value="07:41" size="lg" />
+          <Stat label="Reisetid" value="22" unit="min" />
+          <Stat label="Snitt" value="4,5" hint="Ikke en offisiell karakter" />
+        </div>
+      </Demo>
+      <Demo label="StatusText – status er tekst og ikon">
+        <div className="flex flex-col gap-2">
+          <StatusText tone="success">Søknad sendt</StatusText>
+          <StatusText tone="primary">Om 12 min</StatusText>
+          <StatusText tone="warning">Frist om 2 dager</StatusText>
+          <StatusText tone="warning" emphasis>
+            Du rekker ikke første time med denne bussen.
+          </StatusText>
         </div>
       </Demo>
     </Section>
@@ -332,7 +365,7 @@ function CardsSection() {
       <div className="grid grid-cols-1 gap-3 desktop:grid-cols-2">
         <Card tone="primary" padding="lg">
           <p className="text-small font-medium opacity-85">Dra hjemmefra</p>
-          <p className="mt-1 font-display text-hero font-semibold tracking-tight">
+          <p className="mt-1 text-hero font-bold tracking-tight">
             <time>07:42</time>
           </p>
           <p className="mt-2 text-body">Buss 31 fra Sinsen T. Du er framme 12 minutter før norsk.</p>
@@ -690,7 +723,7 @@ function TabsAndCollapseSection() {
               ['07:57', 'Buss 31 fra Sinsen T', '22 min'],
             ].map(([time, line, duration]) => (
               <li key={time} className="flex items-center gap-3 px-4 py-3">
-                <time className="font-display text-heading font-semibold">{time}</time>
+                <time className="text-heading font-semibold">{time}</time>
                 <span className="min-w-0 flex-1 truncate text-ink-2">{line}</span>
                 <span className="nums text-small text-ink-2">{duration}</span>
               </li>

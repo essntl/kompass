@@ -1,5 +1,5 @@
 import type { ApiErrorCode } from '@shared/api';
-import type { CalendarEvent, ISODate, Place } from '@shared/types';
+import type { CalendarEvent, ISODate, LocalDateTime, Place } from '@shared/types';
 import { isAbortError, isApiError, planTrips } from '@/lib/api';
 import { todayISO } from '@/lib/date';
 import { hasAnyRoute, planDay, type DayPlanResult } from './planDay';
@@ -22,9 +22,14 @@ export interface PlanError {
 export interface PlanInput {
   date: ISODate;
   events: CalendarEvent[];
+  /** Where the day starts. */
   home: Place;
   school: Place;
   walkSpeed: number;
+  /** Where the trip home goes when it is not `home`. */
+  endPlace?: Place;
+  /** When the student leaves school instead of after the last class. */
+  leaveAt?: LocalDateTime;
 }
 
 export interface PlanEntry {
@@ -75,11 +80,21 @@ export function planKey(input: {
   home: Place;
   school: Place;
   walkSpeed: number;
+  endPlace?: Place;
+  leaveAt?: LocalDateTime;
 }): string {
   const signature = input.classes
     .map((c) => `${c.id}@${c.start}-${c.end}${c.location ? `@${coord(c.location)}` : ''}`)
     .join(';');
-  return [input.date, coord(input.home), coord(input.school), input.walkSpeed.toFixed(2), signature].join('|');
+  return [
+    input.date,
+    coord(input.home),
+    coord(input.school),
+    input.walkSpeed.toFixed(2),
+    signature,
+    input.endPlace ? `to:${coord(input.endPlace)}` : '',
+    input.leaveAt ? `leave:${input.leaveAt}` : '',
+  ].join('|');
 }
 
 export function toPlanError(err: unknown): PlanError {

@@ -1,82 +1,19 @@
-import { AddressAutocomplete } from '@/components/AddressAutocomplete';
-import { Field, Input, Page, PageHeader, Select, ThemeSwitcher } from '@/components/ui';
-import { useSettingsStore } from '@/stores/settings';
+import { Field, Page, PageHeader, ThemeSwitcher } from '@/components/ui';
 import { WalkSpeedControl } from '@/features/travel/components/WalkSpeedControl';
+import { PlacesSection } from '@/features/travel/settings/PlacesSection';
 import { AiStatusRow } from './components/AiStatusRow';
+import { ProfileSection } from './components/ProfileSection';
 import { ResetDemoRow } from './components/ResetDemoRow';
 import { SettingsGroup } from './components/SettingsGroup';
 
-const YEARS = [
-  { value: 'Vg1', label: 'Vg1' },
-  { value: 'Vg2', label: 'Vg2' },
-  { value: 'Vg3', label: 'Vg3' },
-];
-
 export function SettingsPage() {
-  const profile = useSettingsStore((s) => s.profile);
-  const setProfile = useSettingsStore((s) => s.setProfile);
-  const schoolName = useSettingsStore((s) => s.schoolName);
-  const school = useSettingsStore((s) => s.school);
-  const setSchool = useSettingsStore((s) => s.setSchool);
-  const home = useSettingsStore((s) => s.home);
-  const setHome = useSettingsStore((s) => s.setHome);
-
-  const years = YEARS.some((y) => y.value === profile.year)
-    ? YEARS
-    : [...YEARS, { value: profile.year, label: profile.year }];
-
   return (
     <Page>
       <PageHeader title="Innstillinger" />
 
-      <SettingsGroup title="Profil">
-        <Input
-          label="Navn"
-          value={profile.name}
-          autoComplete="name"
-          onChange={(event) => setProfile({ name: event.target.value })}
-        />
-        <Select
-          label="Trinn"
-          value={profile.year}
-          options={years}
-          onChange={(event) => setProfile({ year: event.target.value })}
-        />
-        <Input
-          label="Utdanningsprogram"
-          value={profile.programme}
-          onChange={(event) => setProfile({ programme: event.target.value })}
-        />
-      </SettingsGroup>
+      <ProfileSection />
 
-      <SettingsGroup
-        title="Skole"
-        footer="Du legger inn skolen én gang. Timer uten eget sted regnes som timer på skolen."
-      >
-        <Input
-          label="Navn på skolen"
-          value={schoolName}
-          autoComplete="organization"
-          onChange={(event) => setSchool(school, event.target.value)}
-        />
-        <AddressAutocomplete
-          label="Skolens adresse"
-          value={school}
-          onChange={(place) => setSchool(place)}
-          placeholder="Søk etter adresse"
-          focus={home ?? undefined}
-        />
-      </SettingsGroup>
-
-      <SettingsGroup title="Hjem" footer="Brukes bare til å finne reisen til og fra skolen.">
-        <AddressAutocomplete
-          label="Hjemmeadresse"
-          value={home}
-          onChange={setHome}
-          placeholder="Søk etter adresse"
-          focus={school ?? undefined}
-        />
-      </SettingsGroup>
+      <PlacesSection />
 
       <SettingsGroup title="Reise">
         <WalkSpeedControl />

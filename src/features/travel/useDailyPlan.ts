@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ApiErrorCode } from '@shared/api';
-import type { ISODate, PlannedTrip } from '@shared/types';
+import type { ISODate, LocalDateTime, PlannedTrip } from '@shared/types';
 import { useSettingsStore } from '@/stores/settings';
 import { useTimetableStore } from '@/stores/timetable';
-import { attendedClassesOn } from './lib/planDay';
+import { useDayOverride } from '@/stores/travel';
+import { resolveDestination, startPlace, type ResolvedDestination } from './lib/destination';
+import { isClock } from './lib/leaveTime';
+import { attendedClassesOn, samePlace } from './lib/planDay';
 import {
   ensurePlan,
   getPlanEntry,
@@ -50,6 +53,13 @@ export interface DailyPlanDetails {
   updatedAt: number | null;
   /** The last background refresh failed and older data is shown. */
   refreshFailed: boolean;
+  /** Where the trip home goes today, and why (one-day choice, weekday rule, default). */
+  destination: ResolvedDestination;
+  /** First class start and last class end of the attended classes, null without classes. */
+  firstClassStart: LocalDateTime | null;
+  lastClassEnd: LocalDateTime | null;
+  /** `HH:mm` when the student leaves school at another time today (override). */
+  leaveSchoolAt: string | null;
 }
 
 /** Walking speed changes are applied after the slider has been still this long. */
@@ -75,32 +85,61 @@ export function useDailyPlan(date: ISODate): DailyPlan {
 }
 
 export function useDailyPlanDetails(date: ISODate): DailyPlanDetails {
-  const home = useSettingsStore((s) => s.home);
+  const places = useSettingsStore((s) => s.places);
+  const defaultPlaceId = useSettingsStore((s) => s.defaultPlaceId);
+  const weekdayRules = useSettingsStore((s) => s.weekdayRules);
   const school = useSettingsStore((s) => s.school);
+  const override = useDayOverride(date);
+  const placesState = useMemo(
+    () => ({ places, defaultPlaceId, weekdayRules }),
+    [places, defaultPlaceId, weekdayRules],
+  );
+  // The day starts where the student slept (weekday rule or default) and the trip home goes
+  // to the day's destination (a one-day choice on top of that).
+  const home = startPlace(placesState, date)?.place ?? null;
+  const destination = useMemo(
+    () => resolveDestination(placesState, date, override),
+    [placesState, date, override],
+  );
+  const destinationPlace = destination.place?.place ?? null;
+  const endPlace = destinationPlace && home && !samePlace(destinationPlace, home) ? destinationPlace : undefined;
+  const leaveSchoolAt = isClock(override?.leaveSchoolAt) ? override.leaveSchoolAt : null;
   const walkSpeed = useDebouncedValue(
     useSettingsStore((s) => s.walkSpeed),
     WALK_SPEED_DEBOUNCE_MS,
   );
   const events = useTimetableStore((s) => s.events);
   const classes = useMemo(() => attendedClassesOn(events, date), [events, date]);
+  const firstClassStart = classes[0]?.start ?? null;
+  const lastClassEnd = classes.reduce<LocalDateTime | null>((latest, c) => (latest && latest > c.end ? latest : c.end), null);
+  const leaveAt = leaveSchoolAt && classes.length > 0 ? `${date}T${leaveSchoolAt}` : undefined;
 
   const blocked: DailyPlanStatus | null =
     classes.length === 0 ? 'no_classes' : !home || !school ? 'missing_address' : null;
-  const key = blocked || !home || !school ? null : planKey({ date, classes, home, school, walkSpeed });
+  const key =
+    blocked || !home || !school
+      ? null
+      : planKey({ date, classes, home, school, walkSpeed, endPlace, leaveAt });
 
   const subscribe = useCallback((listener: () => void) => subscribePlan(key, listener), [key]);
   const entry = useSyncExternalStore(subscribe, () => getPlanEntry(key));
 
   // The latest input, read by the effect without making `events` a dependency: the key
   // already changes whenever something that matters for this day changes.
-  const inputRef = useRef({ date, events, home, school, walkSpeed });
-  inputRef.current = { date, events, home, school, walkSpeed };
+  const inputRef = useRef({ date, events, home, school, walkSpeed, endPlace, leaveAt });
+  inputRef.current = { date, events, home, school, walkSpeed, endPlace, leaveAt };
 
   useEffect(() => {
     if (!key) return;
-    const { home: h, school: s, ...rest } = inputRef.current;
+    const { home: h, school: s, endPlace: to, leaveAt: leave, ...rest } = inputRef.current;
     if (!h || !s) return;
-    const input = { ...rest, home: h, school: s };
+    const input = {
+      ...rest,
+      home: h,
+      school: s,
+      ...(to ? { endPlace: to } : {}),
+      ...(leave ? { leaveAt: leave } : {}),
+    };
     ensurePlan(key, input);
     const stopPolling = pollPlan(key);
 
@@ -167,5 +206,9 @@ export function useDailyPlanDetails(date: ISODate): DailyPlanDetails {
     plan,
     updatedAt: shown?.updatedAt ?? null,
     refreshFailed: shown?.refreshFailed ?? false,
+    destination,
+    firstClassStart,
+    lastClassEnd,
+    leaveSchoolAt,
   };
 }

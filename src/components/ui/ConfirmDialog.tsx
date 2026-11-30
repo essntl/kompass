@@ -61,7 +61,7 @@ export function ConfirmDialog({
               'data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out',
             )}
           >
-            <Dialog.Title className="font-display text-heading font-semibold">{title}</Dialog.Title>
+            <Dialog.Title className="text-heading font-bold tracking-tight">{title}</Dialog.Title>
             {description ? (
               <Dialog.Description className="mt-2 text-body text-ink-2">
                 {description}

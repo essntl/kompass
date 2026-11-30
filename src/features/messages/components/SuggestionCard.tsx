@@ -1,4 +1,4 @@
-import { CalendarPlus, Check, CircleCheck, Sparkles } from 'lucide-react';
+import { CalendarPlus, Check, CircleCheck } from 'lucide-react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -136,21 +136,18 @@ function PendingCard({
       exit={{ opacity: 0, transition: tween.fast }}
       role="group"
       aria-labelledby={titleId}
-      // An offer, not a message: a tinted card with its own label and two clear choices.
-      className="w-full max-w-[85%] rounded-lg bg-primary-soft p-4 text-primary-soft-ink desktop:max-w-sm"
+      // An offer, not a message: a card with an emerald rail, its own label and two clear choices.
+      className="w-full max-w-[85%] rounded-lg border border-line border-l-3 border-l-primary bg-surface p-4 text-ink desktop:max-w-sm"
     >
       <div className="flex items-center gap-2">
-        <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-surface text-primary">
-          <Sparkles className="size-4" />
-        </span>
-        <span className="text-caption font-semibold">Forslag fra Kompass</span>
+        <span className="text-caption font-semibold text-ink-2">Forslag fra Kompass</span>
         {mock ? <DemoBadge className="ml-auto" /> : null}
       </div>
       <p id={titleId} className="mt-3 text-body font-semibold text-ink">
         Legg til fravær i kalenderen?
       </p>
       <p className="mt-1 flex items-start gap-1.5 text-small text-ink">
-        <CalendarPlus aria-hidden className="mt-0.5 size-4 shrink-0 text-primary-soft-ink" />
+        <CalendarPlus aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
         <span>
           {summary.when} · {summary.scope}
         </span>

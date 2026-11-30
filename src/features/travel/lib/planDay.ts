@@ -11,10 +11,11 @@ import type {
 import { parseLocal, toISODate } from '@/lib/date';
 import { classesOn, eventPlace, withoutAbsentClasses } from '@/lib/timetable';
 import { ARRIVAL_WINDOW } from '@/stores/settings';
+import { buildDepartureBoard, isCancelled, leadNoticeText } from './departures';
+import { clockOf } from './leaveTime';
 import {
   clockMinute,
   selectArrivalTrip,
-  selectDepartureTrip,
   sortByDeparture,
   type ArrivalWindowMinutes,
 } from './tripSelection';
@@ -24,7 +25,10 @@ import {
  *
  *  - home → the place of the first class (arrive 10–15 minutes before it starts),
  *  - between consecutive classes that are at different places,
- *  - the place of the last class → home.
+ *  - the place of the last class → home (or the day's destination), from when the student
+ *    leaves school: the end of the last class, an override ("ferdig tidligere", "blir
+ *    lenger"), or now when that time has passed today. The trip home carries the next
+ *    departures from then, with cancelled ones marked.
  *
  * The Entur lookup is injected (`fetchTrips`), so everything here can be tested without
  * a network.
@@ -36,7 +40,7 @@ export interface TripNeed {
   purpose: TripPurpose;
   from: Place;
   to: Place;
-  /** to_school/between: when the class starts. home: when the last class ends. */
+  /** to_school/between: when the class starts. home: when the student leaves school. */
   targetTime: LocalDateTime;
   /** between: the end of the class before; the student cannot leave earlier. */
   notBefore?: LocalDateTime;
@@ -53,7 +57,12 @@ export interface PlanDayInput {
   date: ISODate;
   /** The timetable (any days, any kinds). Classes covered by an absence are left out. */
   events: CalendarEvent[];
+  /** Where the day starts (the trip to school). */
   home: Place;
+  /** Where the trip home goes, when it is not `home` (a one-day choice). */
+  endPlace?: Place;
+  /** When the student leaves school instead of after the last class (`DayOverride.leaveSchoolAt`). */
+  leaveAt?: LocalDateTime;
   school: Place;
   /** Metres per second. */
   walkSpeed: number;
@@ -69,8 +78,6 @@ export interface PlanDayInput {
 const SAME_PLACE_METRES = 150;
 /** "Leave now" is only suggested when the class is this close. */
 const LEAVE_NOW_HORIZON_MIN = 180;
-/** After the last class, the trip home is planned from "now" for this long. */
-const HOME_FROM_NOW_MIN = 180;
 const MAX_ALTERNATIVES = 5;
 const MINUTE_MS = 60_000;
 
@@ -92,10 +99,29 @@ export function attendedClassesOn(events: CalendarEvent[], date: ISODate): Calen
   return classesOn(withoutAbsentClasses(events), date);
 }
 
+export interface TripsNeededOptions {
+  /** Where the trip home goes (default `home`). */
+  endPlace?: Place;
+  /**
+   * When the student leaves school. Classes that start at or after it are skipped (done
+   * early); later than the last class means staying longer. The trip home leaves from it.
+   */
+  leaveAt?: LocalDateTime;
+}
+
 /** The trips a day needs, in time order. `classes` are the attended classes of one day. */
-export function tripsNeeded(classes: CalendarEvent[], home: Place, school: Place): TripNeed[] {
+export function tripsNeeded(
+  classes: CalendarEvent[],
+  home: Place,
+  school: Place,
+  options: TripsNeededOptions = {},
+): TripNeed[] {
   if (classes.length === 0) return [];
-  const sorted = [...classes].sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+  const { endPlace = home, leaveAt } = options;
+  const all = [...classes].sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+  // Done early: the classes after the leave time are not part of today's travel.
+  const kept = leaveAt ? all.filter((event) => event.start < leaveAt) : all;
+  const sorted = kept.length > 0 ? kept : all.slice(0, 1);
   const placeOf = (event: CalendarEvent) => eventPlace(event, school) ?? school;
   const needs: TripNeed[] = [];
 
@@ -125,12 +151,12 @@ export function tripsNeeded(classes: CalendarEvent[], home: Place, school: Place
   }
 
   const last = sorted.reduce((latest, event) => (event.end > latest.end ? event : latest));
-  if (!samePlace(placeOf(last), home)) {
+  if (!samePlace(placeOf(last), endPlace)) {
     needs.push({
       purpose: 'home',
       from: placeOf(last),
-      to: home,
-      targetTime: last.end,
+      to: endPlace,
+      targetTime: leaveAt ?? last.end,
       eventId: last.id,
     });
   }
@@ -146,7 +172,13 @@ interface PlanContext {
   numTripPatterns: number;
 }
 
-function request(need: TripNeed, ctx: PlanContext, dateTime: Date, arriveBy: boolean): TripsRequest {
+function request(
+  need: TripNeed,
+  ctx: PlanContext,
+  dateTime: Date,
+  arriveBy: boolean,
+  extra: Pick<TripsRequest, 'includeCancelled' | 'live'> = {},
+): TripsRequest {
   return {
     from: need.from,
     to: need.to,
@@ -154,7 +186,13 @@ function request(need: TripNeed, ctx: PlanContext, dateTime: Date, arriveBy: boo
     arriveBy,
     walkSpeed: ctx.walkSpeed,
     numTripPatterns: ctx.numTripPatterns,
+    ...extra,
   };
+}
+
+/** The start of the minute: "from now" lookups in the same minute share the server cache. */
+export function floorToMinute(date: Date): Date {
+  return new Date(Math.floor(date.getTime() / MINUTE_MS) * MINUTE_MS);
 }
 
 function alternativesTo(chosen: TripPattern | null, pool: TripPattern[]): TripPattern[] {
@@ -186,7 +224,9 @@ async function planArrival(need: TripNeed, ctx: PlanContext): Promise<PlannedTri
   const target = parseLocal(need.targetTime);
   const earliest = earliestDeparture(need, ctx);
   const usable = (patterns: TripPattern[]) =>
-    earliest ? patterns.filter((p) => clockMinute(p.startTime) >= clockMinute(earliest)) : patterns;
+    patterns.filter(
+      (p) => !isCancelled(p) && (!earliest || clockMinute(p.startTime) >= clockMinute(earliest)),
+    );
 
   // 1. Ask for trips that arrive by the middle of the window (12 minutes before).
   const aimFor = new Date(target.getTime() - ctx.window.target * MINUTE_MS);
@@ -233,16 +273,31 @@ function betweenWarning(selection: ReturnType<typeof selectArrivalTrip>): string
   }
 }
 
-/** home: leave when the last class ends (or now, shortly after it has ended today). */
+/**
+ * home: the next departures from when the student leaves school (the end of the last
+ * class or the override), or from now once that time has passed today. Asks for cancelled
+ * trips too, so a cancelled departure can be shown and skipped with a warning.
+ */
 async function planHome(need: TripNeed, ctx: PlanContext): Promise<PlannedTrip> {
-  const classEnd = parseLocal(need.targetTime);
-  const minutesSinceEnd = (ctx.now.getTime() - classEnd.getTime()) / MINUTE_MS;
-  const fromNow =
-    toISODate(ctx.now) === ctx.date && minutesSinceEnd > 0 && minutesSinceEnd <= HOME_FROM_NOW_MIN;
-  const departAt = fromNow ? ctx.now : classEnd;
+  const leaveAt = parseLocal(need.targetTime);
+  const isToday = toISODate(ctx.now) === ctx.date;
+  const fromNow = isToday && ctx.now.getTime() > leaveAt.getTime();
+  const departAt = fromNow ? floorToMinute(ctx.now) : leaveAt;
 
-  const pool = sortByDeparture(await ctx.fetchTrips(request(need, ctx, departAt, false)));
-  const pattern = selectDepartureTrip(pool, departAt);
+  const pool = sortByDeparture(
+    await ctx.fetchTrips(request(need, ctx, departAt, false, { includeCancelled: true, live: fromNow })),
+  );
+  const board = buildDepartureBoard(pool, {
+    time: departAt,
+    now: isToday ? ctx.now : null,
+    limit: ctx.numTripPatterns,
+  });
+  const pattern = board.lead?.pattern ?? null;
+  const warning = board.notice
+    ? leadNoticeText(board.notice)
+    : pattern
+      ? undefined
+      : `Vi fant ingen reise hjem fra kl. ${clockOf(need.targetTime)}.`;
   return {
     purpose: 'home',
     from: need.from,
@@ -250,16 +305,19 @@ async function planHome(need: TripNeed, ctx: PlanContext): Promise<PlannedTrip> 
     targetTime: need.targetTime,
     eventId: need.eventId,
     pattern,
-    alternatives: alternativesTo(pattern, pool),
+    alternatives: board.departures.map((d) => d.pattern).filter((p) => p.id !== pattern?.id),
     fit: pattern ? 'in_window' : 'none',
-    ...(pattern ? {} : { warning: 'Vi fant ingen reise hjem etter siste time.' }),
+    ...(warning ? { warning } : {}),
   };
 }
 
 /** Plans every trip of the day. Rejects when a lookup fails; no classes → all empty. */
 export async function planDay(input: PlanDayInput): Promise<DayPlanResult> {
   const classes = attendedClassesOn(input.events, input.date);
-  const needs = tripsNeeded(classes, input.home, input.school);
+  const needs = tripsNeeded(classes, input.home, input.school, {
+    ...(input.endPlace ? { endPlace: input.endPlace } : {}),
+    ...(input.leaveAt ? { leaveAt: input.leaveAt } : {}),
+  });
   const ctx: PlanContext = {
     date: input.date,
     walkSpeed: input.walkSpeed,
