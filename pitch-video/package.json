@@ -1,0 +1,26 @@
+{
+  "name": "kompass-pitch-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Looping 1920x1080 pitch background animation for Kompass (Remotion)",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts KompassPitch out/kompass-pitch.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --browser-executable=/usr/bin/google-chrome",
+    "render:60": "remotion render src/index.ts KompassPitch60 out/kompass-pitch-60fps.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --browser-executable=/usr/bin/google-chrome",
+    "capture": "node scripts/capture-screens.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.2.5",
+    "@remotion/cli": "^4.0.290",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "^4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "playwright-core": "^1.52.0",
+    "typescript": "^5.8.0"
+  }
+}
