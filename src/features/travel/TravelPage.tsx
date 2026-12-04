@@ -32,6 +32,7 @@ import { useNow } from '@/lib/timetable';
 import { useSettingsStore } from '@/stores/settings';
 import { useTimetableStore } from '@/stores/timetable';
 import { useTravelStore } from '@/stores/travel';
+import { ArrivalMarginControl } from './components/ArrivalMarginControl';
 import { DayPicker } from './components/DayPicker';
 import { DestinationBar } from './components/DestinationBar';
 import { HomeTripCard } from './components/HomeTripCard';
@@ -177,8 +178,11 @@ export function TravelPage() {
           {/* Not while the plan loads: the trips after the lead arrive above it, and it
               would jump down by their height. The skeleton holds the lead's place. */}
           {plan.status === 'loading' ? null : (
-            <Card>
-              <WalkSpeedControl variant="compact" />
+            <Card className="flex flex-col gap-5">
+              <ArrivalMarginControl variant="compact" />
+              <div className="border-t border-line pt-4">
+                <WalkSpeedControl variant="compact" />
+              </div>
             </Card>
           )}
         </div>

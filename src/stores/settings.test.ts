@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { SEED_HOME, SEED_SCHOOL, SEED_SCHOOL_NAME } from '@/data/seed/places';
 import { findSchool } from '@/data/seed/schools';
 import {
+  ARRIVAL_WINDOW,
+  DEFAULT_ARRIVAL_MINUTES,
   DEFAULT_PROFILE,
   HOME_PLACE_ID,
   SEED_PLACES,
+  arrivalWindowFor,
   migrateSettings,
   placeForDate,
   useSettingsStore,
@@ -22,11 +25,30 @@ describe('settings defaults', () => {
     expect(settings().places.map((p) => p.name)).toEqual(['Hjemme', 'Pappa', 'Jobb']);
     expect(settings().defaultPlaceId).toBe(HOME_PLACE_ID);
     expect(settings().home).toEqual(SEED_HOME);
+    expect(settings().arrivalMinutes).toBe(DEFAULT_ARRIVAL_MINUTES);
   });
 
   it('send Sara to Pappa on odd-week Fridays only', () => {
     expect(placeForDate(settings(), '2026-11-20')?.name).toBe('Pappa');
     expect(placeForDate(settings(), '2026-11-27')?.name).toBe('Hjemme');
+  });
+
+  it('maps arrivalMinutes into sensible arrival windows and clamps out-of-range inputs', () => {
+    expect(arrivalWindowFor(15)).toEqual(ARRIVAL_WINDOW);
+    expect(arrivalWindowFor(5)).toEqual({ min: 2, max: 5, target: 3 });
+    expect(arrivalWindowFor(10)).toEqual({ min: 5, max: 10, target: 7 });
+    expect(arrivalWindowFor(20)).toEqual({ min: 15, max: 20, target: 17 });
+    expect(arrivalWindowFor(30)).toEqual({ min: 25, max: 30, target: 27 });
+    expect(arrivalWindowFor(0)).toEqual({ min: 0, max: 0, target: 0 });
+
+    settings().setArrivalMinutes(5);
+    expect(settings().arrivalMinutes).toBe(5);
+    settings().setArrivalMinutes(45);
+    expect(settings().arrivalMinutes).toBe(30);
+    settings().setArrivalMinutes(-4);
+    expect(settings().arrivalMinutes).toBe(0);
+    settings().reset();
+    expect(settings().arrivalMinutes).toBe(15);
   });
 });
 

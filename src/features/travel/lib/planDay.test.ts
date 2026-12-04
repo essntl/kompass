@@ -327,6 +327,45 @@ describe('planDay', () => {
     expect(plan.home?.alternatives.some((p) => p.cancelled)).toBe(true);
   });
 
+  it('picks different departures when the student customises the arrival window', async () => {
+    // Bus every 5 minutes (duration 25 min): arrives 07:45 (30m early), 07:50 (25m), …, 08:10 (5m).
+    const events = [cls('a', `${DAY}T08:15`, `${DAY}T09:00`)];
+
+    const tight = await planDay({
+      ...base,
+      date: DAY,
+      events,
+      window: { min: 2, max: 5, target: 3 },
+      fetchTrips: fakeEntur({ every: 5, offset: 0, duration: 25 }).fetchTrips,
+    });
+    expect(tight.toSchool?.fit).toBe('in_window');
+    expect(tight.toSchool?.minutesEarly).toBe(5);
+    expect(formatTime(tight.toSchool!.pattern!.startTime)).toBe('07:45');
+
+    const early = await planDay({
+      ...base,
+      date: DAY,
+      events,
+      window: { min: 25, max: 30, target: 27 },
+      fetchTrips: fakeEntur({ every: 5, offset: 0, duration: 25 }).fetchTrips,
+    });
+    expect(early.toSchool?.fit).toBe('in_window');
+    expect(early.toSchool?.minutesEarly).toBe(30);
+    expect(formatTime(early.toSchool!.pattern!.startTime)).toBe('07:20');
+
+    // Arrivals at :49 (26m early) and :59 (16m early): misses 07:48 target, caught by windowEnd 07:50.
+    const probed = await planDay({
+      ...base,
+      date: DAY,
+      events,
+      window: { min: 25, max: 30, target: 27 },
+      fetchTrips: fakeEntur({ every: 10, offset: 4, duration: 25 }).fetchTrips,
+    });
+    expect(probed.toSchool?.fit).toBe('in_window');
+    expect(probed.toSchool?.minutesEarly).toBe(26);
+    expect(formatTime(probed.toSchool!.pattern!.startTime)).toBe('07:24');
+  });
+
   it('rejects when a lookup fails', async () => {
     const fetchTrips: FetchTrips = async () => {
       throw new Error('boom');

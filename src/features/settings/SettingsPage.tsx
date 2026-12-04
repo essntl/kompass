@@ -1,4 +1,5 @@
 import { Field, Page, PageHeader, ThemeSwitcher } from '@/components/ui';
+import { ArrivalMarginControl } from '@/features/travel/components/ArrivalMarginControl';
 import { WalkSpeedControl } from '@/features/travel/components/WalkSpeedControl';
 import { PlacesSection } from '@/features/travel/settings/PlacesSection';
 import { AiStatusRow } from './components/AiStatusRow';
@@ -16,7 +17,10 @@ export function SettingsPage() {
       <PlacesSection />
 
       <SettingsGroup title="Reise">
-        <WalkSpeedControl />
+        <ArrivalMarginControl />
+        <div className="border-t border-line pt-5">
+          <WalkSpeedControl />
+        </div>
       </SettingsGroup>
 
       <SettingsGroup title="Utseende">

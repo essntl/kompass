@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card, EmptyState } from '@/components/ui';
 import { formatDuration } from '@/lib/date';
 import { fade } from '@/lib/motion';
-import { ARRIVAL_WINDOW } from '@/stores/settings';
+import { arrivalWindowFor, useSettingsStore } from '@/stores/settings';
 import { formatMinutesEarly, tripMinutes } from '../lib/format';
 import { selectArrivalTrip, sortByDeparture } from '../lib/tripSelection';
 import { AlternativeList } from './AlternativeList';
@@ -32,6 +32,8 @@ interface Fit {
 
 /** Hero + leg timeline + "Andre avganger" for one planned trip. */
 export function TripPlanCard({ trip, fromName, toName, eventTitle, now, tone = 'default', context }: TripPlanCardProps) {
+  const arrivalMinutes = useSettingsStore((s) => s.arrivalMinutes);
+  const arrivalWindow = useMemo(() => arrivalWindowFor(arrivalMinutes), [arrivalMinutes]);
   const recommended = trip.pattern;
   const options = useMemo(
     () => sortByDeparture(recommended ? [recommended, ...trip.alternatives] : trip.alternatives),
@@ -52,7 +54,7 @@ export function TripPlanCard({ trip, fromName, toName, eventTitle, now, tone = '
       return { fit: trip.fit, minutesEarly: trip.minutesEarly, warning: trip.warning };
     }
     if (trip.purpose === 'home') return { fit: 'in_window' };
-    const { fit, minutesEarly, warning } = selectArrivalTrip([pattern], trip.targetTime, ARRIVAL_WINDOW);
+    const { fit, minutesEarly, warning } = selectArrivalTrip([pattern], trip.targetTime, arrivalWindow);
     return { fit, minutesEarly, warning };
   };
 

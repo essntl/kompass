@@ -228,13 +228,21 @@ async function planArrival(need: TripNeed, ctx: PlanContext): Promise<PlannedTri
       (p) => !isCancelled(p) && (!earliest || clockMinute(p.startTime) >= clockMinute(earliest)),
     );
 
-  // 1. Ask for trips that arrive by the middle of the window (12 minutes before).
+  // 1. Ask for trips that arrive by the middle of the window (e.g. 12 minutes before for 10–15).
   const aimFor = new Date(target.getTime() - ctx.window.target * MINUTE_MS);
   let pool = await ctx.fetchTrips(request(need, ctx, aimFor, true));
   let selection = selectArrivalTrip(usable(pool), need.targetTime, ctx.window);
 
-  // 2. Nothing inside the window: also look at trips that arrive right up to the start.
-  //    This finds arrivals 10–11 minutes before, and tight ones.
+  // 2. For larger custom margins (e.g. 20–30 min), also check right up to `min` before class
+  //    so frequent lines still catch departures between `target` and `min`.
+  if (selection.fit !== 'in_window' && ctx.window.min > 15) {
+    const windowEnd = new Date(target.getTime() - ctx.window.min * MINUTE_MS);
+    pool = sortByDeparture([...pool, ...(await ctx.fetchTrips(request(need, ctx, windowEnd, true)))]);
+    selection = selectArrivalTrip(usable(pool), need.targetTime, ctx.window);
+  }
+
+  // 3. Still nothing inside the window: also look at trips that arrive right up to the start.
+  //    This finds arrivals between `min` and `target`, and tight ones.
   if (selection.fit !== 'in_window') {
     pool = sortByDeparture([...pool, ...(await ctx.fetchTrips(request(need, ctx, target, true)))]);
     selection = selectArrivalTrip(usable(pool), need.targetTime, ctx.window);

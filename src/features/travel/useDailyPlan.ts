@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ApiErrorCode } from '@shared/api';
 import type { ISODate, LocalDateTime, PlannedTrip } from '@shared/types';
-import { useSettingsStore } from '@/stores/settings';
+import { arrivalWindowFor, useSettingsStore } from '@/stores/settings';
 import { useTimetableStore } from '@/stores/timetable';
 import { useDayOverride } from '@/stores/travel';
 import { resolveDestination, startPlace, type ResolvedDestination } from './lib/destination';
@@ -62,7 +62,7 @@ export interface DailyPlanDetails {
   leaveSchoolAt: string | null;
 }
 
-/** Walking speed changes are applied after the slider has been still this long. */
+/** Slider changes (walking speed, arrival margin) apply after a brief pause. */
 const WALK_SPEED_DEBOUNCE_MS = 450;
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
@@ -108,6 +108,11 @@ export function useDailyPlanDetails(date: ISODate): DailyPlanDetails {
     useSettingsStore((s) => s.walkSpeed),
     WALK_SPEED_DEBOUNCE_MS,
   );
+  const arrivalMinutes = useDebouncedValue(
+    useSettingsStore((s) => s.arrivalMinutes),
+    WALK_SPEED_DEBOUNCE_MS,
+  );
+  const arrivalWindow = useMemo(() => arrivalWindowFor(arrivalMinutes), [arrivalMinutes]);
   const events = useTimetableStore((s) => s.events);
   const classes = useMemo(() => attendedClassesOn(events, date), [events, date]);
   const firstClassStart = classes[0]?.start ?? null;
@@ -119,15 +124,15 @@ export function useDailyPlanDetails(date: ISODate): DailyPlanDetails {
   const key =
     blocked || !home || !school
       ? null
-      : planKey({ date, classes, home, school, walkSpeed, endPlace, leaveAt });
+      : planKey({ date, classes, home, school, walkSpeed, window: arrivalWindow, endPlace, leaveAt });
 
   const subscribe = useCallback((listener: () => void) => subscribePlan(key, listener), [key]);
   const entry = useSyncExternalStore(subscribe, () => getPlanEntry(key));
 
   // The latest input, read by the effect without making `events` a dependency: the key
   // already changes whenever something that matters for this day changes.
-  const inputRef = useRef({ date, events, home, school, walkSpeed, endPlace, leaveAt });
-  inputRef.current = { date, events, home, school, walkSpeed, endPlace, leaveAt };
+  const inputRef = useRef({ date, events, home, school, walkSpeed, window: arrivalWindow, endPlace, leaveAt });
+  inputRef.current = { date, events, home, school, walkSpeed, window: arrivalWindow, endPlace, leaveAt };
 
   useEffect(() => {
     if (!key) return;

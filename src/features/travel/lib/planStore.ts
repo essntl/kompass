@@ -3,6 +3,7 @@ import type { CalendarEvent, ISODate, LocalDateTime, Place } from '@shared/types
 import { isAbortError, isApiError, planTrips } from '@/lib/api';
 import { todayISO } from '@/lib/date';
 import { hasAnyRoute, planDay, type DayPlanResult } from './planDay';
+import type { ArrivalWindowMinutes } from './tripSelection';
 
 /**
  * A small module-level store of planned days, shared by every component that calls
@@ -19,6 +20,8 @@ export interface PlanError {
   message: string;
 }
 
+export type ArrivalWindowConfig = ArrivalWindowMinutes & { target: number };
+
 export interface PlanInput {
   date: ISODate;
   events: CalendarEvent[];
@@ -26,6 +29,8 @@ export interface PlanInput {
   home: Place;
   school: Place;
   walkSpeed: number;
+  /** Custom arrival window before class (defaults to ARRIVAL_WINDOW). */
+  window?: ArrivalWindowConfig;
   /** Where the trip home goes when it is not `home`. */
   endPlace?: Place;
   /** When the student leaves school instead of after the last class. */
@@ -80,6 +85,7 @@ export function planKey(input: {
   home: Place;
   school: Place;
   walkSpeed: number;
+  window?: ArrivalWindowConfig;
   endPlace?: Place;
   leaveAt?: LocalDateTime;
 }): string {
@@ -92,6 +98,7 @@ export function planKey(input: {
     coord(input.school),
     input.walkSpeed.toFixed(2),
     signature,
+    input.window ? `arr:${input.window.min}-${input.window.max}` : '',
     input.endPlace ? `to:${coord(input.endPlace)}` : '',
     input.leaveAt ? `leave:${input.leaveAt}` : '',
   ].join('|');

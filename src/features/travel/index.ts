@@ -3,3 +3,4 @@ export { useDailyPlan, type DailyPlan, type DailyPlanStatus } from './useDailyPl
 export { modeColor, modeIcon, modeLabel, modeTitle, lineBadgeColors, type ModeColorClasses } from './lib/modes';
 export { LineBadge, type LineBadgeProps } from './components/LineBadge';
 export { WalkSpeedControl, formatWalkSpeed } from './components/WalkSpeedControl';
+export { ArrivalMarginControl, describeArrivalWindow } from './components/ArrivalMarginControl';

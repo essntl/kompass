@@ -96,8 +96,16 @@ describe('plan store', () => {
     expect(toPlanError(new Error('boom')).code).toBe('INTERNAL');
   });
 
-  it('keys change with walking speed and with the classes of the day', () => {
+  it('keys change with walking speed, arrival window and with the classes of the day', () => {
     const faster = planKey({ date: DAY, classes: events, home: SEED_HOME, school: SEED_SCHOOL, walkSpeed: 1.7 });
+    const tighter = planKey({
+      date: DAY,
+      classes: events,
+      home: SEED_HOME,
+      school: SEED_SCHOOL,
+      walkSpeed: 1.3,
+      window: { min: 2, max: 5, target: 3 },
+    });
     const moved = planKey({
       date: DAY,
       classes: [{ ...events[0]!, start: `${DAY}T09:00` }],
@@ -105,6 +113,6 @@ describe('plan store', () => {
       school: SEED_SCHOOL,
       walkSpeed: 1.3,
     });
-    expect(new Set([key, faster, moved]).size).toBe(3);
+    expect(new Set([key, faster, tighter, moved]).size).toBe(4);
   });
 });

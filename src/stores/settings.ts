@@ -25,8 +25,26 @@ export const WALK_PRESETS: Record<Exclude<WalkPreset, 'custom'>, number> = {
 export const WALK_SPEED_MIN = 0.7;
 export const WALK_SPEED_MAX = 2.2;
 
-/** The student should arrive this many minutes before the first class. */
+/** Default arrival window: 10–15 minutes before the first class. */
 export const ARRIVAL_WINDOW = { min: 10, max: 15, target: 12 } as const;
+
+export const ARRIVAL_MINUTES_MIN = 0;
+export const ARRIVAL_MINUTES_MAX = 30;
+export const DEFAULT_ARRIVAL_MINUTES = 15;
+export const ARRIVAL_PRESETS = [5, 10, 15, 20, 30] as const;
+
+/**
+ * Turns the student's preferred arrival margin (0–30 minutes before class) into the
+ * inclusive `{ min, max, target }` window used by trip planning.
+ * Default 15 → `{ min: 10, max: 15, target: 12 }`.
+ */
+export function arrivalWindowFor(minutes: number): { min: number; max: number; target: number } {
+  const max = Math.round(clamp(minutes, ARRIVAL_MINUTES_MIN, ARRIVAL_MINUTES_MAX));
+  const spread = max >= 10 ? 5 : Math.floor(max * 0.6);
+  const min = Math.max(0, max - spread);
+  const target = Math.floor((min + max) / 2);
+  return { min, max, target };
+}
 
 export const DEFAULT_QUICK_LINKS: QuickLink[] = [
   { id: 'ql-mail', label: 'Skole-e-post', url: 'https://outlook.office.com/mail/', icon: 'mail' },
@@ -69,6 +87,8 @@ export interface SettingsState {
   walkPreset: WalkPreset;
   /** m/s */
   walkSpeed: number;
+  /** Preferred arrival margin in minutes before class (0–30, default 15). */
+  arrivalMinutes: number;
   theme: ThemeSetting;
   quickLinks: QuickLink[];
 
@@ -100,6 +120,8 @@ export interface SettingsState {
   setWalkPreset: (preset: Exclude<WalkPreset, 'custom'>) => void;
   /** Moving the slider sets the speed and switches the preset to 'custom' unless it matches one. */
   setWalkSpeed: (speed: number) => void;
+  /** Sets how many minutes before class the student wants to arrive (clamped to 0–30). */
+  setArrivalMinutes: (minutes: number) => void;
   setTheme: (theme: ThemeSetting) => void;
   addQuickLink: (link: Omit<QuickLink, 'id'>) => void;
   updateQuickLink: (id: string, patch: Partial<Omit<QuickLink, 'id'>>) => void;
@@ -125,6 +147,7 @@ const defaults = () => ({
   weekdayRules: SEED_WEEKDAY_RULES.map((r) => ({ ...r })),
   walkPreset: 'normal' as WalkPreset,
   walkSpeed: WALK_PRESETS.normal,
+  arrivalMinutes: DEFAULT_ARRIVAL_MINUTES,
   theme: 'system' as ThemeSetting,
   quickLinks: DEFAULT_QUICK_LINKS,
 });
@@ -243,6 +266,8 @@ export const useSettingsStore = create<SettingsState>()(
         );
         set({ walkSpeed, walkPreset: match ?? 'custom' });
       },
+      setArrivalMinutes: (minutes) =>
+        set({ arrivalMinutes: Math.round(clamp(minutes, ARRIVAL_MINUTES_MIN, ARRIVAL_MINUTES_MAX)) }),
       setTheme: (theme) => set({ theme }),
       addQuickLink: (link) =>
         set((s) => ({ quickLinks: [...s.quickLinks, { ...link, id: crypto.randomUUID() }] })),
