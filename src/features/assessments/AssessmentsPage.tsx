@@ -14,6 +14,7 @@ import {
   Tabs,
   useIsDesktop,
 } from '@/components/ui';
+import { AbsencePanel } from './components/AbsencePanel';
 import { AssessedRow } from './components/AssessedRow';
 import { NextAssessmentCard } from './components/NextAssessmentCard';
 import { RowGroup } from './components/RowGroup';
@@ -24,8 +25,8 @@ import { formatAverage, UNOFFICIAL_AVERAGE_NOTE } from './logic/averages';
 import { groupByWeek, subjectOrUnknown } from './logic/groups';
 import { useAssessmentOverview } from './useAssessmentOverview';
 
-export type OverviewTab = 'kommende' | 'vurdert' | 'fag';
-const TAB_VALUES: readonly OverviewTab[] = ['kommende', 'vurdert', 'fag'];
+export type OverviewTab = 'kommende' | 'vurdert' | 'fag' | 'fravaer';
+const TAB_VALUES: readonly OverviewTab[] = ['kommende', 'vurdert', 'fag', 'fravaer'];
 
 /** The tab lives in the URL (`?vis=vurdert`), so "Tilbake" from a detail page lands on it. */
 function useTab(): [OverviewTab, (tab: OverviewTab) => void] {
@@ -41,21 +42,13 @@ export function AssessmentsPage() {
   const isDesktop = useIsDesktop();
   const tabsId = useId();
   const [tab, setTab] = useTab();
-  const { now, subjects, groups, summary, bySubject } = useAssessmentOverview();
+  const { now, subjects, groups, summary, bySubject, absence } = useAssessmentOverview();
   const subjectOf = (a: Assessment) => subjectOrUnknown(subjects, a.subjectId);
+  const absenceAlertCount = absence.dangerCount + absence.warningCount;
 
   return (
     <Page width="wide">
-      <PageHeader title="Vurderinger" subtitle="Prøver, innleveringer og tilbakemeldinger fra lærerne." />
-
-      <div className="flex flex-col gap-3">
-        <NextAssessmentCard
-          assessment={summary.next}
-          subject={summary.next ? subjectOf(summary.next) : undefined}
-          now={now}
-        />
-        <SummaryStrip summary={summary} />
-      </div>
+      <PageHeader title="Vurderinger" subtitle="Prøver, innleveringer, karakterer og fravær." />
 
       <div className="flex flex-col gap-5">
         <Tabs
@@ -68,11 +61,22 @@ export function AssessmentsPage() {
             { value: 'kommende', label: 'Kommende', count: groups.overdue.length + groups.upcoming.length },
             { value: 'vurdert', label: 'Vurdert', count: groups.assessed.length },
             { value: 'fag', label: 'Fag' },
+            { value: 'fravaer', label: 'Fravær', count: absenceAlertCount > 0 ? absenceAlertCount : undefined },
           ]}
         />
 
         <TabPanel tabsId={tabsId} value="kommende" active={tab === 'kommende'}>
-          <UpcomingPanel groups={groups} now={now} subjectOf={subjectOf} />
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-3">
+              <NextAssessmentCard
+                assessment={summary.next}
+                subject={summary.next ? subjectOf(summary.next) : undefined}
+                now={now}
+              />
+              <SummaryStrip summary={summary} />
+            </div>
+            <UpcomingPanel groups={groups} now={now} subjectOf={subjectOf} />
+          </div>
         </TabPanel>
 
         <TabPanel tabsId={tabsId} value="vurdert" active={tab === 'vurdert'}>
@@ -129,6 +133,10 @@ export function AssessmentsPage() {
               </Stagger>
             </div>
           )}
+        </TabPanel>
+
+        <TabPanel tabsId={tabsId} value="fravaer" active={tab === 'fravaer'}>
+          <AbsencePanel overview={absence} now={now} />
         </TabPanel>
       </div>
     </Page>

@@ -1,8 +1,10 @@
 import type { WidgetSize } from '@shared/types';
 import { UserX } from 'lucide-react';
 import { useMemo } from 'react';
+import { Link } from 'react-router';
 import { cn, railClass, Stat, StatusText } from '@/components/ui';
 import { ABSENCE_LIMIT_PERCENT, buildSeedAbsence } from '@/data/seed/school';
+import { useAbsenceDocsStore } from '@/features/assessments/absenceDocsStore';
 import { describeAbsence } from '@/lib/absence';
 import { toISODate } from '@/lib/date';
 import { useNow } from '@/lib/timetable';
@@ -17,9 +19,18 @@ function useAbsenceSummary(now: Date): AbsenceSummary {
   const today = toISODate(now);
   const absences = useMessagesStore((s) => s.absences);
   const events = useTimetableStore((s) => s.events);
+  const docs = useAbsenceDocsStore((s) => s.items);
   // The demo totals only change when the day does.
   const base = useMemo(() => buildSeedAbsence(new Date(`${today}T12:00`)), [today]);
-  return useMemo(() => summariseAbsence(base, absences, events, new Date(`${today}T12:00`)), [base, absences, events, today]);
+  const documented = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const doc of docs) map.set(doc.subjectId, (map.get(doc.subjectId) ?? 0) + doc.lessons);
+    return map;
+  }, [docs]);
+  return useMemo(
+    () => summariseAbsence(base, absences, events, new Date(`${today}T12:00`), documented),
+    [base, absences, events, today, documented],
+  );
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -40,7 +51,11 @@ export function AbsenceWidget({ size }: { size: WidgetSize }) {
 
   const warning =
     near && nearName ? (
-      <StatusText tone="warning" emphasis={size === 'large'} className={size === 'small' ? 'mt-3' : undefined}>
+      <StatusText
+        tone={near.percent >= ABSENCE_LIMIT_PERCENT ? 'danger' : 'warning'}
+        emphasis={size === 'large'}
+        className={size === 'small' ? 'mt-3' : undefined}
+      >
         {near.percent >= ABSENCE_LIMIT_PERCENT
           ? `${nearName}: ${formatPercent(near.percent)}. Du er over grensen på ${ABSENCE_LIMIT_PERCENT} %.`
           : `${nearName}: ${formatPercent(near.percent)}. Grensen er ${ABSENCE_LIMIT_PERCENT} %.`}
@@ -51,7 +66,7 @@ export function AbsenceWidget({ size }: { size: WidgetSize }) {
 
   if (size === 'small') {
     return (
-      <WidgetPanel title="Fravær" meta="I år">
+      <WidgetPanel title="Fravær" meta="I år" to="/vurderinger?vis=fravaer">
         <p className="nums text-title leading-tight font-bold tracking-tight">{formatPercent(summary.percent)}</p>
         <p className="mt-1 text-small text-ink-2 nums">{counts}</p>
         {warning}
@@ -64,6 +79,14 @@ export function AbsenceWidget({ size }: { size: WidgetSize }) {
     <WidgetPanel
       title="Fravær"
       meta="Dette skoleåret"
+      action={
+        <Link
+          to="/vurderinger?vis=fravaer"
+          className="text-small font-semibold text-primary hover:underline underline-offset-2"
+        >
+          Se oversikt
+        </Link>
+      }
       footer={<PanelLink to={`/meldinger?fravaer=${today}`}>Meld fravær</PanelLink>}
     >
       <div className="flex flex-wrap gap-x-8 gap-y-3">
@@ -80,6 +103,7 @@ export function AbsenceWidget({ size }: { size: WidgetSize }) {
             const subject = subjects.get(line.subjectId);
             const share = Math.min(1, line.percent / ABSENCE_LIMIT_PERCENT);
             const over = line.percent >= ABSENCE_LIMIT_PERCENT;
+            const warn = !over && line.percent >= ABSENCE_LIMIT_PERCENT - 2;
             return (
               <li key={line.subjectId}>
                 <div className="flex items-baseline justify-between gap-3 text-small">
@@ -92,7 +116,10 @@ export function AbsenceWidget({ size }: { size: WidgetSize }) {
                 {/* The bar is the share of the limit used; its end is the 10 % line. */}
                 <div aria-hidden className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
                   <div
-                    className={cn('h-full origin-left rounded-full', over || line === near ? 'bg-accent' : railClass(subject?.color ?? 'neutral'))}
+                    className={cn(
+                      'h-full origin-left rounded-full',
+                      over ? 'bg-danger' : warn ? 'bg-accent' : railClass(subject?.color ?? 'neutral'),
+                    )}
                     style={{ transform: `scaleX(${share})` }}
                   />
                 </div>

@@ -30,7 +30,7 @@ const ASSESSMENTS: NavDestination = {
   path: '/vurderinger',
   label: 'Vurderinger',
   icon: ClipboardCheck,
-  description: 'Prøver, innleveringer og tilbakemeldinger',
+  description: 'Prøver, innleveringer, karakterer og fravær',
 };
 const INFO: NavDestination = {
   path: '/info',

@@ -58,6 +58,7 @@ export function summariseAbsence(
   absences: AbsenceRecord[],
   events: CalendarEvent[],
   now: Date,
+  documentedLessons?: ReadonlyMap<string, number>,
 ): AbsenceSummary {
   const today = toISODate(now);
   const absent = new Map(base.subjects.map((s) => [s.subjectId, s.absentMinutes]));
@@ -84,7 +85,9 @@ export function summariseAbsence(
   let absentTotal = 0;
   let heldTotal = 0;
   for (const [subjectId, heldMinutes] of held) {
-    const absentMinutes = Math.min(absent.get(subjectId) ?? 0, heldMinutes);
+    const rawAbsentMinutes = Math.min(absent.get(subjectId) ?? 0, heldMinutes);
+    const docMinutes = (documentedLessons?.get(subjectId) ?? 0) * ABSENCE_UNIT_MINUTES;
+    const absentMinutes = Math.max(0, rawAbsentMinutes - docMinutes);
     absentTotal += absentMinutes;
     heldTotal += heldMinutes;
     if (absentMinutes <= 0 || heldMinutes <= 0) continue;

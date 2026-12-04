@@ -1,3 +1,4 @@
+import { useAbsenceDocsStore } from '@/features/assessments/absenceDocsStore';
 import { clearPhotos } from '@/lib/photos';
 import { useApprenticeshipStore } from './apprenticeships';
 import { useAssessmentStore } from './assessments';
@@ -21,6 +22,7 @@ const CORE_KEYS = new Set([
   'kompass:home',
   'kompass:travel',
   'kompass:studies',
+  'kompass:absence-docs',
 ]);
 
 /**
@@ -41,6 +43,7 @@ export async function resetDemoData(): Promise<void> {
   useHomeLayoutStore.getState().reset();
   useTravelStore.getState().reset();
   useStudiesStore.getState().reset();
+  useAbsenceDocsStore.getState().reset();
 
   for (const key of kompassStorageKeys()) {
     if (!CORE_KEYS.has(key)) removeStorageKey(key);

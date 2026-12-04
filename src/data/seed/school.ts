@@ -287,11 +287,11 @@ export const ABSENCE_UNIT_MINUTES = 45;
 
 /** Demo share of held lessons missed per subject, so the numbers grow with the year. */
 const DEMO_ABSENCE_RATE: Record<string, number> = {
-  [SUBJECT_IDS.naturfag]: 0.075,
+  [SUBJECT_IDS.naturfag]: 0.105,
+  [SUBJECT_IDS.engelsk]: 0.086,
   [SUBJECT_IDS.kroppsoving]: 0.05,
   [SUBJECT_IDS.matematikk]: 0.035,
   [SUBJECT_IDS.norsk]: 0.03,
-  [SUBJECT_IDS.engelsk]: 0.02,
   [SUBJECT_IDS.kst]: 0.015,
   [SUBJECT_IDS.pt]: 0.01,
   [SUBJECT_IDS.yff]: 0,
